@@ -15,11 +15,16 @@ Alles in `core/`, ohne Godot, mit xUnit getestet (Abdeckung des Kerns 98 %).
 | 1.1 (Kern) | Netz-Schnittstelle für bis zu 8 Peers, Loopback für Tests, Protokoll, Host- und Client-Sitzung | `core/Net/` |
 | 1.1 (ENet) | ENet-Transport im Spiel, Stern-Topologie mit Handshake über die Peer-ID | `game/src/Net/EnetTransport.cs` |
 | 1.5 | Clubstraße als Greybox aus Code: Fassade, Stahltür, Spotlight, Neonschild, Kordel, Schlange mit 7 Plätzen, Türsteher doppelt so groß, Club-Bass mit Tür-Tiefpass 240 Hz ↔ 20 kHz in 0,2 s (Platzhalter-Synth) | `game/src/World/`, `game/src/Door/`, `game/src/Audio/` |
+| 1.11, 1.12 (Spiel) | Spielbare Partie gegen Bots: lokaler Host über dieselbe Host-Sitzung wie später mit Steam, Oberfläche für Karten, Ausrede, Wetten, Joker, Urteil, Raten, Abstimmen, Punkte und VIP; die Straße zeigt Schlange, Spotlight, Türsteher und Tür | `game/src/Match/`, `game/src/UI/MatchHud.cs`, `game/src/World/StreetPresenter.cs` |
 | 1.18 (Grundform) | Netz-Test: Host und Bots spielen über echtes ENet auf 127.0.0.1 eine ganze Partie | `game/src/Testing/NetTest.cs`, `bash tools/spieltests.sh netz` |
 
 Geprüft wird unter anderem: Partien mit 3 bis 8 Spielern laufen allein über die Timer bis zur Siegerehrung. Über das Loopback-Netz und über echtes ENet spielen 3 bis 8 Bots eine ganze Partie und kennen dabei nur ihre eigene geschwärzte Sicht. Der größte Snapshot liegt bei 8 Spielern um 7,2 KB, also knapp unter dem Ziel von 8 KB. Wird es enger, kommen die Ergebnisse vergangener Runden aus dem Snapshot heraus.
 
-Noch offen für Woche 1 und 2: Steam-Transport und Steam-Lobby (brauchen Steam auf dem PC), Voice, die Oberflächen für Draft, Wetten und Urteil, und die Blockbench-Figuren (1.6). Ein Bild der Straße erzeugt `--screenshot=pfad.png` (braucht einen Renderer, in der Cloud mit `xvfb-run` und `--rendering-driver opengl3`).
+Noch offen für Woche 1 und 2: Steam-Transport und Steam-Lobby (brauchen Steam auf dem PC), Voice, Glücksrad, Stempel-Zeitlupe und Megafon als Effekte, und die Blockbench-Figuren (1.6). Ein Bild der Straße erzeugt `--screenshot=pfad.png` (braucht einen Renderer, in der Cloud mit `xvfb-run` und `--rendering-driver opengl3`).
+
+## Spielen
+
+Ohne Testschalter startet das Spiel direkt eine Partie gegen Bots: `--players=N` (3 bis 8, Standard 5), `--seed=N`, `--lang=de|en`. Du bist Host und spielst einen Platz, die Bots warten ein paar Sekunden, bevor sie handeln. Spieltest `ui` spielt so eine Partie nur über die Knöpfe durch; mit `--shots=ordner` und Renderer entsteht ein Bild je Phase.
 
 ## Phasen einer Runde
 

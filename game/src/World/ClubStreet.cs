@@ -12,7 +12,7 @@ namespace KommstHierNichtRein.World;
 /// </summary>
 public partial class ClubStreet : Node3D
 {
-    private const float QueueSpacing = 1.1f;
+    private const float QueueSpacing = 1.4f;
     private static readonly Color Pink = new(1f, 0.2f, 0.6f);
     private static readonly Color Cyan = new(0.1f, 0.9f, 1f);
 
@@ -72,12 +72,26 @@ public partial class ClubStreet : Node3D
     {
         var bouncer = Capsule("Bouncer", new Color(0.3f, 0.3f, 0.36f), 2f);
         bouncer.Position = BouncerSpot.Position;
+        _placeholders.Add("Bouncer");
         for (int i = 0; i < 4; i++)
         {
             var guest = Capsule($"Guest{i}", Color.FromHsv(i * 0.21f, 0.6f, 0.9f), 1f);
             guest.Position = _queue[i].Position;
+            _placeholders.Add(guest.Name);
         }
     }
+
+    /// <summary>Entfernt die Platzhalter, sobald eine Partie die Straße füllt.</summary>
+    public void ClearPlaceholders()
+    {
+        foreach (var name in _placeholders) GetNodeOrNull(name)?.QueueFree();
+        _placeholders.Clear();
+    }
+
+    /// <summary>Platzhalter-Avatar (Säule), Fußpunkt im Ursprung.</summary>
+    public Node3D CreateAvatar(string name, Color color, float scale) => Capsule(name, color, scale);
+
+    private readonly List<string> _placeholders = new();
 
     private Node3D Capsule(string name, Color color, float scale)
     {

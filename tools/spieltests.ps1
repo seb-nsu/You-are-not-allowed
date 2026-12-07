@@ -6,7 +6,7 @@
 #   powershell -ExecutionPolicy Bypass -File tools\spieltests.ps1 smoke menue         # nur einzelne Tests
 #   powershell -ExecutionPolicy Bypass -File tools\spieltests.ps1 -Exe build\windows\KommstHierNichtRein.console.exe
 #
-# Tests: smoke, netz (Host und Bots über ENet, 3 und 8 Spieler). Neue Tests unten im switch und in tools/spieltests.sh eintragen.
+# Tests: smoke, netz (Host und Bots über ENet, 3 und 8 Spieler), ui (Partie gegen Bots nur über Knöpfe). Neue Tests unten im switch und in tools/spieltests.sh eintragen.
 # Godot findet tools\godot-finden.ps1: GODOT_BIN (nur .NET-Fassung) oder die Fassung laut .godot-version in der Spiele-Basis.
 # Logs landen in $env:SPIELTEST_LOGS (Standard spieltest-logs\).
 # Voraussetzung mit Editor: einmal "--import" und "dotnet build game\KommstHierNichtRein.sln".
@@ -19,7 +19,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 if (-not $Tests -or $Tests.Count -eq 0) {
-    $Tests = @('smoke', 'netz')
+    $Tests = @('smoke', 'netz', 'ui')
 }
 
 if ($Exe) {
@@ -73,6 +73,7 @@ function Einzeln([string]$name, [int]$limit, [string]$muster, [string[]]$argumen
 foreach ($t in $Tests) {
     switch ($t) {
         'smoke'        { Einzeln 'smoke' 300 'SMOKE-TEST OK' @('--smoke-test') }
+        'ui'           { Einzeln 'ui-3' 300 'UI-TEST OK' @('--ui-test', '--players=3', '--seed=3'); Einzeln 'ui-8' 300 'UI-TEST OK' @('--ui-test', '--players=8', '--seed=3') }
         'netz'         { Einzeln 'netz-3' 300 'NETZ-TEST OK' @('--net-test=3'); Einzeln 'netz-8' 300 'NETZ-TEST OK' @('--net-test=8') }
         default        { Write-Host "Unbekannter Test: $t"; $fehler.Add($t) }
     }

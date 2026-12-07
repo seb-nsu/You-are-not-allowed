@@ -1,0 +1,97 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using KommstHierNichtRein.Cards;
+using KommstHierNichtRein.Core.Match;
+using KommstHierNichtRein.Core.Round;
+using KommstHierNichtRein.Match;
+
+namespace KommstHierNichtRein.World;
+
+/// <summary>
+/// Zeigt den Zustand der Partie auf der Clubstraße: Gäste in Schlangen-Reihenfolge, wer vorspricht, steht im
+/// Spotlight; der Türsteher steht neben der Tür; beim Stempel geht die Tür auf und die Eingelassenen gehen rein.
+/// Platzhalter-Säulen mit Namen und Rolle, bis die Avatare aus 1.6 kommen.
+/// </summary>
+public partial class StreetPresenter : Node
+{
+    private const double Walk = 0.6;
+    private readonly ClubStreet _street;
+    private readonly LocalMatch _match;
+    private readonly Dictionary<string, Node3D> _avatars = new();
+    private CardTexts _texts = null!;
+
+    public StreetPresenter(ClubStreet street, LocalMatch match)
+    {
+        _street = street;
+        _match = match;
+    }
+
+    public StreetPresenter() : this(null!, null!) { }
+
+    public override void _Ready()
+    {
+        _texts = new CardTexts(_match.Decks);
+        _street.ClearPlaceholders();
+        var colors = new[] { 0.0f, 0.13f, 0.3f, 0.5f, 0.62f, 0.75f, 0.88f, 0.95f };
+        foreach (var (p, i) in _match.View.Players.Select((p, i) => (p, i)))
+        {
+            var avatar = _street.CreateAvatar("Avatar_" + p.Id, Color.FromHsv(colors[i % colors.Length], 0.6f, 0.9f), 1f);
+            var label = new Label3D
+            {
+                Name = "Label", Position = new Vector3(0, 2.1f, 0), FontSize = 26, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+                Shaded = false, AutowrapMode = TextServer.AutowrapMode.WordSmart, Width = 260, OutlineSize = 8,
+            };
+            avatar.AddChild(label);
+            _avatars[p.Id] = avatar;
+        }
+        _match.ViewChanged += Sync;
+        Sync();
+    }
+
+    private string _lastRoundPhase = "";
+
+    private void Sync()
+    {
+        var v = _match.View;
+        var r = v.Round;
+        _street.Sign.Text = _texts.ClubName(r.ClubId).ToUpperInvariant();
+
+        foreach (var p in v.Players)
+        {
+            var avatar = _avatars[p.Id];
+            var label = avatar.GetNode<Label3D>("Label");
+            bool bouncer = p.Id == r.BouncerId;
+            avatar.Scale = Vector3.One * (bouncer ? 2f : 1f);
+            var guest = r.Guests.FirstOrDefault(g => g.PlayerId == p.Id);
+            label.Text = bouncer ? p.Name : $"{p.Name}\n{(guest is null ? "" : _texts.Role(guest.RoleId))}";
+            label.FontSize = bouncer ? 14 : 26;
+            label.Position = new Vector3(0, bouncer ? 1.85f : 2.0f + (r.Queue.IndexOf(p.Id) % 2) * 0.45f, 0);
+
+            Vector3 target;
+            bool visible = true;
+            if (bouncer) target = _street.BouncerSpot.Position;
+            else
+            {
+                int index = r.Queue.IndexOf(p.Id);
+                int slot = r.Phase == RoundPhase.Plea ? index - r.Current : index + 1;
+                if (r.Phase > RoundPhase.Plea) slot = index + 1;
+                if (r.Phase >= RoundPhase.Stamp && guest is { Admitted: true })
+                {
+                    target = new Vector3(0, 0, -1.5f);
+                    visible = r.Phase == RoundPhase.Stamp;
+                }
+                else if (slot <= 0) target = slot == 0 ? _street.Spotlight.Position : new Vector3(-3f - index, 0, 2.6f);
+                else target = _street.QueueSpots[System.Math.Min(slot, _street.QueueSpots.Count - 1)].Position + new Vector3(slot >= _street.QueueSpots.Count ? slot - _street.QueueSpots.Count + 1 : 0, 0, 0);
+            }
+            avatar.Visible = visible;
+            if (avatar.Position.DistanceTo(target) > 0.01f)
+                avatar.CreateTween().TweenProperty(avatar, "position", target, Walk).SetTrans(Tween.TransitionType.Sine);
+        }
+
+        string key = $"{r.Index}/{r.Phase}";
+        if (key == _lastRoundPhase) return;
+        _lastRoundPhase = key;
+        _street.Door.SetOpen(r.Phase == RoundPhase.Stamp);
+    }
+}

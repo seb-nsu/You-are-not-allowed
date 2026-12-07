@@ -389,3 +389,51 @@ public class MatchEngineTests
         Assert.Equal(1, changes);
     }
 }
+
+/// <summary>Dauertest: viele Nächte mit zufälligen, oft unsinnigen Befehlen. Keine Ausnahme, kein Softlock.</summary>
+public class MatchSoakTests
+{
+    private static readonly DeckSet Decks = StartDeckTests.LoadStartDeck();
+
+    [Theory]
+    [InlineData(3)]
+    [InlineData(4)]
+    [InlineData(5)]
+    [InlineData(6)]
+    [InlineData(7)]
+    [InlineData(8)]
+    public void Naechte_MitZufallsBefehlenEndenImmer(int players)
+    {
+        for (int night = 0; night < 25; night++)
+        {
+            var rng = new Random(night * 10 + players);
+            var e = new MatchEngine(Decks, MatchEngineTests.Players(players), new MatchSettings { Seed = night, ShortNight = night % 2 == 0 });
+            var ids = e.State.Players.Select(p => p.Id).ToList();
+            for (int step = 0; step < 50_000 && !e.State.Finished; step++)
+            {
+                string who = ids[rng.Next(ids.Count)];
+                string other = ids[rng.Next(ids.Count)];
+                GameCommand cmd = rng.Next(12) switch
+                {
+                    0 => new ChooseExcuse(rng.Next(3)),
+                    1 => new EndPlea(),
+                    2 => new PlaceBet(rng.Next(2) == 0),
+                    3 => new PlayCard(rng.Next(2) == 0, other),
+                    4 => new Admit(ids.OrderBy(_ => rng.Next()).Take(rng.Next(1, 3)).ToList()),
+                    5 => new GuessOrder(rng.Next(4)),
+                    6 => new VoteGoal(other, rng.Next(2) == 0),
+                    7 => new VoteComplaint(rng.Next(2) == 0),
+                    8 => new VoteFavorite(other),
+                    9 => new ReportClubRule(other),
+                    10 => new Advance(),
+                    _ => new EndPlea(),
+                };
+                e.Apply(cmd with { PlayerId = who });
+                e.Tick(rng.NextDouble() * 3);
+            }
+            Assert.True(e.State.Finished, $"{players} Spieler, Nacht {night}: Runde {e.Round.Index}, Phase {e.Round.Phase}");
+            Assert.Equal(e.Rounds, e.State.Results.Count);
+            Assert.Equal(e.State.Results.Sum(r => r.Values.Sum()), e.State.Players.Sum(p => p.Score));
+        }
+    }
+}
