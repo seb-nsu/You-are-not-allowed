@@ -52,8 +52,17 @@ public static class SteamService
             // Statt steam_appid.txt im Arbeitsordner: Steam liest die App-ID beim Init aus der Umgebung.
             System.Environment.SetEnvironmentVariable("SteamAppId", AppId.ToString());
             System.Environment.SetEnvironmentVariable("SteamGameId", AppId.ToString());
-            if (!Packsize.Test()) { InitError = "Packsize falsch (falsche Steamworks.NET-Plattform)"; return false; }
-            if (!SteamAPI.Init()) { InitError = "Steam läuft nicht oder ist nicht eingeloggt"; return false; }
+            var init = SteamAPI.InitEx(out var message);
+            if (init != ESteamAPIInitResult.k_ESteamAPIInitResult_OK)
+            {
+                InitError = init switch
+                {
+                    ESteamAPIInitResult.k_ESteamAPIInitResult_NoSteamClient => "Steam läuft nicht oder ist nicht eingeloggt",
+                    ESteamAPIInitResult.k_ESteamAPIInitResult_VersionMismatch => "Steam-Client zu alt für SDK 1.65, bitte Steam aktualisieren",
+                    _ => "Steam-Start fehlgeschlagen",
+                } + (string.IsNullOrEmpty(message) ? "" : $" ({message})");
+                return false;
+            }
             SteamNetworkingUtils.InitRelayNetworkAccess();
             Available = true;
             GD.Print($"Steam bereit: {MyName} ({Me.m_SteamID}), App {SteamUtils.GetAppID()}, Bibliothek {SteamNative.LoadedFrom}");
@@ -61,7 +70,7 @@ public static class SteamService
         }
         catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException or BadImageFormatException or TypeInitializationException)
         {
-            InitError = $"Steam-Bibliothek fehlt ({e.GetType().Name})";
+            InitError = $"Steam-Bibliothek fehlt ({e.GetType().Name}: {e.Message})";
             return false;
         }
     }

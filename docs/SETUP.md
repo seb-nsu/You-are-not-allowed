@@ -50,7 +50,7 @@ Das Projekt liegt unter `E:\Claude\Spiele-Basis\projekte\you-are-not-allowed\`, 
 
 ## Steam
 
-Steamworks.NET 2024.8.0 (MIT) kommt per NuGet; die nativen `steam_api`-Bibliotheken lädt der erste Build nach `game/native/` (Prüfsumme in der `.csproj`, nicht eingecheckt). Für Tests ohne eigene App-ID gilt die Test-App-ID 480 in einer lokalen `steam_appid.txt` (per `.gitignore` ausgeschlossen).
+Steamworks.NET.AnyCPU 2026.165.2 (MIT, Steamworks SDK 1.65, Entscheidung E-13) kommt per NuGet, samt den nativen `steam_api`-Bibliotheken; der Build kopiert sie nach `game/native/` (nicht eingecheckt). Der Steam-Client muss aktuell sein, sonst meldet das Spiel „Steam-Client zu alt“. Für Tests ohne eigene App-ID gilt die Test-App-ID 480 in einer lokalen `steam_appid.txt` (per `.gitignore` ausgeschlossen).
 
 ## Werkzeuge auf Sebastians Rechner
 

@@ -12,7 +12,7 @@ Jedes Asset, das ins Spiel kommt, steht hier **vor dem Einbinden**: woher es sta
 | Name | Version | Lizenz | Wofür | Im Export |
 | :--- | :--- | :--- | :--- | :--- |
 | Godot Engine (.NET) | 4.7.2 | MIT | Engine | ja |
-| Steamworks.NET | 2024.8.0 | MIT | Steam-Anbindung | ja (mit `steam_api`, Steamworks SDK Redistributable) |
+| Steamworks.NET.AnyCPU | 2026.165.2 | MIT | Steam-Anbindung | ja (mit `steam_api`, Steamworks SDK Redistributable) |
 | godot-ai | 4.4.2 | MIT | Editor-Steuerung durch Claude | nein (Export-Filter) |
 | GdUnit4 / gdUnit4Net | 6.2.3 / API 5.0.0 | MIT | Tests | nein |
 | Aseprite Wizard | 9.8.0 | MIT | Aseprite-Import | nein |

@@ -33,6 +33,6 @@ Alles davon läuft im Prototyp und ist auf Sebastians PC mit App 480 geprüft (L
 
 ## Entscheidung
 
-Sebastian entscheidet E-13. Bis dahin gilt die Empfehlung als Arbeitsannahme.
+Sebastian hat am 7. Dezember 2026 entschieden: **sofort auf Steamworks.NET.AnyCPU wechseln.** Umgesetzt mit 2026.165.2, weil 2026.165.3 nur für .NET 10 gebaut ist. Dabei aufgefallen: `SteamNativeLibraryNameHelper.ResolvePlatformBinaryFileName` lässt unter Linux das Präfix im Dateinamen stehen; `game/src/Net/SteamNative.cs` bildet den Namen deshalb selbst. Two bleibt vorerst beim alten Paket.
 
 Quellen: [Steamworks.NET auf NuGet](https://www.nuget.org/packages/Steamworks.NET), [Steamworks.NET.AnyCPU auf NuGet](https://www.nuget.org/packages/Steamworks.NET.AnyCPU/), [Releases von rlabrecque/Steamworks.NET](https://github.com/rlabrecque/Steamworks.NET/releases).

@@ -434,7 +434,7 @@ Aus [konzept.md](konzept.md) Abschnitt 17. Bis zur Entscheidung gilt jeweils die
 | :--- | :--- | :--- | :--- |
 | E-03 | Doppelte Punkte in der Peak-Time | Papier-Test (0P.4) | wird dort geprüft, fließt in `core/Scoring` |
 | E-04 | Beschwerde löst „Gefeuert!“ aus? | Papier-Test | dito |
-| E-13 | Steamworks-Wrapper | Ende Prototyp Woche 1 | Two nutzt Steamworks.NET erfolgreich; Empfehlung: dabei bleiben, nur die Paketreihe prüfen |
+| E-13 | Steamworks-Wrapper | Ende Prototyp Woche 1 | **Entschieden (07.12.2026): sofort auf Steamworks.NET.AnyCPU (SDK 1.65)**; Two bleibt vorerst auf Steamworks.NET 2024.8.0 |
 | E-01 | Partielänge bei 6–8 Spielern | Prototyp Woche 2 | State-Machine braucht die Rundenzahl-Regel |
 | E-05 | Club-Wechsel je Runde oder je Partie | Prototyp Woche 2 | bestimmt Club-Rotation im Code |
 | E-11 | Hauptsprache für Clips und Steam-Seite | vor dem Clip-Test | Clips werden in dieser Sprache gedreht |

@@ -316,7 +316,7 @@ Ziel: **null laufende Serverkosten, stabile Verbindungen, vollständig modbar.**
 | Parameter | Festlegung |
 | :--- | :--- |
 | Engine & Sprache | **Godot 4 (aktuelle Stable, mind. 4.3) mit C# / .NET 8** **[Festgelegt]**; keine Lizenzgebühren, direkter Zugriff auf Steamworks-Wrapper und Audio-Buffer. Unity entfällt. |
-| Steamworks-Anbindung | C#-Wrapper (Steamworks.NET oder Facepunch.Steamworks) **[Offen E-13]** |
+| Steamworks-Anbindung | Steamworks.NET.AnyCPU (SDK 1.65) **[Entschieden E-13, 07.12.2026]** |
 | Szene | **eine einzige 3D-Hauptszene** (Clubstraße bei Nacht mit Tür, Schlange, Spotlight, Stempel-Overlay). Clubs tauschen nur Lighting-Preset, Neonschild und Requisiten. |
 | Avatare | Low-Poly mit modularen Sockets `head`, `jaw_pivot`, `hat_socket`, `glasses_socket` |
 | Zielleistung | 60 FPS auf Büro-Laptops und Steam Deck |
@@ -459,7 +459,7 @@ Die Empfehlung gilt jeweils als Arbeitsannahme, bis Sebastian entscheidet.
 | **E-10** | Wer baut die finalen Figuren, und in welchem Stil? | a) von Hand (KI nur Blockout/Platzhalter) · b) Claude via Blockbench + ehrliche KI-Offenlegung | a); Stil nach Woche-1-Blockout festlegen |
 | **E-11** | Hauptsprache für Clips und Steam-Seite | Englisch / Deutsch | offen (aus PDF übernommen) |
 | **E-12** | Echter Vor-Ort-Modus mit Handys? | ja (Server, laufende Kosten) / nein | nein, Remote Play Together reicht vorerst |
-| **E-13** | Steamworks-Wrapper für C# | Steamworks.NET / Facepunch.Steamworks | in Woche 1 per Spike entscheiden |
+| **E-13** | Steamworks-Wrapper für C# | Steamworks.NET / Facepunch.Steamworks | **Entschieden (07.12.2026):** Steamworks.NET.AnyCPU, siehe `docs/review/E-13-STEAMWORKS.md` |
 | **E-14** | Was passiert, wenn der Türsteher die Verbindung verliert? | a) Runde ohne Punkte abbrechen, später nachholen · b) nächster Spieler übernimmt sofort | a) |
 | **E-15** | Wer schreibt die Karten? | allein / mit Co-Autoren | offen (aus PDF übernommen) |
 | **E-16** | Altersfreigabe | frech (ab 16) / familienfreundlich mit optionalem „ab 18“-Paket | offen (aus PDF übernommen); das Stream-Safe-Deck gibt es in beiden Fällen |

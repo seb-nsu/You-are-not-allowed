@@ -77,3 +77,4 @@ TIMELINE_REVEAL,Auftrag enthüllt,Order revealed
 TIMELINE_CARD,{0} zündet eine Karte,{0} plays a card
 TIMELINE_SNITCH,{0} wurde gepetzt,{0} got snitched on
 TIMELINE_VIP,VIP: {0},VIP: {0}
+TIMELINE_PLAYERS,Spieler,Players
