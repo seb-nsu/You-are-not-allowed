@@ -7,6 +7,8 @@
 
 Fehler: Aufbau (wie core/Cards/CardJson.cs), doppelte IDs und Texte, fehlende Sprache, Textlänge über der Kartenbox,
 unbekannte Tags, Club-Ausschlüsse ohne erlaubten Auftrag, deutsche Anführungszeichen ohne Gegenstück.
+Außerdem: Rollen-Props in game/data/props/props.json, genug Karten für eine Runde mit 8 Spielern (volles Deck:
+Fehler, Stream-Safe-Deck: Warnung), genug Tier-Rollen für den Zoo. `--umfang` zeigt den Stand zum Start-Umfang.
 Warnungen: fast gleiche Texte, Marken- und Promi-Namen (tools/karten_sperrliste.txt), Stilmuster aus humanizer-de
 (Gedankenstrich-Pointen, "nicht nur ... sondern auch", KI-Markerwörter), Tag-Regeln ohne passende Rolle.
 Nur Standardbibliothek, läuft mit Python 3.10+ in CI, Cloud und auf dem Spiele-PC.
@@ -39,6 +41,18 @@ DECKS = {
 
 # Ziel für den Papier-Test (Umsetzungsplan 0P.1) und den Prototyp (1.13); nur Hinweis
 ZIEL_PAPIERTEST = {"roles": 40, "excuses": 40, "secret_goals": 20, "bouncer_orders": 15, "jokers": 6}
+# Start-Umfang (Konzept 4, Umsetzungsplan 5.2); nur Hinweis mit Fortschritt
+ZIEL_START = {"roles": 300, "excuses": 200, "secret_goals": 80, "bouncer_orders": 60, "jokers": 20}
+
+# Was eine Runde mit 8 Spielern (7 Gäste) ohne Wiederholung braucht (core/Match/MatchEngine.cs: je Gast eine Rolle,
+# zwei Ausreden zur Wahl, ein Geheimziel; ein Auftrag plus zwei Köder). Gilt für das volle Deck (Fehler) und das
+# Stream-Safe-Deck (Warnung). Der Zoo teilt nur Rollen mit dem Tag „animal“ aus.
+GAESTE_MAX = 7
+MINDEST_RUNDE = {"roles": GAESTE_MAX, "excuses": 2 * GAESTE_MAX, "secret_goals": GAESTE_MAX, "bouncer_orders": 3, "jokers": 1}
+ZOO_CLUB = "club.zoo_after_hours"
+
+# Rollen-Props, die in game/data/props/props.json stehen müssen (Umsetzungsplan 3.2); Körper folgen später
+PROP_ARTEN = ("hat", "glasses", "accessory")
 
 # Höchstlänge in Zeichen je Textfeld, passend zur Kartenbox (Entwurf, mit dem Karten-Layout in Phase 1 abgleichen)
 MAX_LEN = {
@@ -344,6 +358,45 @@ def pruefe_tag_abdeckung(rollen: list[dict], auftraege: list[dict], b: Bericht) 
                 b.w(f"bouncer_orders.json {a.get('id')} {regel}", f"keine Rolle hat das Tag „{r.get('tag')}“, die Regel greift nie")
 
 
+def pruefe_props(rollen: list[dict], data: Path, b: Bericht) -> None:
+    """Jedes Prop einer Rollenkarte muss in props.json stehen, mit passender Art. Körper: nur Hinweis, solange es keine gibt."""
+    pfad = data / "props" / "props.json"
+    if not pfad.exists():
+        return
+    katalog = lade_json(pfad, b) or {}
+    bekannt = {(p.get("kind"), p.get("id")) for p in katalog.get("props", []) if isinstance(p, dict)}
+    koerper_fehlen: set[str] = set()
+    for r in rollen:
+        props = r.get("props")
+        if not isinstance(props, dict):
+            continue
+        for art, pid in props.items():
+            if art in PROP_ARTEN and (art, pid) not in bekannt:
+                b.f(f"roles.json {r.get('id')}", f"Prop „{pid}“ ({art}) fehlt in props/props.json")
+            elif art == "body" and ("body", pid) not in bekannt:
+                koerper_fehlen.add(pid)
+    if koerper_fehlen:
+        b.hinweise.append(f"HINWEIS  props.json: {len(koerper_fehlen)} Körper noch ohne Modell ({', '.join(sorted(koerper_fehlen))})")
+
+
+def pruefe_umfang(karten: dict[str, list[dict]], clubs: dict | None, b: Bericht) -> None:
+    """Genug Karten für eine Runde mit 8 Spielern, im vollen und im Stream-Safe-Deck; Zoo braucht genug Tiere."""
+    for name, mindest in MINDEST_RUNDE.items():
+        alle = karten[name]
+        sicher = [k for k in alle if k.get("stream_safe") is True]
+        if alle and len(alle) < mindest:
+            b.f(DECKS[name][0], f"nur {len(alle)} Karten, eine Runde mit 8 Spielern braucht {mindest}")
+        elif alle and len(sicher) < mindest:
+            b.w(DECKS[name][0], f"Stream-Safe-Deck hat nur {len(sicher)} Karten, eine Runde mit 8 Spielern braucht {mindest}")
+    ids = {c.get("id") for c in (clubs or {}).get("clubs", []) if isinstance(c, dict)}
+    if ZOO_CLUB in ids:
+        tiere = [r for r in karten["roles"] if "animal" in r.get("tags", [])]
+        if len(tiere) < GAESTE_MAX:
+            b.f("roles.json", f"nur {len(tiere)} Tier-Rollen, der Zoo braucht {GAESTE_MAX}")
+        elif sum(1 for r in tiere if r.get("stream_safe") is True) < GAESTE_MAX:
+            b.w("roles.json", f"zu wenige stream-safe Tier-Rollen für den Zoo (mindestens {GAESTE_MAX})")
+
+
 def linte(data: Path) -> tuple[Bericht, dict[str, int]]:
     b = Bericht()
     texte: list[Text] = []
@@ -362,6 +415,8 @@ def linte(data: Path) -> tuple[Bericht, dict[str, int]]:
         pruefe_clubs(clubs, b, texte, tags, karten["bouncer_orders"])
     pruefe_texte(texte, b)
     pruefe_tag_abdeckung(karten["roles"], karten["bouncer_orders"], b)
+    pruefe_props(karten["roles"], data, b)
+    pruefe_umfang(karten, clubs, b)
     anzahl = {name: len(k) for name, k in karten.items()}
     for name, ziel in ZIEL_PAPIERTEST.items():
         if anzahl[name] < ziel:
@@ -369,14 +424,30 @@ def linte(data: Path) -> tuple[Bericht, dict[str, int]]:
     return b, anzahl
 
 
+def umfang_bericht(data: Path) -> list[str]:
+    """Fortschritt zum Start-Umfang je Stapel, mit Stream-Safe-Anteil (für --umfang)."""
+    zeilen = ["| Stapel | Karten | Ziel Start | Stand | davon stream-safe |", "| :--- | ---: | ---: | ---: | ---: |"]
+    for name, (datei, _) in DECKS.items():
+        pfad = data / "decks" / datei
+        karten = json.loads(pfad.read_text(encoding="utf-8")).get("cards", []) if pfad.exists() else []
+        sicher = sum(1 for k in karten if isinstance(k, dict) and k.get("stream_safe") is True)
+        ziel = ZIEL_START[name]
+        zeilen.append(f"| {name} | {len(karten)} | {ziel} | {min(100, round(100 * len(karten) / ziel))} % | {sicher} |")
+    return zeilen
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description="Prüft die Kartendaten in game/data/.")
     p.add_argument("--data", type=Path, default=DATA, help="data/-Ordner mit decks/ und clubs/")
     p.add_argument("--strict", action="store_true", help="Warnungen zählen als Fehler")
+    p.add_argument("--umfang", action="store_true", help="nur den Stand zum Start-Umfang als Tabelle ausgeben")
     args = p.parse_args(argv)
 
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
+    if args.umfang:
+        print("\n".join(umfang_bericht(args.data)))
+        return 0
     b, anzahl = linte(args.data)
     for zeile in b.fehler + b.warnungen + b.hinweise:
         print(zeile)
