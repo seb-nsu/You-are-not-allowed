@@ -7,6 +7,8 @@ export_credentials.cfg
 # .NET
 .mono/
 bin/
+# GdUnit4 bringt sein Kommandozeilen-Werkzeug in addons/gdUnit4/bin/ mit
+!game/addons/**/bin/
 obj/
 *.user
 .vs/
