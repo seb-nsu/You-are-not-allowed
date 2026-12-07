@@ -377,7 +377,7 @@ Host-Migration, Reconnect und der eigene Clip-Exporter sind laut Konzept bewusst
 | 5.2 | Voller Kartenumfang (~300/200/80/60/20), DE und EN, Stream-Safe-Deck | **S** Text, **C** Daten und Linter | ggf. Co-Autoren, Muttersprachler EN | nach M3 · Linter 07.12.2026: Props, Mindestmengen für 8 Spieler (auch Stream-Safe und Zoo), `--umfang` |
 | 5.3 | Workshop: In-Game-Deck-Editor, Upload über `SteamUGC`, Host überträgt Decks an die Lobby | **C** | eigene App-ID | nach M3 |
 | 5.4 | Streamer-Modus mit Twitch-IRC-Abstimmung | **C** | – | nach M3 |
-| 5.5 | Öffentliche Lobbys mit Filter Sprache/Alter | **C** | – | nach 3.8 |
+| 5.5 | Öffentliche Lobbys mit Filter Sprache/Alter | **C** | – | nach 3.8 · **umgesetzt 07.12.2026** (`--steam-browse`, `--steam-host --public`), siehe PROTOTYP.md |
 | 5.6 | Progression (Karrierelevel, Stempel, Kordeln), Ergebniskarte als Bild | **C** | – | nach M3 |
 | 5.7 | Gästelisten-Pass bzw. Demo und Vierer-Paket nach E-02; bei Valve klären | **S**, **C** Demo-Build | Valve-Support | vor M5 |
 | 5.8 | Steam-Deck-Messung (60 FPS) | **S + E** | Steam Deck | vor M5 |
