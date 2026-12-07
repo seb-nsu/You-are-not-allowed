@@ -4,6 +4,7 @@ using Godot;
 using KommstHierNichtRein.Core.Net;
 using KommstHierNichtRein.Core.Voice;
 using KommstHierNichtRein.Net;
+using KommstHierNichtRein.Settings;
 using Steamworks;
 
 namespace KommstHierNichtRein.Voice;
@@ -33,6 +34,7 @@ public partial class VoiceChat : Node
     private readonly byte[] _pcm = new byte[64 * 1024];
     private uint _sampleRate;
     private bool _recording;
+    private bool _draining;
 
     /// <param name="transport">Sprach-Transport (eigener Steam-Kanal); <c>null</c> nur im Echo-Modus.</param>
     public VoiceChat(INetTransport? transport, bool echo)
@@ -45,8 +47,11 @@ public partial class VoiceChat : Node
 
     /// <summary>Eigene Stimme direkt zurückspielen (Test auf einem Rechner).</summary>
     public bool Echo { get; }
-    /// <summary>Mikro an (Steam erkennt Sprechpausen selbst und schickt dann nichts).</summary>
+    /// <summary>Mikro an (Steam erkennt Sprechpausen selbst und schickt dann nichts). Bei Push-to-Talk zusätzlich nur mit
+    /// gehaltener Taste (<see cref="VoiceSettings"/>).</summary>
     public bool MicOn { get; set; } = true;
+    /// <summary>Ob gerade gesendet wird (Mikro an und, bei Push-to-Talk, Taste gehalten).</summary>
+    public bool Transmitting => _recording;
     /// <summary>Sprecher, dessen Stimme gerade über das Megafon läuft (Türsteher in der Peak-Time).</summary>
     public Func<string, bool>? MegaphoneFor { get; set; }
 
@@ -95,14 +100,19 @@ public partial class VoiceChat : Node
 
     public override void _Process(double delta)
     {
-        if (MicOn != _recording)
+        var mode = VoiceSettings.Mode;
+        bool transmit = MicControl.Transmit(mode, MicOn, mode == MicMode.PushToTalk && VoiceSettings.KeyHeld);
+        if (transmit != _recording)
         {
-            if (MicOn) SteamUser.StartVoiceRecording();
+            if (transmit) SteamUser.StartVoiceRecording();
             else SteamUser.StopVoiceRecording();
-            SteamFriends.SetInGameVoiceSpeaking(SteamService.Me, MicOn);
-            _recording = MicOn;
+            SteamFriends.SetInGameVoiceSpeaking(SteamService.Me, transmit);
+            _recording = transmit;
+            if (transmit) _draining = true;
         }
-        if (_recording) Capture();
+        // Nach dem Loslassen liefert Steam noch den Rest des Satzes; abholen, bis es „nicht am Aufnehmen“ meldet.
+        if (_recording || _draining) Capture();
+        if (!_recording && LastCapture == EVoiceResult.k_EVoiceResultNotRecording) _draining = false;
         _transport?.Poll();
 
         foreach (var (id, s) in _speakers)
@@ -132,7 +142,8 @@ public partial class VoiceChat : Node
         if (decoded != EVoiceResult.k_EVoiceResultOK || pcmBytes < 2) return;
         float db = VoiceGate<byte[]>.LevelDb(_pcm.AsSpan(0, (int)pcmBytes), GainDb);
         double ms = pcmBytes / 2 * 1000.0 / _sampleRate;
-        foreach (var open in Gate.Push(packet, db, ms))
+        var passed = MicControl.UseGate(VoiceSettings.Mode) ? Gate.Push(packet, db, ms) : new[] { packet };
+        foreach (var open in passed)
         {
             // Eigener Pegel für den eigenen Mund (Lip-Sync), abgespielt wird die eigene Stimme nur im Echo-Modus.
             Play(Echo ? EchoId : _transport?.LocalPeerId ?? EchoId, open, playback: Echo);

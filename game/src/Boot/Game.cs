@@ -60,7 +60,7 @@ public partial class Game : Node
     private void ShowMatch(Match.LocalMatch match)
     {
         AddChild(new World.StreetPresenter(Street, match) { Name = "StreetPresenter" });
-        Hud = new UI.MatchHud(match) { Name = "Hud" };
+        Hud = new UI.MatchHud(match) { Name = "Hud", VoiceSource = () => Voice };
         AddChild(Hud);
     }
 

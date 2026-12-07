@@ -6,7 +6,9 @@ using KommstHierNichtRein.Cards;
 using KommstHierNichtRein.Core.Cards;
 using KommstHierNichtRein.Core.Match;
 using KommstHierNichtRein.Core.Round;
+using KommstHierNichtRein.Core.Voice;
 using KommstHierNichtRein.Match;
+using KommstHierNichtRein.Settings;
 
 namespace KommstHierNichtRein.UI;
 
@@ -21,6 +23,7 @@ public partial class MatchHud : CanvasLayer
     private CardTexts _texts = null!;
     private Label _top = null!;
     private Label _timer = null!;
+    private Label _mic = null!;
     private VBoxContainer _mine = null!;
     private VBoxContainer _center = null!;
     private VBoxContainer _scores = null!;
@@ -50,6 +53,9 @@ public partial class MatchHud : CanvasLayer
         _top = Text("", 18);
         _top.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         bar.AddChild(_top);
+        _mic = Text("", 16);
+        _mic.AutowrapMode = TextServer.AutowrapMode.Off;
+        bar.AddChild(_mic);
         _timer = Text("", 22);
         _timer.AutowrapMode = TextServer.AutowrapMode.Off;
         _timer.CustomMinimumSize = new Vector2(70, 0);
@@ -88,6 +94,23 @@ public partial class MatchHud : CanvasLayer
     {
         if (_match.View is null) return;
         _timer.Text = _match.View.Finished ? "" : $"{Math.Max(0, Math.Ceiling(_match.Remaining)):0} s";
+        UpdateMic();
+    }
+
+    /// <summary>Stimme über Steam: liefert den Voice-Chat, sonst <c>null</c> (Partie gegen Bots).</summary>
+    public Func<Voice.VoiceChat?>? VoiceSource { get; set; }
+
+    /// <summary>Bei Push-to-Talk oben ein Hinweis auf die Taste, solange gesendet wird „Mikro an“.</summary>
+    private void UpdateMic()
+    {
+        var voice = VoiceSource?.Invoke();
+        if (voice is null || VoiceSettings.Mode != MicMode.PushToTalk)
+        {
+            _mic.Text = "";
+            return;
+        }
+        _mic.Text = voice.Transmitting ? "● " + Tr("VOICE_PTT_LIVE") : string.Format(Tr("VOICE_PTT_HINT"), VoiceSettings.KeyName);
+        _mic.Modulate = voice.Transmitting ? new Color(1f, 0.35f, 0.35f) : new Color(1f, 1f, 1f, 0.6f);
     }
 
     // ---------- Aufbau ----------

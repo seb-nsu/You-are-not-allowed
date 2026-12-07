@@ -1,6 +1,8 @@
 using System;
 using Godot;
+using KommstHierNichtRein.Core.Voice;
 using KommstHierNichtRein.Match;
+using KommstHierNichtRein.Settings;
 
 namespace KommstHierNichtRein.UI;
 
@@ -72,6 +74,7 @@ public partial class LobbyPanel : CanvasLayer
         if (_match.Lobby.Count == 0) _members.AddChild(Text(Tr("LOBBY_WAITING_HOST"), 16));
 
         _buttons.AddChild(Button("copy_id", Tr("LOBBY_COPY_ID"), () => DisplayServer.ClipboardSet(_lobbyId().ToString())));
+        _buttons.AddChild(MicToggle());
         if (_match.IsHost)
         {
             if (_invite is not null) _buttons.AddChild(Button("invite", Tr("LOBBY_INVITE"), _invite));
@@ -80,6 +83,20 @@ public partial class LobbyPanel : CanvasLayer
         }
         else _members.AddChild(Text(Tr("LOBBY_HOST_STARTS"), 14));
         _error.Text = _match.LastError ?? "";
+    }
+
+    /// <summary>Mikro offen oder Push-to-Talk (Entscheidung 07.12.2026); gespeichert in <see cref="VoiceSettings"/>.</summary>
+    private CheckButton MicToggle()
+    {
+        var toggle = new CheckButton
+        {
+            Text = string.Format(Tr("VOICE_PTT_TOGGLE"), VoiceSettings.KeyName),
+            ButtonPressed = VoiceSettings.Mode == MicMode.PushToTalk,
+            TooltipText = Tr("VOICE_PTT_TOOLTIP"),
+        };
+        toggle.SetMeta("action", "push_to_talk");
+        toggle.Toggled += on => VoiceSettings.Mode = on ? MicMode.PushToTalk : MicMode.Open;
+        return toggle;
     }
 
     private static Label Text(string text, int size)

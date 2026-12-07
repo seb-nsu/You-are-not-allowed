@@ -65,3 +65,7 @@ STEAM_WAIT_INVITE,Warte auf eine Einladung im Steam-Overlay …,Waiting for an i
 VOICE_NO_STEAM,Kein Steam: Der Echo-Test braucht den laufenden Steam-Client.,No Steam: the echo test needs the Steam client running.
 VOICE_ECHO,"Echo-Test: Sprich ins Mikro, du hörst dich selbst. Kopfhörer auf!","Echo test: speak into the mic, you hear yourself. Wear headphones!"
 VOICE_ECHO_MEGAPHONE,"Echo-Test mit Megafon: Sprich ins Mikro. Kopfhörer auf!","Echo test with megaphone: speak into the mic. Wear headphones!"
+VOICE_PTT_TOGGLE,Push-to-Talk ({0}),Push-to-talk ({0})
+VOICE_PTT_TOOLTIP,"Aus: Mikro offen, leise Geräusche bleiben stumm. An: Nur sprechen, solange die Taste gehalten wird.","Off: mic open, quiet noises stay muted. On: you only talk while holding the key."
+VOICE_PTT_HINT,{0} halten zum Sprechen,Hold {0} to talk
+VOICE_PTT_LIVE,Mikro an,Mic on
