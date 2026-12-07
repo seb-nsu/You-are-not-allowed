@@ -52,6 +52,8 @@ public partial class Game : Node
         match.Stamp = career.Stamp;
         match.Rope = career.Rope;
         match.ExtraClubs = Settings.CareerStore.UnlockedClubs();
+        // Workshop (5.3): aktive eigene und abonnierte Kartenpakete; wirken nur, wenn dieser Rechner Host ist
+        match.Packs = Settings.WorkshopStore.ActiveJsons();
         var twitch = TwitchChannel(OS.GetCmdlineUserArgs());
         if (twitch is not null && match.IsHost)
         {
@@ -141,7 +143,9 @@ public partial class Game : Node
         var args = OS.GetCmdlineUserArgs();
         if (System.Array.Find(args, a => a.StartsWith("--lang=")) is { } lang) TranslationServer.SetLocale(lang["--lang=".Length..]);
         bool test = System.Array.Exists(args, a => a.StartsWith("--net-test") || a == "--steam-test" || a == "--no-match");
-        if (!test && !StartSteam(args)) StartLocalMatch(args);
+        if (System.Array.IndexOf(args, "--deck-editor") >= 0)
+            AddChild(new UI.DeckEditor(Cards.CardData.Load().Tags.RoleTags) { Name = "DeckEditor" });
+        else if (!test && !StartSteam(args)) StartLocalMatch(args);
 #if TESTSKRIPTE
         Testing.TestScripts.Start(this, OS.GetCmdlineUserArgs());
 #endif

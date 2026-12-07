@@ -107,6 +107,13 @@ Jeder Gast trägt Hut, Brille und Accessoire aus den `props` seiner Rollenkarte 
 - **Ergebniskarte** am Partie-Ende: Spitzname (VIP der Nacht, Charmebolzen, Stammgast vor der Tür, Gern gesehener Gast, Nachtschwärmer), Name, Rolle und Ausrede des besten Auftritts (meiste Punkte, dann reingekommen, dann der spätere), Punkte und Platz. „Ergebniskarte speichern“ legt ein PNG (1080 × 1080) unter `user://ergebniskarten/` ab. Fremde beste Auftritte sieht man erst am Ende (Snapshot-Grenze 8 KB).
 - **Arbeitsannahmen:** Erfahrungswerte, Stufenkosten und Spitznamen sind geschätzt. Hüte und Brillen zum Freischalten (Konzept 10) fehlen noch, weil Props bisher von der Rollenkarte kommen und Spieler keine eigenen wählen.
 
+## Deck-Editor und Workshop (5.3)
+
+- **Start:** `--deck-editor`. Pakete liegen als JSON in `user://decks/<id>.json`, im Format der Deck-Dateien (Rollen mit Tags, Ausreden mit drei Notfall-Stichworten je Sprache, Geheimziele, jeweils DE und EN und `stream_safe`). Aufträge und Joker bleiben beim Grunddeck, weil sie Regeln tragen. Rollen aus Paketen haben keine Props.
+- **Prüfung** vor dem Speichern (`core/Workshop/DeckPack.cs`): Längen wie im Karten-Linter, Tags aus `tags.json`, IDs, höchstens 150 Karten je Art und 64 KB. Eine Sperrliste wie `tools/karten_sperrliste.txt` gibt es im Spiel nicht; dafür kommt die Meldefunktion des Workshops.
+- **Lobby:** „In meiner Lobby verwenden“ merkt das Paket in `user://decks/active.json`. Der Host schickt aktive Pakete (`PacksMessage`) an alle, bevor die erste Karte gezogen wird, auch an Nachzügler und nach einem Host-Wechsel. Paketkarten bekommen IDs wie `role.ws_<paket>_<karte>`. Protokollversion 6.
+- **Steam Workshop:** Upload (`SteamUGC.CreateItem` und `SubmitItemUpdate`, Ordner mit `pack.json`) und das Einlesen abonnierter Pakete sind eingebaut, aber aus, solange das Spiel mit der Test-App 480 läuft. Der Knopf zeigt dann „Der Workshop kommt mit der eigenen Steam-App-ID“. Ungetestet, bis die App-ID da ist.
+
 ## Nicht im Prototyp
 
 Laut Konzept bewusst später: eigener Clip-Exporter. Host-Wechsel und Wiederverbinden (E-14) sind seit 3.6 drin.

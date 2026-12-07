@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using KommstHierNichtRein.Core.Cards;
 using KommstHierNichtRein.Core.Match;
+using KommstHierNichtRein.Core.Workshop;
 
 namespace KommstHierNichtRein.Core.Net;
 
@@ -14,7 +15,7 @@ namespace KommstHierNichtRein.Core.Net;
 public sealed class HostSession
 {
     private readonly INetTransport _transport;
-    private readonly DeckSet _decks;
+    private DeckSet _decks;
     private readonly List<LobbyPlayer> _lobby = new();
     private readonly HashSet<string> _banned = new();
 
@@ -41,13 +42,16 @@ public sealed class HostSession
     /// Host-Migration (3.6): Dieser Rechner übernimmt die laufende Nacht aus dem gespiegelten Zustand. Der alte Host gilt
     /// als weg; die anderen melden sich mit einem neuen Hello wieder an.
     /// </summary>
-    public static HostSession Resume(INetTransport transport, DeckSet decks, MatchState mirror, string oldHostId, MatchSettings? settings = null)
+    public static HostSession Resume(INetTransport transport, DeckSet decks, MatchState mirror, string oldHostId, MatchSettings? settings = null,
+        IReadOnlyList<string>? packs = null)
     {
         var me = mirror.Players.First(p => p.Id == transport.LocalPeerId);
         var host = new HostSession(transport, decks, me.Name, me.Stamp);
         host._banned.UnionWith(mirror.Banned);
         foreach (var p in mirror.Players.Where(p => p.Id != me.Id && !host._banned.Contains(p.Id))) host._lobby.Add(new LobbyPlayer(p.Id, p.Name, p.Stamp));
         host.Nights = mirror.Night;
+        // Die Pakete hat jeder schon; der neue Host schickt sie nur an Nachzügler weiter (Karten stecken in decks).
+        host._packs = packs ?? Array.Empty<string>();
         host._settings = settings;
         host.Engine = MatchEngine.Resume(decks, mirror, settings);
         host.Engine.Changed += _ => host.Broadcast();
@@ -59,6 +63,38 @@ public sealed class HostSession
     }
 
     private MatchSettings? _settings;
+    private IReadOnlyList<string> _packs = Array.Empty<string>();
+    private DeckSet? _baseDecks;
+
+    /// <summary>Aktive Kartenpakete (5.3) als JSON. Fehlerhafte fallen weg.</summary>
+    public IReadOnlyList<string> Packs => _packs;
+
+    /// <summary>
+    /// Kartenpakete für die nächste Nacht setzen (nur vor dem Start). Sie gehen sofort an alle in der Lobby, damit jeder
+    /// die Texte hat, bevor die erste Karte gezogen wird. Gibt die Fehler kaputter Pakete zurück.
+    /// </summary>
+    public IReadOnlyList<string> SetPacks(IReadOnlyList<string> packs)
+    {
+        if (Engine is { State.Finished: false }) throw new InvalidOperationException("Die Partie läuft schon.");
+        _baseDecks ??= _decks;
+        var good = new List<string>();
+        var read = new List<DeckPack>();
+        var errors = new List<string>();
+        foreach (var json in packs)
+        {
+            var (one, problems) = DeckPacks.Read(new[] { json }, _baseDecks.Tags.RoleTags);
+            if (problems.Count > 0) { errors.AddRange(problems); continue; }
+            good.Add(json);
+            read.AddRange(one);
+        }
+        _packs = good;
+        _decks = _baseDecks.WithPacks(read);
+        foreach (var p in _lobby.Skip(1)) Send(p.Id, new PacksMessage(_packs));
+        return errors;
+    }
+
+    /// <summary>Karten der nächsten Nacht: Grunddeck plus Pakete.</summary>
+    public DeckSet Decks => _decks;
 
     public void Start(MatchSettings? settings = null)
     {
@@ -118,6 +154,7 @@ public sealed class HostSession
                     int known = _lobby.FindIndex(p => p.Id == peer);
                     if (known >= 0) _lobby[known] = new LobbyPlayer(peer, hello.Name, hello.Stamp);
                     else _lobby.Add(new LobbyPlayer(peer, hello.Name, hello.Stamp));
+                    if (_packs.Count > 0) Send(peer, new PacksMessage(_packs));
                     SendLobby();
                     // Wer nach dem Ende einer Nacht zurückkommt, sieht noch deren Ergebnis.
                     if (Engine is { State.Finished: true } done && done.State.Players.Any(p => p.Id == peer))

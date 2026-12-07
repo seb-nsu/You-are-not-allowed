@@ -20,8 +20,7 @@ namespace KommstHierNichtRein.Clips;
 public partial class SteamTimelineRecorder : Node
 {
     private readonly LocalMatch _match;
-    private CardTexts? _textsCache;
-    private CardTexts _texts => _textsCache ??= new CardTexts(_match.Decks);
+    private CardTexts _texts => _match.Texts;
     private MatchState? _last;
     private string _description = "";
     private int _finishedNight;

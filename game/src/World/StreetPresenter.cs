@@ -21,7 +21,7 @@ public partial class StreetPresenter : Node
     private readonly ClubStreet _street;
     private readonly LocalMatch _match;
     private readonly Dictionary<string, Avatar> _avatars = new();
-    private CardTexts _texts = null!;
+    private CardTexts _texts => _match.Texts;
 
     public StreetPresenter(ClubStreet street, LocalMatch match)
     {
@@ -33,7 +33,6 @@ public partial class StreetPresenter : Node
 
     public override void _Ready()
     {
-        _texts = new CardTexts(_match.Decks);
         _street.ClearPlaceholders();
         var colors = new[] { 0.0f, 0.13f, 0.3f, 0.5f, 0.62f, 0.75f, 0.88f, 0.95f };
         foreach (var (p, i) in _match.View.Players.Select((p, i) => (p, i)))
