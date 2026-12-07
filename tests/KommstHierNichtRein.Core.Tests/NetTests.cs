@@ -206,4 +206,71 @@ public class NetTests
         Assert.True(host.LargestSnapshot < StateJson.MaxSnapshotBytes, $"Snapshot {host.LargestSnapshot} Bytes");
         Assert.True(state.Players.Sum(p => p.Score) > 0);
     }
+
+    [Fact]
+    public void Revanche_StartetNeueNachtUndClientsFolgen()
+    {
+        var net = new LoopbackNetwork();
+        var host = new HostSession(net.Join("host"), Decks, "Host");
+        var clients = Enumerable.Range(1, 3).Select(i => new ClientSession(net.Join($"c{i}"), "host", $"Bot {i}")).ToList();
+        net.PollAll();
+        for (int night = 1; night <= 2; night++)
+        {
+            host.Start(new MatchSettings { Seed = night });
+            net.PollAll();
+            Assert.All(clients, c => Assert.Equal(night, c.State!.Night));
+            Assert.Throws<InvalidOperationException>(() => host.Start());
+            for (int step = 0; step < 20_000 && !host.Engine!.State.Finished; step++)
+            {
+                foreach (var c in clients)
+                    foreach (var cmd in SimpleBot.Act(c.Id, c.State!)) c.Send(cmd);
+                foreach (var cmd in SimpleBot.Act("host", host.View!)) host.Apply(cmd);
+                net.PollAll();
+                host.Tick(0.5);
+                net.PollAll();
+            }
+            Assert.All(clients, c => Assert.True(c.State!.Finished));
+        }
+        Assert.Equal(2, host.Nights);
+    }
+
+    [Fact]
+    public void ChaosBots_BringenHostNichtAusDemTritt()
+    {
+        var rng = new Random(5);
+        var net = new LoopbackNetwork();
+        var host = new HostSession(net.Join("host"), Decks, "Host");
+        var transports = Enumerable.Range(1, 5).Select(i => net.Join($"c{i}")).ToList();
+        var clients = transports.Select((t, i) => new ClientSession(t, "host", $"Bot {i + 1}")).ToList();
+        net.PollAll();
+        host.Start(new MatchSettings { Seed = 3, ShortNight = false });
+        net.PollAll();
+        int checks = 0;
+        for (int step = 0; step < 40_000 && !host.Engine!.State.Finished; step++)
+        {
+            for (int i = 0; i < clients.Count; i++)
+            {
+                var c = clients[i];
+                if (rng.Next(3) == 0) c.Send(ChaosBot.Next(rng, c.Id, c.State!));
+                else foreach (var cmd in SimpleBot.Act(c.Id, c.State!)) c.Send(cmd);
+                if (rng.Next(50) == 0) transports[i].Send("host", ChaosBot.Garbage(rng));
+            }
+            foreach (var cmd in SimpleBot.Act("host", host.View!)) host.Apply(cmd);
+            net.PollAll();
+            host.Tick(0.5);
+            net.PollAll();
+            foreach (var c in clients)
+            {
+                // Restzeit tickt beim Host weiter, ohne dass ein Snapshot rausgeht; alles andere muss gleich sein.
+                var expected = StateJson.ViewFor(host.Engine.State, c.Id);
+                var actual = StateJson.Clone(c.State!);
+                expected.Round.Remaining = actual.Round.Remaining = 0;
+                Assert.Equal(StateJson.Serialize(expected), StateJson.Serialize(actual));
+                checks++;
+            }
+        }
+        Assert.True(host.Engine!.State.Finished);
+        Assert.Equal(6, host.Engine.Rounds);
+        Assert.True(checks > 100);
+    }
 }

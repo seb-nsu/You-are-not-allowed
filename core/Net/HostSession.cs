@@ -32,11 +32,15 @@ public sealed class HostSession
     public MatchState? View => Engine is null ? null : StateJson.ViewFor(Engine.State, _transport.LocalPeerId);
     /// <summary>Größter verschickter Snapshot in Bytes (Ziel: unter <see cref="StateJson.MaxSnapshotBytes"/>).</summary>
     public int LargestSnapshot { get; private set; }
+    /// <summary>Gestartete Nächte in dieser Lobby.</summary>
+    public int Nights { get; private set; }
 
+    /// <summary>Startet eine Nacht; nach dem Ende einer Nacht startet derselbe Aufruf die Revanche mit derselben Lobby.</summary>
     public void Start(MatchSettings? settings = null)
     {
-        if (Engine is not null) throw new InvalidOperationException("Die Partie läuft schon.");
+        if (Engine is { State.Finished: false }) throw new InvalidOperationException("Die Partie läuft schon.");
         Engine = new MatchEngine(_decks, _lobby.Select(p => (p.Id, p.Name)).ToList(), settings);
+        Engine.State.Night = ++Nights;
         Engine.Changed += _ => Broadcast();
         Broadcast();
     }
@@ -51,7 +55,7 @@ public sealed class HostSession
         switch (Protocol.Decode(data))
         {
             case HelloMessage hello:
-                if (Engine is not null) Send(peer, new ErrorMessage("Die Partie läuft schon."));
+                if (Engine is { State.Finished: false }) Send(peer, new ErrorMessage("Die Partie läuft schon."));
                 else if (hello.Protocol != Protocol.Version) Send(peer, new ErrorMessage("Andere Spielversion."));
                 else if (_lobby.Count >= NightPlan.MaxPlayers && _lobby.All(p => p.Id != peer)) Send(peer, new ErrorMessage("Die Lobby ist voll."));
                 else
@@ -75,7 +79,7 @@ public sealed class HostSession
 
     private void OnPeerLeft(string peer)
     {
-        if (Engine is not null) return;
+        if (Engine is { State.Finished: false }) return;
         if (_lobby.RemoveAll(p => p.Id == peer) > 0) SendLobby();
     }
 

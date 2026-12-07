@@ -71,3 +71,9 @@ VOICE_PTT_HINT,{0} halten zum Sprechen,Hold {0} to talk
 VOICE_PTT_LIVE,Mikro an,Mic on
 CLUB_WORDS,{0}/{1} Wörter,{0}/{1} words
 CLUB_SNITCHED,Gepetzt!,Snitched!
+TIMELINE_STATE,Runde {0}/{1} · {2},Round {0}/{1} · {2}
+TIMELINE_VERDICT,Urteil von {0},{0}'s verdict
+TIMELINE_REVEAL,Auftrag enthüllt,Order revealed
+TIMELINE_CARD,{0} zündet eine Karte,{0} plays a card
+TIMELINE_SNITCH,{0} wurde gepetzt,{0} got snitched on
+TIMELINE_VIP,VIP: {0},VIP: {0}

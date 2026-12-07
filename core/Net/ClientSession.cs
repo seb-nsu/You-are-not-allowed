@@ -51,7 +51,8 @@ public sealed class ClientSession
             case LobbyMessage lobby:
                 Lobby = lobby.Players;
                 break;
-            case StateMessage state when State is null || state.State.Version >= State.Version:
+            case StateMessage state when State is null || state.State.Night > State.Night
+                                         || (state.State.Night == State.Night && state.State.Version >= State.Version):
                 State = state.State;
                 StateChanged?.Invoke(State);
                 break;

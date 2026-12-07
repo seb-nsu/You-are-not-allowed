@@ -89,6 +89,7 @@ public partial class SteamMatchSetup : Node
         Match.ViewChanged += () => { if (Match.Started) lobby.SetJoinable(false); };
         _onMatch(Match);
         _panel.Attach(Match);
+        AddChild(new Clips.SteamTimelineRecorder(Match) { Name = "Timeline" });
         if (lobby.IsOwner) lobby.InviteFriends();
 
         if (!_voice) return;

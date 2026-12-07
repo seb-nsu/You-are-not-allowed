@@ -13,6 +13,8 @@ public sealed class MatchState
 {
     /// <summary>Zählt jede Änderung hoch; Clients verwerfen ältere Snapshots.</summary>
     public int Version { get; set; }
+    /// <summary>Nummer der Nacht in dieser Lobby (Revanche zählt hoch); Clients nehmen eine neue Nacht immer an.</summary>
+    public int Night { get; set; }
     public List<PlayerState> Players { get; set; } = new();
     /// <summary>Nachfolge-Liste für den Host: aktueller Host zuerst, dann in Beitrittsreihenfolge.</summary>
     public List<string> Successors { get; set; } = new();

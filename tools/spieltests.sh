@@ -8,7 +8,7 @@
 #   bash tools/spieltests.sh --exe build/linux/KommstHierNichtRein.x86_64  # gegen den exportierten Build
 #   bash tools/spieltests.sh --exe build/linux/KommstHierNichtRein.x86_64 smoke
 #
-# Tests: smoke, netz (Host und Bots über ENet, 3 und 8 Spieler), ui (Partie gegen Bots nur über Knöpfe).
+# Tests: smoke, netz (Host und Bots über ENet, 3 und 8 Spieler), chaos (Chaos-Bots über ENet, 6 Spieler, 10+ Runden), ui (Partie gegen Bots nur über Knöpfe).
 # Nur auf Wunsch (braucht den laufenden Steam-Client): steam (Steam starten, Lobby anlegen und verlassen). Neue Tests unten in der case-Liste und in tools/spieltests.ps1 eintragen.
 # Godot findet tools/godot-finden.sh (GODOT_BIN, GODOT wie in der CI, sonst "godot" im PATH). Logs landen in $SPIELTEST_LOGS (Standard spieltest-logs/).
 # Voraussetzung mit Editor: einmal "godot --headless --path game --import" und "dotnet build game/KommstHierNichtRein.sln".
@@ -26,7 +26,7 @@ while [ $# -gt 0 ]; do
     *) tests+=("$1"); shift ;;
   esac
 done
-[ ${#tests[@]} -eq 0 ] && tests=(smoke netz ui)
+[ ${#tests[@]} -eq 0 ] && tests=(smoke netz chaos ui)
 
 if [ -n "$exe" ]; then
   [ -x "$exe" ] || { echo "Build nicht gefunden oder nicht ausführbar: $exe" >&2; exit 1; }
@@ -66,6 +66,7 @@ for t in "${tests[@]}"; do
     steam)        einzeln steam 60 "STEAM-TEST OK" --steam-test ;;
     netz)         einzeln netz-3 300 "NETZ-TEST OK" --net-test=3
                   einzeln netz-8 300 "NETZ-TEST OK" --net-test=8 ;;
+    chaos)        einzeln chaos 300 "CHAOS-TEST OK" --test-lobby=6 ;;
     ui)           einzeln ui-3 300 "UI-TEST OK" --ui-test --players=3 --seed=3
                   einzeln ui-8 300 "UI-TEST OK" --ui-test --players=8 --seed=3 ;;
     *) echo "Unbekannter Test: $t" >&2; fehler+=("$t") ;;
