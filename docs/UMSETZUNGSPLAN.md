@@ -345,8 +345,8 @@ Host-Migration, Reconnect und der eigene Clip-Exporter sind laut Konzept bewusst
 | 3.7 | Chaos-Bot vollständig: erzwungener Host-Abbruch, Reconnect, in CI | **C** | – | nach 3.6 |
 | 3.8 | Schutz in öffentlichen Lobbys: Stummschalten, Melden, Rauswerfen, Heiser-Pflaster | **C** | – | ab Phase 3 |
 | 3.9 | Eigene App-ID einbauen, Steam-Seite „Demnächst“ mit Capsule, Screenshots, Text | **S**, **C** Texte und Screenshots | Partnerkonto, App-ID | sobald App-ID da |
-| 3.10 | KI-Offenlegung (`KI-OFFENLEGUNG.md`) nach dem Muster aus Two, gegen aktuelle Valve-Regeln geprüft | **C** Entwurf, **S** final | – | vor 3.9 |
-| 3.11 | Namensprüfung „Kommst hier nicht rein“ / „You Are Not Allowed“ (DPMA, EUIPO, Steam) | **C** Vorrecherche, **S** | – | vor 3.9 |
+| 3.10 | KI-Offenlegung (`KI-OFFENLEGUNG.md`) nach dem Muster aus Two, gegen aktuelle Valve-Regeln geprüft | **C** Entwurf, **S** final | – | vor 3.9 · Entwurf 07.12.2026 in [KI-OFFENLEGUNG.md](KI-OFFENLEGUNG.md) |
+| 3.11 | Namensprüfung „Kommst hier nicht rein“ / „You Are Not Allowed“ (DPMA, EUIPO, Steam) | **C** Vorrecherche, **S** | – | vor 3.9 · Vorrecherche 07.12.2026 in [review/NAMENSPRUEFUNG.md](review/NAMENSPRUEFUNG.md) |
 
 **Stand 07.12.2026 (5):** 3.6, 3.7 und 3.8 sind umgesetzt und getestet (Details in [PROTOTYP.md](PROTOTYP.md)). E-14 läuft mit Empfehlung a als Arbeitsannahme. Mit echten Menschen über Steam noch ungeprüft.
 
