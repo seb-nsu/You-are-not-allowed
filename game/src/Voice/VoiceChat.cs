@@ -19,7 +19,12 @@ public partial class VoiceChat : Node
     /// <summary>Peer-ID der eigenen Stimme im Echo-Modus.</summary>
     public const string EchoId = "echo";
     private const float LimiterCeilingDb = -3f;
-    private const float JitterSeconds = 0.4f;
+    /// <summary>Steam liefert Sprache leise (Echo-Test 07.12.: Sprechen um −39 dBFS); Anhebung vor dem Limiter.</summary>
+    public const float GainDb = 12f;
+    private static readonly float GainLinear = Mathf.DbToLinear(GainDb);
+    private const float BufferSeconds = 0.4f;
+    /// <summary>Höchstens so viel Sprache darf in der Warteschlange stehen; mehr baut nur Verzögerung auf (Echo-Test 07.12.).</summary>
+    private const float MaxQueueSeconds = 0.15f;
 
     private readonly INetTransport? _transport;
     private readonly Dictionary<string, Speaker> _speakers = new();
@@ -131,15 +136,17 @@ public partial class VoiceChat : Node
             frames[i] = new Vector2(v, v);
             sum += v * v;
         }
-        s.Level = Mathf.Max(s.Level, LipSync.FromRms((float)Math.Sqrt(sum / samples)));
+        s.Level = Mathf.Max(s.Level, LipSync.FromRms((float)Math.Sqrt(sum / samples) * GainLinear));
         if (!playback) return;
         if (!s.Player.Playing)
         {
             s.Player.Play();
             s.Playback = (AudioStreamGeneratorPlayback)s.Player.GetStreamPlayback();
         }
-        // Volle Puffer bedeuten Rückstau (z. B. Fenster im Hintergrund): Altes verwerfen statt Verzögerung aufzubauen.
-        if (s.Playback!.GetFramesAvailable() < frames.Length) s.Playback.ClearBuffer();
+        // Rückstau (Netz-Jitter, Fenster im Hintergrund) verwerfen statt Verzögerung aufzubauen.
+        int capacity = (int)(_sampleRate * BufferSeconds);
+        int queued = capacity - s.Playback!.GetFramesAvailable();
+        if (queued + frames.Length > _sampleRate * MaxQueueSeconds || s.Playback.GetFramesAvailable() < frames.Length) s.Playback.ClearBuffer();
         s.Playback.PushBuffer(frames);
     }
 
@@ -150,7 +157,7 @@ public partial class VoiceChat : Node
         var player = new AudioStreamPlayer
         {
             Name = "Voice_" + id,
-            Stream = new AudioStreamGenerator { MixRate = _sampleRate, BufferLength = JitterSeconds },
+            Stream = new AudioStreamGenerator { MixRate = _sampleRate, BufferLength = BufferSeconds },
             Bus = AudioServer.GetBusName(bus),
         };
         AddChild(player);
@@ -159,7 +166,7 @@ public partial class VoiceChat : Node
         return s;
     }
 
-    /// <summary>Bus je Sprecher mit Hard-Limiter als Schreischutz (1.4); geht normal auf Master.</summary>
+    /// <summary>Bus je Sprecher: Anhebung um <see cref="GainDb"/>, dann Hard-Limiter als Schreischutz (1.4); geht normal auf Master.</summary>
     public static int EnsureBus(string name)
     {
         int bus = AudioServer.GetBusIndex(name);
@@ -168,6 +175,7 @@ public partial class VoiceChat : Node
         bus = AudioServer.BusCount - 1;
         AudioServer.SetBusName(bus, name);
         AudioServer.SetBusSend(bus, "Master");
+        AudioServer.AddBusEffect(bus, new AudioEffectAmplify { VolumeDb = GainDb });
         AudioServer.AddBusEffect(bus, new AudioEffectHardLimiter { CeilingDb = LimiterCeilingDb, PreGainDb = 0f, Release = 0.1f });
         return bus;
     }
