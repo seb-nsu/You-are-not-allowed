@@ -77,6 +77,28 @@ public class RoundScoringTests
     }
 
     [Fact]
+    public void Score_StreamerModus_ChatWaehltStattSpieler()
+    {
+        var round = Round(TagOrder);
+        round.ChatVotes = true;
+        round.FavoriteVotes["g1"] = "g4";
+        round.ChatTally["g2"] = 12;
+        round.ChatTally["g3"] = 5;
+        round.ChatTally["zz"] = 99;
+        var r = RoundScoring.Score(round, TagOrder, Players);
+        Assert.Equal(new[] { "g2" }, r.Favorites);
+    }
+
+    [Fact]
+    public void Score_StreamerModus_OhneChatStimmenKeinLiebling()
+    {
+        var round = Round(TagOrder);
+        round.ChatVotes = true;
+        round.FavoriteVotes["g1"] = "g4";
+        Assert.Empty(RoundScoring.Score(round, TagOrder, Players).Favorites);
+    }
+
+    [Fact]
     public void Score_GleichstandBeimLieblingBelohntAlle()
     {
         var round = Round(TagOrder);

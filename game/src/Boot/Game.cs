@@ -47,7 +47,16 @@ public partial class Game : Node
     private void AttachMatch(Match.LocalMatch match)
     {
         LocalMatch = match;
+        var twitch = TwitchChannel(OS.GetCmdlineUserArgs());
+        if (twitch is not null && match.IsHost)
+        {
+            // Streamer-Modus (5.4): Chat wählt den Publikumsliebling, gespielt wird mit dem Stream-Safe-Deck (Konzept 9).
+            match.StreamerMode = true;
+            match.StreamSafe = true;
+        }
         AddChild(match);
+        if (twitch is not null && match.IsHost)
+            AddChild(new Streaming.StreamerMode(match, new Streaming.TwitchChatClient(twitch) { Name = "TwitchChat" }) { Name = "StreamerMode" });
         if (match.Started) ShowMatch(match);
         else
         {
@@ -94,6 +103,16 @@ public partial class Game : Node
             System.Array.IndexOf(args, "--no-voice") < 0, AttachMatch, PublicTags(args)) { Name = "Steam" };
         AddChild(Steam);
         return true;
+    }
+
+    /// <summary><c>--twitch=KANAL</c> schaltet den Streamer-Modus ein (5.4); null ohne oder mit ungültigem Kanal.</summary>
+    private static string? TwitchChannel(string[] args)
+    {
+        var arg = System.Array.Find(args, a => a.StartsWith("--twitch="));
+        if (arg is null) return null;
+        var channel = Core.Streaming.TwitchIrc.NormalizeChannel(arg["--twitch=".Length..]);
+        if (channel is null) GD.PushWarning("--twitch: kein gültiger Twitch-Kanal, Streamer-Modus bleibt aus");
+        return channel;
     }
 
     /// <summary>
