@@ -14,7 +14,7 @@ namespace KommstHierNichtRein.Testing;
 /// ENet auf 127.0.0.1 spielen Nächte mit Revanche, bis mindestens <see cref="MinRounds"/> Runden durch sind. Jeder
 /// Client schickt neben normalen Zügen zufällige, oft unpassende Befehle (<see cref="ChaosBot"/>) und ab und zu Müll.
 /// Sobald ein Client den aktuellen Stand hat, muss seine Sicht genau der geschwärzten Host-Sicht entsprechen (Punkte,
-/// Karten, Stimmen). Endet mit „CHAOS-TEST OK“ oder „CHAOS-TEST FEHLER“.
+/// Karten, Stimmen). Zwischendurch reißen Verbindungen ab und kommen zurück (3.7). Endet mit „CHAOS-TEST OK“ oder „CHAOS-TEST FEHLER“.
 /// </summary>
 public partial class ChaosTest : Node
 {
@@ -34,6 +34,9 @@ public partial class ChaosTest : Node
     private int _garbage;
     private int _syncChecks;
     private int _rejected;
+    private int _drops;
+    private int _rejoins;
+    private readonly Dictionary<int, double> _away = new();
 
     public ChaosTest(int players) => _players = Math.Clamp(players, NightPlan.MinPlayers, NightPlan.MaxPlayers);
 
@@ -67,6 +70,7 @@ public partial class ChaosTest : Node
             return;
         }
         Poll();
+        Reconnects();
 
         if (_host.Engine is null || _host.Engine.State.Finished)
         {
@@ -74,6 +78,7 @@ public partial class ChaosTest : Node
             {
                 if (_clients.Any(c => c.State is not { Finished: true } || c.State.Night != done.State.Night)) return;
                 _rounds += done.Rounds;
+                if (_rounds >= MinRounds && _drops == 0) { Fail("Kein Verbindungsabbruch getestet"); return; }
                 if (_rounds >= MinRounds) { Succeed(); return; }
             }
             if (_host.Lobby.Count < _players) return;
@@ -84,6 +89,7 @@ public partial class ChaosTest : Node
         var engine = _host.Engine;
         for (int i = 0; i < _clients.Count; i++)
         {
+            if (_away.ContainsKey(i)) continue;
             var c = _clients[i];
             if (c.State is null || c.State.Night != engine.State.Night) continue;
             if (_rng.Next(3) == 0) { c.Send(ChaosBot.Next(_rng, c.Id, c.State)); _chaos++; }
@@ -97,12 +103,37 @@ public partial class ChaosTest : Node
         CheckSync(engine.State);
     }
 
+    /// <summary>
+    /// Reconnect über echtes ENet (3.7): ab und zu reißt einem Client die Verbindung ab, nach ein bis drei Sekunden
+    /// kommt er mit derselben Kennung zurück und muss wieder den aktuellen Stand bekommen.
+    /// </summary>
+    private void Reconnects()
+    {
+        foreach (var (i, at) in _away.Where(a => a.Value <= _elapsed).ToList())
+        {
+            _away.Remove(i);
+            string id = $"chaos{i + 1}";
+            var t = EnetTransport.Connect(id, "127.0.0.1", _hostTransport.Port);
+            _transports[i] = t;
+            _clients[i] = new ClientSession(t, "host", $"Chaos {i + 1}");
+            _rejoins++;
+        }
+        if (_host.Engine is { State.Finished: false } && _away.Count < 2 && _rng.Next(60) == 0)
+        {
+            int i = _rng.Next(_clients.Count);
+            if (_away.ContainsKey(i)) return;
+            _transports[i].Dispose();
+            _away[i] = _elapsed + 1 + _rng.NextDouble() * 2;
+            _drops++;
+        }
+    }
+
     /// <summary>Jeder Client mit aktuellem Stand muss genau die geschwärzte Host-Sicht haben (ohne die tickende Restzeit).</summary>
     private void CheckSync(MatchState state)
     {
-        foreach (var c in _clients)
+        foreach (var (c, i) in _clients.Select((c, i) => (c, i)))
         {
-            if (c.State is null || c.State.Night != state.Night || c.State.Version != state.Version) continue;
+            if (_away.ContainsKey(i) || c.State is null || c.State.Night != state.Night || c.State.Version != state.Version) continue;
             var expected = StateJson.ViewFor(state, c.Id);
             var actual = StateJson.Clone(c.State);
             expected.Round.Remaining = actual.Round.Remaining = 0;
@@ -118,7 +149,7 @@ public partial class ChaosTest : Node
     private void Succeed()
     {
         GD.Print($"CHAOS-TEST OK ({_players} Spieler, {_host.Nights} Nächte, {_rounds} Runden, {_chaos} Chaos-Befehle, " +
-                 $"{_garbage} Müllpakete, {_syncChecks} Sync-Prüfungen, größter Snapshot {_host.LargestSnapshot} Bytes)");
+                 $"{_garbage} Müllpakete, {_drops} Abbrüche, {_rejoins} Rückkehrer, {_syncChecks} Sync-Prüfungen, größter Snapshot {_host.LargestSnapshot} Bytes)");
         Cleanup();
         GetTree().Quit(0);
     }
@@ -126,7 +157,7 @@ public partial class ChaosTest : Node
     private void Poll()
     {
         _hostTransport.Poll();
-        foreach (var t in _transports) t.Poll();
+        foreach (var (t, i) in _transports.Select((t, i) => (t, i))) if (!_away.ContainsKey(i)) t.Poll();
     }
 
     private void Fail(string reason)
@@ -139,7 +170,7 @@ public partial class ChaosTest : Node
 
     private void Cleanup()
     {
-        foreach (var t in _transports) t.Dispose();
+        foreach (var (t, i) in _transports.Select((t, i) => (t, i))) if (!_away.ContainsKey(i)) t.Dispose();
         _hostTransport?.Dispose();
     }
 }

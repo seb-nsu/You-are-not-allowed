@@ -241,4 +241,60 @@ public class ConnectionTests
         Assert.True(t.Host.Engine.State.Finished);
         Assert.Equal(2, t.Host.Engine.State.Migrations);
     }
+
+    /// <summary>
+    /// Chaos-Verbindungstest (Umsetzungsplan 3.7): Bots schicken neben normalen Zügen Unsinn, und zufällig fliegen
+    /// Gäste und der Host raus und kommen nach ein paar Schritten zurück. Die Nacht muss trotzdem zu Ende gehen, und
+    /// alle verbundenen Clients müssen am Ende genau die geschwärzte Host-Sicht haben.
+    /// </summary>
+    [Theory]
+    [InlineData(1, 4)]
+    [InlineData(2, 5)]
+    [InlineData(3, 6)]
+    [InlineData(4, 6)]
+    [InlineData(5, 8)]
+    [InlineData(6, 8)]
+    public void Chaos_HostUndGaesteFliegenRausUndKommenZurueck(int seed, int players)
+    {
+        var rng = new Random(seed);
+        var t = new Table(players);
+        var away = new Dictionary<string, int>();
+        int drops = 0, hostDrops = 0;
+
+        for (int step = 0; step < 30_000 && !t.Host.Engine!.State.Finished; step++)
+        {
+            string hostId = t.Host.Engine.HostId;
+            t.Clients.Remove(hostId);
+
+            foreach (var (id, back) in away.Where(a => a.Value <= step).ToList())
+            {
+                away.Remove(id);
+                t.Join(id, hostId);
+                t.Net.PollAll();
+            }
+
+            int connected = t.Transports.Count;
+            if (connected > 3 && rng.Next(60) == 0)
+            {
+                string victim = rng.Next(4) == 0 ? hostId : t.Transports.Keys.Where(id => id != hostId).OrderBy(_ => rng.Next()).First();
+                if (victim == hostId) { t.Host.Detach(); hostDrops++; }
+                t.Drop(victim);
+                drops++;
+                away[victim] = step + 5 + rng.Next(40);
+                continue;
+            }
+
+            foreach (var c in t.Clients.Values.Where(c => c.State is not null && rng.Next(4) == 0).ToList())
+                c.Send(ChaosBot.Next(rng, c.Id, c.State!));
+            t.Step();
+        }
+
+        Assert.True(t.Host.Engine!.State.Finished, $"Nacht nicht fertig ({drops} Abbrüche, {hostDrops} davon Host)");
+        Assert.True(drops > 0);
+        Assert.Equal(hostDrops, t.Host.Engine.State.Migrations);
+        foreach (var id in away.Keys) t.Join(id, t.Host.Engine.HostId);
+        t.Clients.Remove(t.Host.Engine.HostId);
+        t.Net.PollAll();
+        t.AssertInSync();
+    }
 }

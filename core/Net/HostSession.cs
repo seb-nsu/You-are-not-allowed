@@ -92,6 +92,9 @@ public sealed class HostSession
                     if (known >= 0) _lobby[known] = new LobbyPlayer(peer, hello.Name);
                     else _lobby.Add(new LobbyPlayer(peer, hello.Name));
                     SendLobby();
+                    // Wer nach dem Ende einer Nacht zurückkommt, sieht noch deren Ergebnis.
+                    if (Engine is { State.Finished: true } done && done.State.Players.Any(p => p.Id == peer))
+                        Send(peer, new StateMessage(StateJson.ViewFor(done.State, peer)));
                 }
                 break;
             case CommandMessage cmd:
