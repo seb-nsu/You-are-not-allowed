@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using KommstHierNichtRein.Avatars;
 using KommstHierNichtRein.Cards;
 using KommstHierNichtRein.Core.Match;
 using KommstHierNichtRein.Core.Round;
@@ -18,7 +19,7 @@ public partial class StreetPresenter : Node
     private const double Walk = 0.6;
     private readonly ClubStreet _street;
     private readonly LocalMatch _match;
-    private readonly Dictionary<string, Node3D> _avatars = new();
+    private readonly Dictionary<string, Avatar> _avatars = new();
     private CardTexts _texts = null!;
 
     public StreetPresenter(ClubStreet street, LocalMatch match)
@@ -43,11 +44,8 @@ public partial class StreetPresenter : Node
                 Shaded = false, AutowrapMode = TextServer.AutowrapMode.WordSmart, Width = 260, OutlineSize = 8,
             };
             avatar.AddChild(label);
-            avatar.AddChild(new CsgBox3D
-            {
-                Name = "Mouth", Size = new Vector3(0.2f, 0.04f, 0.05f), Position = new Vector3(0, 1.45f, 0.29f),
-                Material = Greybox.Material(new Color(0.08f, 0.05f, 0.05f)),
-            });
+            // Arbeitsannahme bis die Rollenkarten Props tragen (Konzept 4.2): Hut nach Platz in der Spielerliste.
+            avatar.SetHat(i % (Avatar.Hats.Length + 1) is var h && h < Avatar.Hats.Length ? Avatar.Hats[h] : null);
             _avatars[p.Id] = avatar;
         }
         _match.ViewChanged += Sync;
@@ -56,16 +54,12 @@ public partial class StreetPresenter : Node
 
     private string _lastRoundPhase = "";
 
-    /// <summary>Lip-Sync (1.4): Der Mund öffnet sich mit dem Pegel der Stimme, bis die Figuren aus 1.6 einen Kiefer haben.</summary>
+    /// <summary>Lip-Sync (1.4): Der Kiefer (<c>jaw_pivot</c>) öffnet sich mit dem Pegel der Stimme.</summary>
     public override void _Process(double delta)
     {
         var voice = Boot.Game.Current?.Voice;
         if (voice is null) return;
-        foreach (var (id, avatar) in _avatars)
-        {
-            var mouth = avatar.GetNodeOrNull<Node3D>("Mouth");
-            if (mouth is not null) mouth.Scale = new Vector3(1, 1 + voice.Level(id) * 5f, 1);
-        }
+        foreach (var (id, avatar) in _avatars) avatar.SetVoiceLevel(voice.Level(id));
     }
 
     private static Node3D MegaphoneProp()
@@ -100,10 +94,11 @@ public partial class StreetPresenter : Node
             var label = avatar.GetNode<Label3D>("Label");
             bool bouncer = p.Id == r.BouncerId;
             avatar.Scale = Vector3.One * (bouncer ? 2f : 1f);
+            avatar.Bouncer = bouncer;
             var guest = r.Guests.FirstOrDefault(g => g.PlayerId == p.Id);
             label.Text = bouncer ? p.Name : $"{p.Name}\n{(guest is null ? "" : _texts.Role(guest.RoleId))}";
             label.FontSize = bouncer ? 14 : 26;
-            label.Position = new Vector3(0, bouncer ? 1.85f : 2.0f + (r.Queue.IndexOf(p.Id) % 2) * 0.45f, 0);
+            label.Position = new Vector3(0, bouncer ? 1.95f : 2.15f + (r.Queue.IndexOf(p.Id) % 2) * 0.45f, 0);
 
             Vector3 target;
             bool visible = true;

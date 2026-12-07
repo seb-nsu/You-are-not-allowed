@@ -41,3 +41,12 @@ tools\gltfpack.ps1      <eingabe.glb|ordner> <ausgabe.glb|ordner> [Optionen]    
 ```
 
 Die Skripte setzen immer `-noq` und verweigern `-c/-cc/-cz`; beides kann Godot 4.7.2 nicht importieren (geprüft in Two). Ablauf: Blockbench-Export unverändert nach `art/blockbench/*_roh.glb`, mit gltfpack nach `game/assets/models/`, Zeile in [ASSETS.md](ASSETS.md) eintragen, Kopie der `.bbmodel` nach `Spiele-Basis\assets\you-are-not-allowed\quelle\`.
+
+**Figuren und Requisiten (1.6, 07.12.2026):** Format „Generic Model“, 16 Einheiten = 1 m, Boden bei y = 0, Blick nach +Z (zur Straße). Je Material eine einfarbige 16-px-Textur. Sockets sind leere Gruppen (`hat_socket`, `glasses_socket`, `hand_socket`, `jaw_pivot` mit Drehpunkt hinten am Kiefer); Würfel, die die Spielerfarbe bekommen, heißen `kleidung_*`. Export per MCP mit `export_model`, `codec_id: gltf`, Optionen `encoding: binary`, `scale: 16`, `embed_textures: true`. Figuren mit `-kn` (benannte Knoten behalten), damit Sockets, `jaw_pivot` und die `kleidung_*`-Namen erhalten bleiben; Tür und Hüte ohne, dort verschmilzt gltfpack die Würfel je Material:
+
+```powershell
+tools\gltfpack.ps1 art\blockbench\gast_grundkoerper_roh.glb game\assets\models\gast_grundkoerper.glb -kn
+tools\gltfpack.ps1 art\blockbench\stahltuer_roh.glb game\assets\models\stahltuer.glb
+```
+
+Danach `godot --headless --path game --import`; die erzeugten `*_N.png` gehören mit ins Repo. Im Spiel lädt `Ps1Model.Load` (`game/src/World/Ps1Model.cs`) die Datei mit PS1-Material.

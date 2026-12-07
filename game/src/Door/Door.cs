@@ -3,7 +3,8 @@ using Godot;
 namespace KommstHierNichtRein.Door;
 
 /// <summary>
-/// Stahltür des Clubs (Greybox, Umsetzungsplan 1.5): Scharnier links, schwingt beim Urteil nach innen auf.
+/// Stahltür des Clubs (Umsetzungsplan 1.5, Modell aus 1.6: <c>stahltuer.glb</c>, Ursprung am Scharnier unten links):
+/// Scharnier links, schwingt beim Urteil nach innen auf. Fehlt das Modell, steht das Greybox-Türblatt da.
 /// <see cref="Opened"/> meldet sich, damit der Club-Bass den Tür-Filter öffnet.
 /// </summary>
 public partial class Door : Node3D
@@ -22,6 +23,11 @@ public partial class Door : Node3D
 
     public override void _Ready()
     {
+        if (World.Ps1Model.Load("stahltuer") is { } model)
+        {
+            AddChild(model);
+            return;
+        }
         var leaf = new CsgBox3D
         {
             Name = "Leaf",

@@ -1,4 +1,4 @@
-using Godot;
+﻿using Godot;
 using KommstHierNichtRein.Net;
 
 namespace KommstHierNichtRein.Voice;
@@ -56,7 +56,13 @@ public partial class VoiceEchoTest : Node
         _sinceLog += delta;
         if (_sinceLog < 2) return;
         _sinceLog = 0;
-        GD.Print($"VOICE-ECHO aufgenommen {_voice.BytesRecorded} B, {_voice.SampleRate} Hz, Pegel max {_peak:0.00}, Steam {_voice.LastCapture}");
+        var gate = _voice.Gate;
+        GD.Print($"VOICE-ECHO aufgenommen {_voice.BytesRecorded} B, {_voice.SampleRate} Hz, Pegel max {_peak:0.00}, Steam {_voice.LastCapture}, " +
+                 $"Gate {(gate.IsOpen ? "offen" : "zu")} (Schwelle {gate.ThresholdDb:0} dB): durch {gate.Passed}, gesperrt {gate.Blocked}, " +
+                 $"lautestes Paket {Db(gate.MaxInputDb)} dB, lautestes gesperrtes {Db(gate.MaxBlockedDb)} dB");
         _peak = 0;
+        gate.ResetPeaks();
     }
+
+    private static string Db(float db) => float.IsNegativeInfinity(db) ? "-" : db.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
 }

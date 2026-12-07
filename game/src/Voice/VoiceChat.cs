@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Godot;
 using KommstHierNichtRein.Core.Net;
+using KommstHierNichtRein.Core.Voice;
 using KommstHierNichtRein.Net;
 using Steamworks;
 
@@ -48,6 +49,22 @@ public partial class VoiceChat : Node
     public bool MicOn { get; set; } = true;
     /// <summary>Sprecher, dessen Stimme gerade über das Megafon läuft (Türsteher in der Peak-Time).</summary>
     public Func<string, bool>? MegaphoneFor { get; set; }
+
+    /// <summary>
+    /// Noise-Gate auf der Sendeseite: Schwelle <see cref="VoiceGate{T}.DefaultThresholdDb"/> nach der Anhebung,
+    /// 60 ms Anlauf, 200 ms Haltezeit. Schwelle per <c>--voice-gate=&lt;dB&gt;</c> änderbar.
+    /// </summary>
+    public VoiceGate<byte[]> Gate { get; } = new(GateThreshold());
+
+    /// <summary>Schwelle aus <c>--voice-gate=-40</c> (Kommandozeile), sonst der Standardwert.</summary>
+    public static float GateThreshold()
+    {
+        foreach (var arg in OS.GetCmdlineUserArgs())
+            if (arg.StartsWith("--voice-gate=") && float.TryParse(arg["--voice-gate=".Length..],
+                    System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var db))
+                return db;
+        return VoiceGate<byte[]>.DefaultThresholdDb;
+    }
 
     public long BytesRecorded { get; private set; }
     public long PacketsReceived { get; private set; }
@@ -110,10 +127,18 @@ public partial class VoiceChat : Node
         BytesRecorded += written;
         var packet = new byte[written];
         Buffer.BlockCopy(_compressed, 0, packet, 0, (int)written);
-        // Eigener Pegel für den eigenen Mund (Lip-Sync), abgespielt wird die eigene Stimme nur im Echo-Modus.
-        Play(Echo ? EchoId : _transport?.LocalPeerId ?? EchoId, packet, playback: Echo);
-        if (_transport is not null)
-            foreach (var peer in _transport.Peers) _transport.Send(peer, packet, Channel.Unreliable);
+        // Noise-Gate: Pegel des Pakets nach der Anhebung; Tippen und Rauschen bleiben stumm.
+        var decoded = SteamUser.DecompressVoice(packet, written, _pcm, (uint)_pcm.Length, out uint pcmBytes, _sampleRate);
+        if (decoded != EVoiceResult.k_EVoiceResultOK || pcmBytes < 2) return;
+        float db = VoiceGate<byte[]>.LevelDb(_pcm.AsSpan(0, (int)pcmBytes), GainDb);
+        double ms = pcmBytes / 2 * 1000.0 / _sampleRate;
+        foreach (var open in Gate.Push(packet, db, ms))
+        {
+            // Eigener Pegel für den eigenen Mund (Lip-Sync), abgespielt wird die eigene Stimme nur im Echo-Modus.
+            Play(Echo ? EchoId : _transport?.LocalPeerId ?? EchoId, open, playback: Echo);
+            if (_transport is not null)
+                foreach (var peer in _transport.Peers) _transport.Send(peer, open, Channel.Unreliable);
+        }
     }
 
     private void OnVoice(string peer, byte[] packet)

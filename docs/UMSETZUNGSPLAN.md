@@ -297,6 +297,8 @@ Tabelle, `tools/karten_druck.py` Druckkarten (A4, 3×3) und eine ausgeteilte Par
 
 **Stand 07.12.2026 (2):** 1.1 (Steam-Transport über Steam Networking Messages mit Relay), 1.2 (Lobby bis 8, Einladen über das Overlay, Beitritt per Lobby-ID, Besitzer = Host, Bots auffüllbar) und der Voice-Spike 1.3 mit 1.4 (Bus und Limiter je Sprecher, Lip-Sync-Pegel, Megafon für den Türsteher in der Peak-Time) sind umgesetzt. Auf dem Spiele-PC geprüft: Steam-Init, Lobby und eine ganze Partie als Steam-Host mit Bots (Spieltest `steam`), und im Echo-Test hört Sebastian sich selbst, der Lip-Sync läuft mit (nach Anhebung um 12 dB und Begrenzung der Verzögerung). Client-Weg und Stimme über das Netz brauchen ein zweites Steam-Konto (1.8). Startschalter in [PROTOTYP.md](PROTOTYP.md#spielen).
 
+**Stand 07.12.2026 (3):** 1.6 ist umgesetzt: Gast-Grundkörper mit Sockets (`head`, `jaw_pivot`, `hat_socket`, `glasses_socket`, `hand_socket`), Türsteher doppelt so groß, Stahltür und drei Hüte, gebaut über den Blockbench-MCP und mit gltfpack (`-noq`) nach `game/assets/models/`. Straße und Partie zeigen die Modelle, der Lip-Sync bewegt den Kiefer; die Greybox bleibt als Rückfall. Für die Stimme gibt es ein Noise-Gate auf der Sendeseite (−36 dBFS, 60 ms Anlauf, 200 ms Haltezeit), damit Tippen stumm bleibt. Offen bleibt 1.8.
+
 ### Woche 3: Clubs, Clips, Tests
 
 | # | Aufgabe | Wer | Was genau wird benötigt | Ab wann |

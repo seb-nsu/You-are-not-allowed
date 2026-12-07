@@ -5,6 +5,7 @@ Jedes Asset, das ins Spiel kommt, steht hier **vor dem Einbinden**: woher es sta
 | Datei im Spiel | Quelle / Arbeitsdatei | Gemacht von | Lizenz | KI beteiligt | Datum |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `game/shaders/ps1*.gdshader*` | aus Two behind the wheel übernommen | Claude Code (Code) | eigenes Projekt | Code | 07.12.2026 |
+| `game/assets/models/gast_grundkoerper.glb`, `tuersteher.glb`, `stahltuer.glb`, `hut_zylinder.glb`, `hut_kappe.glb`, `hut_partyhut.glb` (mit den von Godot erzeugten `*_N.png`) | Blockouts in Blockbench 5.2.4 über den Blockbench-MCP, Quelle und Roh-Export in `art/blockbench/`, Kopie in `Spiele-Basisassetsyou-are-not-allowedquellelockbench`; einfarbige 16-px-Texturen, keine Vorlagen oder Referenzbilder | Claude Code (Würfel gesetzt, kein generatives Modell) | eigenes Projekt | ja, Claude Code hat die Würfel per MCP gesetzt | 07.12.2026 |
 
 ## Fremde Bibliotheken und Addons
 

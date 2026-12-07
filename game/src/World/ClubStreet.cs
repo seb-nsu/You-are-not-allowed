@@ -1,12 +1,13 @@
 using System.Collections.Generic;
 using Godot;
 using KommstHierNichtRein.Audio;
+using KommstHierNichtRein.Avatars;
 using KommstHierNichtRein.Core.Match;
 
 namespace KommstHierNichtRein.World;
 
 /// <summary>
-/// Die Clubstraße als Greybox (Umsetzungsplan 1.5), komplett aus Code, bis Blockouts aus Blockbench kommen:
+/// Die Clubstraße als Greybox (Umsetzungsplan 1.5), komplett aus Code; Figuren und Stahltür kommen aus Blockbench (1.6):
 /// Fassade mit Stahltür, Spotlight auf die Tür, Neonschild, Türsteher davor, Schlange an der Wand entlang und der
 /// gedämpfte Club-Bass. Maße in Metern; die Tür liegt bei x = 0, die Schlange läuft nach +x.
 /// </summary>
@@ -67,16 +68,21 @@ public partial class ClubStreet : Node3D
         Camera.LookAtFromPosition(new Vector3(4.2f, 2.3f, 7.2f), new Vector3(0.8f, 1.2f, 0.5f));
     }
 
-    /// <summary>Gäste und Türsteher als Kapseln, bis die Avatare kommen (1.6). Der Türsteher ist doppelt so groß.</summary>
+    /// <summary>
+    /// Türsteher und vier Gäste stehen schon vor der Partie da (Blockbench-Figuren aus 1.6, sonst Säulen). Die ersten
+    /// drei Gäste tragen die drei Hüte. Der Türsteher ist doppelt so groß.
+    /// </summary>
     private void Placeholders()
     {
-        var bouncer = Capsule("Bouncer", new Color(0.3f, 0.3f, 0.36f), 2f);
+        var bouncer = CreateAvatar("Bouncer", new Color(0.3f, 0.3f, 0.36f), 2f);
+        bouncer.Bouncer = true;
         bouncer.Position = BouncerSpot.Position;
         _placeholders.Add("Bouncer");
         for (int i = 0; i < 4; i++)
         {
-            var guest = Capsule($"Guest{i}", Color.FromHsv(i * 0.21f, 0.6f, 0.9f), 1f);
+            var guest = CreateAvatar($"Guest{i}", Color.FromHsv(i * 0.21f, 0.6f, 0.9f), 1f);
             guest.Position = _queue[i].Position;
+            if (i < Avatar.Hats.Length) guest.SetHat(Avatar.Hats[i]);
             _placeholders.Add(guest.Name);
         }
     }
@@ -88,27 +94,15 @@ public partial class ClubStreet : Node3D
         _placeholders.Clear();
     }
 
-    /// <summary>Platzhalter-Avatar (Säule), Fußpunkt im Ursprung.</summary>
-    public Node3D CreateAvatar(string name, Color color, float scale) => Capsule(name, color, scale);
+    /// <summary>Figur (Blockbench-Modell oder Greybox-Säule), Fußpunkt im Ursprung; die Farbe färbt die Kleidung.</summary>
+    public Avatar CreateAvatar(string name, Color color, float scale)
+    {
+        var avatar = new Avatar(color) { Name = name, Scale = Vector3.One * scale };
+        AddChild(avatar);
+        return avatar;
+    }
 
     private readonly List<string> _placeholders = new();
-
-    private Node3D Capsule(string name, Color color, float scale)
-    {
-        var body = new CsgCylinder3D
-        {
-            Name = name,
-            Radius = 0.3f * scale,
-            Height = 1.7f * scale,
-            Sides = 10,
-            Material = Greybox.Material(color),
-        };
-        var root = new Node3D { Name = name };
-        body.Position = new Vector3(0, body.Height / 2, 0);
-        root.AddChild(body);
-        AddChild(root);
-        return root;
-    }
 
     private void Environment()
     {
