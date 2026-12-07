@@ -5,7 +5,7 @@ VERDICT_OUT,KOMMST HIER NICHT REIN,YOU ARE NOT ALLOWED
 PLAYER_YOU,Du,You
 HUD_TOP,Runde {0}/{1} · {2} · {3}: {4} · {5},Round {0}/{1} · {2} · {3}: {4} · {5}
 ACT_WARMUP,Warm-up 22:00,Warm-up 10 pm
-ACT_PEAKTIME,"Peak-Time 01:00, Punkte doppelt","Peak time 1 am, double points"
+ACT_PEAKTIME,"Peak-Time 01:00, Megafon, Punkte doppelt","Peak time 1 am, megaphone, double points"
 ACT_AFTERHOUR,Afterhour 04:00,Afterhour 4 am
 PHASE_DRAFT,Karten,Cards
 PHASE_LINEUP,Aufstellung,Line-up

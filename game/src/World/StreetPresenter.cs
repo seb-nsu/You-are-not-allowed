@@ -51,6 +51,26 @@ public partial class StreetPresenter : Node
 
     private string _lastRoundPhase = "";
 
+    private static Node3D MegaphoneProp()
+    {
+        var cone = new CsgCylinder3D
+        {
+            Name = "Megaphone", Radius = 0.16f, Height = 0.45f, Cone = true, Sides = 10,
+            Position = new Vector3(0.35f, 1.35f, 0.25f), RotationDegrees = new Vector3(0, 0, 90),
+            Material = Greybox.Neon(new Color(1f, 0.85f, 0.1f)),
+        };
+        return cone;
+    }
+
+    /// <summary>Kurzer Kamera-Stoß, wenn der Stempel knallt.</summary>
+    private void Shake()
+    {
+        var cam = _street.Camera;
+        var tween = CreateTween();
+        foreach (var x in new[] { 0.12f, -0.1f, 0.06f, -0.03f, 0f })
+            tween.TweenProperty(cam, "h_offset", x, 0.04f);
+    }
+
     private void Sync()
     {
         var v = _match.View;
@@ -93,5 +113,15 @@ public partial class StreetPresenter : Node
         if (key == _lastRoundPhase) return;
         _lastRoundPhase = key;
         _street.Door.SetOpen(r.Phase == RoundPhase.Stamp);
+        if (r.Phase == RoundPhase.Stamp) Shake();
+
+        // Megafon in der Peak-Time (1.16): Trichter am Türsteher
+        foreach (var (id, avatar) in _avatars)
+        {
+            bool has = id == r.BouncerId && r.Act == Act.PeakTime;
+            var cone = avatar.GetNodeOrNull<Node3D>("Megaphone");
+            if (has && cone is null) avatar.AddChild(MegaphoneProp());
+            else if (!has && cone is not null) cone.QueueFree();
+        }
     }
 }

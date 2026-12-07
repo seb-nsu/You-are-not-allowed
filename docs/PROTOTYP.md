@@ -16,11 +16,12 @@ Alles in `core/`, ohne Godot, mit xUnit getestet (Abdeckung des Kerns 98 %).
 | 1.1 (ENet) | ENet-Transport im Spiel, Stern-Topologie mit Handshake über die Peer-ID | `game/src/Net/EnetTransport.cs` |
 | 1.5 | Clubstraße als Greybox aus Code: Fassade, Stahltür, Spotlight, Neonschild, Kordel, Schlange mit 7 Plätzen, Türsteher doppelt so groß, Club-Bass mit Tür-Tiefpass 240 Hz ↔ 20 kHz in 0,2 s (Platzhalter-Synth) | `game/src/World/`, `game/src/Door/`, `game/src/Audio/` |
 | 1.11, 1.12 (Spiel) | Spielbare Partie gegen Bots: lokaler Host über dieselbe Host-Sitzung wie später mit Steam, Oberfläche für Karten, Ausrede, Wetten, Joker, Urteil, Raten, Abstimmen, Punkte und VIP; die Straße zeigt Schlange, Spotlight, Türsteher und Tür | `game/src/Match/`, `game/src/UI/MatchHud.cs`, `game/src/World/StreetPresenter.cs` |
+| 1.12, 1.16 (Effekte) | Glücksrad beim Draft, Stempel beim Urteil mit Kamera-Stoß, Megafon in der Peak-Time (Bus mit Bandpass, Verzerrung und 85-ms-Slapback, Trichter am Türsteher; die Stimme hängt sich mit 1.3 dran) | `game/src/UI/DraftWheel.cs`, `StampOverlay.cs`, `game/src/Audio/Megaphone.cs` |
 | 1.18 (Grundform) | Netz-Test: Host und Bots spielen über echtes ENet auf 127.0.0.1 eine ganze Partie | `game/src/Testing/NetTest.cs`, `bash tools/spieltests.sh netz` |
 
 Geprüft wird unter anderem: Partien mit 3 bis 8 Spielern laufen allein über die Timer bis zur Siegerehrung. Über das Loopback-Netz und über echtes ENet spielen 3 bis 8 Bots eine ganze Partie und kennen dabei nur ihre eigene geschwärzte Sicht. Der größte Snapshot liegt bei 8 Spielern um 7,2 KB, also knapp unter dem Ziel von 8 KB. Wird es enger, kommen die Ergebnisse vergangener Runden aus dem Snapshot heraus.
 
-Noch offen für Woche 1 und 2: Steam-Transport und Steam-Lobby (brauchen Steam auf dem PC), Voice, Glücksrad, Stempel-Zeitlupe und Megafon als Effekte, und die Blockbench-Figuren (1.6). Ein Bild der Straße erzeugt `--screenshot=pfad.png` (braucht einen Renderer, in der Cloud mit `xvfb-run` und `--rendering-driver opengl3`).
+Noch offen für Woche 1 und 2: Steam-Transport und Steam-Lobby (brauchen Steam auf dem PC), Voice, und die Blockbench-Figuren (1.6). Ein Bild der Straße erzeugt `--screenshot=pfad.png` (braucht einen Renderer, in der Cloud mit `xvfb-run` und `--rendering-driver opengl3`).
 
 ## Spielen
 

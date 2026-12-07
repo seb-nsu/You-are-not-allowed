@@ -27,6 +27,9 @@ public partial class MatchHud : CanvasLayer
     private Label _error = null!;
     private readonly HashSet<string> _verdict = new();
     private string? _cutTarget;
+    private DraftWheel _wheel = null!;
+    private StampOverlay _stamp = null!;
+    private string _effectKey = "";
 
     public MatchHud(LocalMatch match) => _match = match;
 
@@ -69,6 +72,14 @@ public partial class MatchHud : CanvasLayer
         _error.Modulate = new Color(1, 0.5f, 0.5f);
         column.AddChild(_error);
 
+        _wheel = new DraftWheel { Name = "DraftWheel" };
+        _wheel.CustomMinimumSize = new Vector2(520, 0);
+        AddChild(_wheel);
+        _wheel.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterTop);
+        _wheel.Position = new Vector2(_wheel.Position.X - 260, 90);
+        _stamp = new StampOverlay { Name = "Stamp" };
+        AddChild(_stamp);
+
         _match.ViewChanged += Rebuild;
         Rebuild();
     }
@@ -94,6 +105,21 @@ public partial class MatchHud : CanvasLayer
         Mine(v);
         Center(v);
         Scores(v);
+        Effects(v);
+    }
+
+    /// <summary>Glücksrad zu Beginn jeder Runde, Stempel beim Urteil.</summary>
+    private void Effects(MatchState v)
+    {
+        var r = v.Round;
+        string key = $"{r.Index}/{r.Phase}";
+        if (key == _effectKey) return;
+        _effectKey = key;
+        var me = Me(v);
+        if (r.Phase == RoundPhase.Draft && me is not null)
+            _wheel.Spin(_match.Decks.Roles.Select(x => CardTexts.Of(x.Text)), _texts.Role(me.RoleId));
+        if (r.Phase == RoundPhase.Stamp && me is not null) _stamp.Slam(Tr(me.Admitted ? "VERDICT_IN" : "VERDICT_OUT"), me.Admitted);
+        else _stamp.Fade();
     }
 
     private void Mine(MatchState v)
@@ -216,8 +242,7 @@ public partial class MatchHud : CanvasLayer
                 _center.AddChild(Text(Tr("HUD_WAIT_VERDICT"), 18));
                 break;
             case RoundPhase.Stamp:
-                if (me is not null) _center.AddChild(Text(Tr(me.Admitted ? "VERDICT_IN" : "VERDICT_OUT"), 40, bold: true));
-                else _center.AddChild(Text(string.Join(", ", r.Guests.Where(g => g.Admitted).Select(g => NameOf(v, g.PlayerId))) + " " + Tr("HUD_GOT_IN"), 22));
+                if (me is null) _center.AddChild(Text(string.Join(", ", r.Guests.Where(g => g.Admitted).Select(g => NameOf(v, g.PlayerId))) + " " + Tr("HUD_GOT_IN"), 22));
                 break;
             case RoundPhase.Guess when me is { Admitted: false, Guess: null }:
                 _center.AddChild(Text(Tr("HUD_GUESS"), 18, bold: true));

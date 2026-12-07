@@ -42,6 +42,7 @@ public partial class Game : Node
     public override void _Ready()
     {
         GD.Print($"Kommst hier nicht rein startet. Godot {Engine.GetVersionInfo()["string"]}");
+        Audio.Megaphone.EnsureBus();
         Street = new World.ClubStreet { Name = "ClubStreet" };
         AddChild(Street);
         var args = OS.GetCmdlineUserArgs();

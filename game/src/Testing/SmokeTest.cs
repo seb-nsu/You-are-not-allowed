@@ -52,6 +52,10 @@ public partial class SmokeTest : Node
             _doorOpened = true;
         }
 
+        // Megafon-Bus (1.16)
+        int mega = AudioServer.GetBusIndex(Audio.Megaphone.BusName);
+        if (mega < 0 || AudioServer.GetBusEffectCount(mega) != 3) _errors.Add("Megafon-Bus fehlt oder ist unvollständig");
+
         // Texte DE und EN
         foreach (var (locale, expected) in new[] { ("de", "KOMMST HIER NICHT REIN"), ("en", "YOU ARE NOT ALLOWED") })
         {
