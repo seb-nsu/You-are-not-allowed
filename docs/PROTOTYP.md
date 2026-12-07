@@ -79,6 +79,10 @@ Diese Punkte regelt das Konzept nicht genau. Ich habe sie so umgesetzt, damit ni
 8. **Joker:** nur als Gast zündbar, in der Aufstellung oder während der Plädoyers. Vordrängeln tauscht mit einem Gast, der noch wartet. Identitätsdiebstahl nimmt Rolle und Ausrede des direkten Vordermanns. Die Razzia liest zufällig Bann- oder Pflicht-Regel vor.
 9. **Clubs:** Ohne Lobby-Einstellung wechseln die drei Prototyp-Clubs reihum (E-05 a). Im „Zoo nach Feierabend“ gibt es nur Tier-Rollen.
 
+## Figuren-Props (3.2, Hüte und Brillen)
+
+Jeder Gast trägt Hut und Brille aus den `props` seiner Rollenkarte (`hat`, `glasses` in `game/data/decks/roles.json`). Die Dateien heißen `hat_<id>.glb` und `glasses_<id>.glb` in `game/assets/models/`; alle 15 Hüte und 6 Brillen der Rollenkarten sind gebaut. Fehlt eine Datei, steht der Gast ohne dieses Prop da. Weil Identitätsdiebstahl die Rolle tauscht, wechseln Hut und Brille mit. Der Türsteher trägt keine Props. Körper (`body`) und Accessoires (`accessory`) fehlen noch.
+
 ## Nicht im Prototyp
 
 Laut Konzept bewusst später: Host-Wechsel und Wiederverbinden (E-14), eigener Clip-Exporter. Die Nachfolge-Liste steht trotzdem schon im Zustand.

@@ -45,8 +45,6 @@ public partial class StreetPresenter : Node
                 Shaded = false, AutowrapMode = TextServer.AutowrapMode.WordSmart, Width = 260, OutlineSize = 8,
             };
             avatar.AddChild(label);
-            // Arbeitsannahme bis die Rollenkarten Props tragen (Konzept 4.2): Hut nach Platz in der Spielerliste.
-            avatar.SetHat(i % (Avatar.Hats.Length + 1) is var h && h < Avatar.Hats.Length ? Avatar.Hats[h] : null);
             _avatars[p.Id] = avatar;
         }
         _match.ViewChanged += Sync;
@@ -157,6 +155,7 @@ public partial class StreetPresenter : Node
             avatar.Scale = Vector3.One * (bouncer ? 2f : 1f);
             avatar.Bouncer = bouncer;
             var guest = r.Guests.FirstOrDefault(g => g.PlayerId == p.Id);
+            avatar.SetProps(bouncer || guest is null ? null : _match.Decks.Roles.FirstOrDefault(c => c.Id == guest.RoleId)?.Props);
             label.Text = bouncer ? p.Name : $"{p.Name}\n{(guest is null ? "" : _texts.Role(guest.RoleId))}";
             label.FontSize = bouncer ? 14 : 26;
             label.Position = new Vector3(0, bouncer ? 1.95f : 2.15f + (r.Queue.IndexOf(p.Id) % 2) * 0.45f, 0);
