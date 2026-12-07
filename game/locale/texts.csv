@@ -43,6 +43,7 @@ HUD_ORDER_WAS,Der Auftrag war:,The orders were:
 HUD_YES,Geschafft,Done it
 HUD_NO,Nicht geschafft,Didn't
 HUD_FAVORITE,Liebling,Favourite
+HUD_CHAT_VOTES,Der Chat wählt den Liebling:,Chat picks the favourite:
 HUD_COMPLAIN,Beschwerde einlegen,File a complaint
 HUD_COMPLAINED,Beschwerde zurückziehen,Withdraw complaint
 HUD_NEXT,Weiter,Next

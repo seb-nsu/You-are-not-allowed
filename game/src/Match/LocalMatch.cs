@@ -67,6 +67,8 @@ public partial class LocalMatch : Node
     public int Seed { get; }
     /// <summary>Nur das Stream-Safe-Deck (öffentliche Lobby „Stream-Safe“, 5.5).</summary>
     public bool StreamSafe { get; set; }
+    /// <summary>Streamer-Modus (5.4): Der Twitch-Chat wählt den Publikumsliebling (<see cref="Streaming.StreamerMode"/>).</summary>
+    public bool StreamerMode { get; set; }
     /// <summary>Zeitraffer für Tests.</summary>
     public double TimeScale { get; set; } = 1;
     /// <summary>So lange warten Bots, bevor sie in einer neuen Phase handeln (Plädoyer eines Bots: doppelt).</summary>
@@ -107,7 +109,7 @@ public partial class LocalMatch : Node
             _host = new HostSession(_hostTransport, Decks, name);
             for (int i = 1; i < Players; i++) AddBot();
             _network.PollAll();
-            _host.Start(new MatchSettings { Seed = Seed, StreamSafe = StreamSafe });
+            _host.Start(new MatchSettings { Seed = Seed, StreamSafe = StreamSafe, StreamerMode = StreamerMode });
             _network.PollAll();
             Refresh();
         }
@@ -132,7 +134,7 @@ public partial class LocalMatch : Node
                 NetLog.Add(ConnectionEvent.HostMigration, oldHost, $"ich übernehme (Nacht {mirror.Night}, Version {mirror.Version})");
                 _client = null;
                 _hostTransport = _remote;
-                _host = HostSession.Resume(_remote, Decks, mirror, oldHost, new MatchSettings { Seed = Seed, StreamSafe = StreamSafe });
+                _host = HostSession.Resume(_remote, Decks, mirror, oldHost, new MatchSettings { Seed = Seed, StreamSafe = StreamSafe, StreamerMode = StreamerMode });
                 Refresh();
                 BecameHost?.Invoke();
             };
@@ -204,7 +206,7 @@ public partial class LocalMatch : Node
             EmitSignal(SignalName.LobbyChanged);
             return false;
         }
-        _host.Start(new MatchSettings { Seed = Seed, StreamSafe = StreamSafe });
+        _host.Start(new MatchSettings { Seed = Seed, StreamSafe = StreamSafe, StreamerMode = StreamerMode });
         PollNetwork();
         Refresh();
         return true;

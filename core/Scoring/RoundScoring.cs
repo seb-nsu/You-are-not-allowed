@@ -52,7 +52,9 @@ public static class RoundScoring
             if (target is not null && target.Admitted == bet.SaysIn) Add(bet.BettorId, ScoreTable.CorrectBet);
         }
 
-        var tally = round.FavoriteVotes.Values.GroupBy(v => v).ToDictionary(x => x.Key, x => x.Count());
+        var tally = round.ChatVotes
+            ? round.ChatTally.Where(t => t.Value > 0 && guests.Any(g => g.PlayerId == t.Key)).ToDictionary(t => t.Key, t => t.Value)
+            : round.FavoriteVotes.Values.GroupBy(v => v).ToDictionary(x => x.Key, x => x.Count());
         var favorites = tally.Count == 0 ? new List<string>() : tally.Where(t => t.Value == tally.Values.Max()).Select(t => t.Key).OrderBy(t => t).ToList();
         foreach (var id in favorites) Add(id, ScoreTable.Favorite);
 

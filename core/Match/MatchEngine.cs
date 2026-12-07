@@ -157,6 +157,7 @@ public sealed class MatchEngine
             VoteGoal c => VoteGoal(c),
             VoteComplaint c => VoteComplaint(c),
             VoteFavorite c => VoteFavorite(c),
+            ChatFavoriteTally c => c.PlayerId == HostId ? ChatTally(c) : CommandResult.Fail("Nur der Host zählt den Chat."),
             ReportClubRule c => Report(c),
             Advance c => c.PlayerId == HostId ? Do(Timeout) : CommandResult.Fail("Nur der Host kann die Phase beenden."),
             _ => CommandResult.Fail("Unbekannter Befehl."),
@@ -300,9 +301,19 @@ public sealed class MatchEngine
     private CommandResult VoteFavorite(VoteFavorite c)
     {
         if (Round.Phase != RoundPhase.Review) return CommandResult.Fail("Der Publikumsliebling wird am Ende gewählt.");
+        if (Round.ChatVotes) return CommandResult.Fail("Im Streamer-Modus wählt der Chat.");
         if (c.PlayerId == Round.BouncerId) return CommandResult.Fail("Der Türsteher stimmt nicht ab.");
         if (Guest(c.GuestId) is null || c.GuestId == c.PlayerId) return CommandResult.Fail("Wähl einen anderen Gast.");
         Round.FavoriteVotes[c.PlayerId] = c.GuestId;
+        return CommandResult.Success;
+    }
+
+    private CommandResult ChatTally(ChatFavoriteTally c)
+    {
+        if (!Round.ChatVotes) return CommandResult.Fail("Der Streamer-Modus ist aus.");
+        if (Round.Phase != RoundPhase.Review) return CommandResult.Fail("Der Publikumsliebling wird am Ende gewählt.");
+        if (c.Votes.Any(v => Guest(v.Key) is null || v.Value < 0)) return CommandResult.Fail("Unbekannter Gast in der Chat-Wertung.");
+        Round.ChatTally = c.Votes.Where(v => v.Value > 0).ToDictionary(v => v.Key, v => v.Value);
         return CommandResult.Success;
     }
 
@@ -352,6 +363,7 @@ public sealed class MatchEngine
             ClubId = club,
             BouncerId = bouncer,
             OrderId = order.Id,
+            ChatVotes = _settings.StreamerMode,
             Queue = guestIds,
             GuessOptions = Shuffled(decoys.Append(order.Id)).ToList(),
             Guests = guestIds.Select((id, i) => new GuestState
