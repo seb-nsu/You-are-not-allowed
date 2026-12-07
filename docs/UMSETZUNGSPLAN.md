@@ -299,7 +299,7 @@ Tabelle, `tools/karten_druck.py` Druckkarten (A4, 3×3) und eine ausgeteilte Par
 
 **Stand 07.12.2026 (3):** 1.6 ist umgesetzt: Gast-Grundkörper mit Sockets (`head`, `jaw_pivot`, `hat_socket`, `glasses_socket`, `hand_socket`), Türsteher doppelt so groß, Stahltür und drei Hüte, gebaut über den Blockbench-MCP und mit gltfpack (`-noq`) nach `game/assets/models/`. Straße und Partie zeigen die Modelle, der Lip-Sync bewegt den Kiefer; die Greybox bleibt als Rückfall. Für die Stimme gibt es ein Noise-Gate auf der Sendeseite (−36 dBFS, 60 ms Anlauf, 200 ms Haltezeit), damit Tippen stumm bleibt. Offen bleibt 1.8.
 
-**Stand 07.12.2026 (4):** Push-to-Talk als Einstellung (Mikro standardmäßig offen, Entscheidung Sebastians). 1.15 umgesetzt: Wortzähler im Techno-Bunker (grob aus Sprechstößen), Petz-Knopf mit Tröte, Funkfilter und Squelch in der Raumstation-Lounge. Mit echter Stimme erst in 1.8 prüfbar. 1.17 (Steam-Timeline-Markierungen) und 1.18 (Chaos-Bot-Test über ENet mit 6 Spielern und 12 Runden, Spieltest `chaos`) sind umgesetzt.
+**Stand 07.12.2026 (4):** Push-to-Talk als Einstellung (Mikro standardmäßig offen, Entscheidung Sebastians). 1.15 umgesetzt: Wortzähler im Techno-Bunker (grob aus Sprechstößen), Petz-Knopf mit Tröte, Funkfilter und Squelch in der Raumstation-Lounge. Mit echter Stimme erst in 1.8 prüfbar. 1.17 (Steam-Timeline-Markierungen) und 1.18 (Chaos-Bot-Test über ENet mit 6 Spielern und 12 Runden, Spieltest `chaos`) sind umgesetzt. 1.19: Unterlagen für die Testrunden liegen in `docs/playtests/` (Ablauf, Beobachtungsbogen, Fragebogen, Berichtsvorlage, Protokoll für den Steam-Test 1.8).
 
 ### Woche 3: Clubs, Clips, Tests
 
