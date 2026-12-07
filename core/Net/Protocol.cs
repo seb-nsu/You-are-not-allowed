@@ -1,0 +1,55 @@
+using System.Collections.Generic;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using KommstHierNichtRein.Core.Match;
+
+namespace KommstHierNichtRein.Core.Net;
+
+/// <summary>Nachrichten zwischen Host und Clients, als JSON über <see cref="INetTransport"/>.</summary>
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "t")]
+[JsonDerivedType(typeof(HelloMessage), "hello")]
+[JsonDerivedType(typeof(LobbyMessage), "lobby")]
+[JsonDerivedType(typeof(CommandMessage), "cmd")]
+[JsonDerivedType(typeof(StateMessage), "state")]
+[JsonDerivedType(typeof(ErrorMessage), "error")]
+public abstract record NetMessage;
+
+/// <summary>Client meldet sich beim Host an.</summary>
+public sealed record HelloMessage(string Name, int Protocol) : NetMessage;
+
+/// <summary>Wer in der Lobby ist (Host zuerst).</summary>
+public sealed record LobbyMessage(IReadOnlyList<LobbyPlayer> Players) : NetMessage;
+
+public sealed record LobbyPlayer(string Id, string Name);
+
+public sealed record CommandMessage(GameCommand Command) : NetMessage;
+
+/// <summary>Für den Empfänger geschwärzter Zustand.</summary>
+public sealed record StateMessage(MatchState State) : NetMessage;
+
+public sealed record ErrorMessage(string Reason) : NetMessage;
+
+public static class Protocol
+{
+    /// <summary>Erhöhen, sobald sich Nachrichten oder Zustand inkompatibel ändern.</summary>
+    public const int Version = 1;
+
+    public static byte[] Encode(NetMessage message) => JsonSerializer.SerializeToUtf8Bytes(message, StateJson.Options);
+
+    /// <summary>Liest eine Nachricht; kaputte oder fremde Pakete ergeben <c>null</c>.</summary>
+    public static NetMessage? Decode(byte[] data)
+    {
+        try
+        {
+            return JsonSerializer.Deserialize<NetMessage>(data, StateJson.Options);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+        catch (System.NotSupportedException)
+        {
+            return null;
+        }
+    }
+}

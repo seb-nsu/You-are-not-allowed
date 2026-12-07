@@ -1,0 +1,51 @@
+# Digitaler Prototyp: Stand und Annahmen
+
+**Stand:** 7. Dezember 2026 · gehört zu Phase 1 im [Umsetzungsplan](UMSETZUNGSPLAN.md)
+
+## Was im Kern schon läuft
+
+Alles in `core/`, ohne Godot, mit xUnit getestet (Abdeckung des Kerns 98 %).
+
+| Plan | Was | Wo |
+| :--- | :--- | :--- |
+| 1.9 | Partie mit Akten, Türsteher-Reihenfolge, Club-Wechsel und Runden-State-Machine mit Timern | `core/Match/MatchEngine.cs`, `core/Round/RoundPhase.cs` |
+| 1.11 (Kern) | Austeilen: Rolle, 1 aus 2 Ausreden, Geheimziel, Auftrag passend zum Club, Joker zu Beginn, Chaos-Karte in der Afterhour | `MatchEngine.StartRound` |
+| 1.12 (Kern) | Live-Wetten, Urteil, Auftrag raten, Ziele bestätigen, Beschwerde, Publikumsliebling, Punkte, VIP | `MatchEngine`, `core/Scoring/` |
+| 1.10 | Zustand als JSON-Snapshot nach jeder Änderung, geschwärzt je Spieler, Nachfolge-Liste für den Host | `core/Match/MatchState.cs`, `core/Net/StateJson.cs` |
+| 1.1 (Kern) | Netz-Schnittstelle für bis zu 8 Peers, Loopback für Tests, Protokoll, Host- und Client-Sitzung | `core/Net/` |
+
+Geprüft wird unter anderem: Partien mit 3 bis 8 Spielern laufen allein über die Timer bis zur Siegerehrung, und über das Loopback-Netz spielen 3, 6 und 8 Bots eine ganze Partie, die nur ihre eigene geschwärzte Sicht kennen. Der größte Snapshot bleibt unter 8 KB.
+
+Noch offen für Woche 1 und 2: ENet- und Steam-Transport in `game/src/Net/` (brauchen den PC bzw. Steam), Lobby über Steam, Voice, und die Szenen für Draft, Tür und Urteil.
+
+## Phasen einer Runde
+
+Die fünf Phasen aus Konzept 3.3 sind im Code feiner geteilt, damit jede Phase genau eine Sache abwartet:
+
+| Konzept | Code | Endet |
+| :--- | :--- | :--- |
+| 1. Karten-Draft (20 s) | `Draft` | wenn alle gewählt haben oder nach 20 s (dann gilt die erste Ausrede) |
+| 2. Aufstellung (10 s) | `LineUp` | nach 10 s |
+| 3. Plädoyer | `Plea`, einmal je Gast | Türsteher oder Gast beendet, sonst nach 60/45/35 s |
+| 4. Urteil | `Verdict` + `Stamp` (5 s) | Türsteher wählt; nach 30 s ohne Wahl lost das Spiel |
+| 5. Enthüllung und Abrechnung | `Guess` (15 s) + `Review` (30 s) | wenn alle getippt haben bzw. nach Ablauf |
+
+Der Host kann jede Phase sofort beenden (`Advance`), das hilft beim Papier-Test und in Tests.
+
+## Arbeitsannahmen (bitte bestätigen oder ändern)
+
+Diese Punkte regelt das Konzept nicht genau. Ich habe sie so umgesetzt, damit nichts hängen bleibt; jede ist eine Zeile im Code.
+
+1. **Peak-Time (E-03):** alle Punkte der Runde doppelt, auch Minuspunkte und die des Türstehers.
+2. **Beschwerde (E-04):** zählt nur, wenn der Auftrag eine Gruppen-Regel hat, und braucht die Mehrheit der abgewiesenen Gäste. Dann „Gefeuert!“, keine zusätzliche −1.
+3. **Gefeuert:** Der Türsteher bekommt in dieser Runde 0 Türsteher-Punkte, auch keinen Bestechungspunkt. Die Praktikanten-Weste gilt in der nächsten Runde.
+4. **Geheimziel:** erfüllt, wenn mehr Ja- als Nein-Stimmen kommen (alle außer dem Gast selbst stimmen ab, auch der Türsteher).
+5. **Publikumsliebling:** Bei Gleichstand bekommen alle mit den meisten Stimmen +1. Ohne Stimmen gibt es keinen.
+6. **Petz-Button:** Jede Meldung kostet das Ziel −1, jeder darf jeden nur einmal pro Runde melden. Ob eine Meldung stimmt, prüft niemand; das beobachten wir im Playtest.
+7. **VIP:** Bei Punktgleichstand nach der Partie gibt es mehrere VIPs.
+8. **Joker:** nur als Gast zündbar, in der Aufstellung oder während der Plädoyers. Vordrängeln tauscht mit einem Gast, der noch wartet. Identitätsdiebstahl nimmt Rolle und Ausrede des direkten Vordermanns. Die Razzia liest zufällig Bann- oder Pflicht-Regel vor.
+9. **Clubs:** Ohne Lobby-Einstellung wechseln die drei Prototyp-Clubs reihum (E-05 a). Im „Zoo nach Feierabend“ gibt es nur Tier-Rollen.
+
+## Nicht im Prototyp
+
+Laut Konzept bewusst später: Host-Wechsel und Wiederverbinden (E-14), eigener Clip-Exporter. Die Nachfolge-Liste steht trotzdem schon im Zustand.

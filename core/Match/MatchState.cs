@@ -1,0 +1,99 @@
+using System.Collections.Generic;
+using KommstHierNichtRein.Core.Cards;
+using KommstHierNichtRein.Core.Round;
+using KommstHierNichtRein.Core.Rules;
+
+namespace KommstHierNichtRein.Core.Match;
+
+// Der komplette Zustand einer Partie als einfache, JSON-taugliche Klassen (Umsetzungsplan 1.10). Der Host hält ihn,
+// Clients bekommen nach jedem Schritt eine für sie geschwärzte Kopie (Net/StateView). Karten stehen nur als ID drin;
+// Texte holt jeder aus seinem eigenen DeckSet.
+
+public sealed class MatchState
+{
+    /// <summary>Zählt jede Änderung hoch; Clients verwerfen ältere Snapshots.</summary>
+    public int Version { get; set; }
+    public List<PlayerState> Players { get; set; } = new();
+    /// <summary>Nachfolge-Liste für den Host: aktueller Host zuerst, dann in Beitrittsreihenfolge.</summary>
+    public List<string> Successors { get; set; } = new();
+    /// <summary>Türsteher je Runde (zu Beginn zufällig festgelegt, Konzept 3.1).</summary>
+    public List<string> Bouncers { get; set; } = new();
+    /// <summary>Club je Runde.</summary>
+    public List<string> Clubs { get; set; } = new();
+    public int RoundIndex { get; set; }
+    public RoundState Round { get; set; } = new();
+    /// <summary>Punkte je Spieler und Runde, nach der Abrechnung.</summary>
+    public List<Dictionary<string, int>> Results { get; set; } = new();
+    public bool Finished { get; set; }
+    /// <summary>VIP-Titel nach der Partie; bei Gleichstand mehrere.</summary>
+    public List<string> Vips { get; set; } = new();
+}
+
+public sealed class PlayerState
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    public int Score { get; set; }
+    /// <summary>Joker der Partie, einmal zündbar.</summary>
+    public string? JokerId { get; set; }
+    public bool JokerUsed { get; set; }
+    /// <summary>Runde, in der der Spieler die Praktikanten-Weste trägt (nach „Gefeuert!“).</summary>
+    public int? VestRound { get; set; }
+}
+
+public sealed class RoundState
+{
+    public int Index { get; set; }
+    public Act Act { get; set; }
+    public string ClubId { get; set; } = "";
+    public string BouncerId { get; set; } = "";
+    /// <summary>Auftrag des Türstehers; für andere bis zur Review geschwärzt.</summary>
+    public string? OrderId { get; set; }
+    public RoundPhase Phase { get; set; }
+    /// <summary>Restzeit der Phase in Sekunden. Clients zählen selbst herunter.</summary>
+    public double Remaining { get; set; }
+    /// <summary>Reihenfolge der Schlange (Spieler-IDs).</summary>
+    public List<string> Queue { get; set; } = new();
+    /// <summary>Index in <see cref="Queue"/> des Gastes, der gerade vorspricht.</summary>
+    public int Current { get; set; }
+    public List<GuestState> Guests { get; set; } = new();
+    public List<Bet> Bets { get; set; } = new();
+    /// <summary>Drei Aufträge zur Auswahl beim Raten, einer davon stimmt.</summary>
+    public List<string> GuessOptions { get; set; } = new();
+    public RuleOutcome? OrderOutcome { get; set; }
+    /// <summary>Gästelisten-Beschwerde: Stimme je abgewiesenem Gast.</summary>
+    public Dictionary<string, bool> Complaints { get; set; } = new();
+    public List<GoalVote> GoalVotes { get; set; } = new();
+    /// <summary>Publikumsliebling: Wähler → Gast.</summary>
+    public Dictionary<string, string> FavoriteVotes { get; set; } = new();
+    public List<ClubReport> Reports { get; set; } = new();
+    public List<PlayedCard> PlayedCards { get; set; } = new();
+    /// <summary>Von der Razzia laut vorgelesene Regel.</summary>
+    public LocalizedText? RevealedRule { get; set; }
+    public bool Fired { get; set; }
+}
+
+public sealed class GuestState
+{
+    public string PlayerId { get; set; } = "";
+    public string RoleId { get; set; } = "";
+    /// <summary>Zwei Ausreden zur Wahl; nur der Gast selbst sieht sie.</summary>
+    public List<string> ExcuseOptions { get; set; } = new();
+    public string? ExcuseId { get; set; }
+    public string? GoalId { get; set; }
+    /// <summary>Chaos-Karte der Afterhour.</summary>
+    public string? ChaosId { get; set; }
+    public bool ChaosUsed { get; set; }
+    public bool PleaDone { get; set; }
+    public bool Admitted { get; set; }
+    /// <summary>Getippter Auftrag (Index in <see cref="RoundState.GuessOptions"/>).</summary>
+    public int? Guess { get; set; }
+}
+
+public sealed record Bet(string BettorId, string TargetId, bool SaysIn);
+
+public sealed record GoalVote(string VoterId, string GuestId, bool Fulfilled);
+
+public sealed record ClubReport(string ReporterId, string TargetId);
+
+public sealed record PlayedCard(string PlayerId, string CardId, JokerEffect Effect, string? TargetId);

@@ -1,0 +1,391 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using KommstHierNichtRein.Core.Cards;
+using KommstHierNichtRein.Core.Match;
+using KommstHierNichtRein.Core.Round;
+using KommstHierNichtRein.Core.Rules;
+using Xunit;
+
+namespace KommstHierNichtRein.Core.Tests;
+
+/// <summary>Runden-State-Machine und Partie (Umsetzungsplan 1.9) mit dem echten Startdeck.</summary>
+public class MatchEngineTests
+{
+    private static readonly DeckSet Decks = StartDeckTests.LoadStartDeck();
+
+    internal static List<(string Id, string Name)> Players(int n) =>
+        Enumerable.Range(1, n).Select(i => ($"p{i}", $"Spieler {i}")).ToList();
+
+    private static MatchEngine Engine(int players, MatchSettings? settings = null) =>
+        new(Decks, Players(players), settings ?? new MatchSettings { Seed = 42 });
+
+    private static T Cmd<T>(T command, string player) where T : GameCommand => command with { PlayerId = player };
+
+    /// <summary>Spielt die Phase bis zum Ziel durch, indem der Host sie beendet.</summary>
+    private static void AdvanceTo(MatchEngine e, RoundPhase phase)
+    {
+        for (int i = 0; i < 50 && e.Round.Phase != phase; i++) Assert.True(e.Apply(Cmd(new Advance(), e.HostId)).Ok);
+        Assert.Equal(phase, e.Round.Phase);
+    }
+
+    [Theory]
+    [InlineData(3, true, 3)]
+    [InlineData(5, true, 5)]
+    [InlineData(6, true, 5)]
+    [InlineData(8, true, 5)]
+    [InlineData(6, false, 6)]
+    [InlineData(8, false, 8)]
+    public void Partie_HatRundenUndTuersteherNachE01(int players, bool shortNight, int rounds)
+    {
+        var e = Engine(players, new MatchSettings { Seed = 1, ShortNight = shortNight });
+
+        Assert.Equal(rounds, e.Rounds);
+        Assert.Equal(rounds, e.State.Bouncers.Distinct().Count());
+        Assert.Equal(rounds, e.State.Clubs.Count);
+        Assert.Equal(players - 1, e.Round.Guests.Count);
+        Assert.DoesNotContain(e.Round.BouncerId, e.Round.Queue);
+    }
+
+    [Theory]
+    [InlineData(3)]
+    [InlineData(4)]
+    [InlineData(5)]
+    [InlineData(6)]
+    [InlineData(7)]
+    [InlineData(8)]
+    public void Partie_LaeuftNurMitTimernBisZurSiegerehrung(int players)
+    {
+        var e = Engine(players, new MatchSettings { Seed = players, ShortNight = false });
+        var acts = new List<Act>();
+        int lastRound = -1;
+        for (int i = 0; i < 100_000 && !e.State.Finished; i++)
+        {
+            if (e.Round.Index != lastRound) { acts.Add(e.Round.Act); lastRound = e.Round.Index; }
+            e.Tick(1);
+        }
+
+        Assert.True(e.State.Finished);
+        Assert.Equal(RoundPhase.Done, e.Round.Phase);
+        Assert.Equal(NightPlan.Acts(players), acts);
+        Assert.Equal(players, e.State.Results.Count);
+        Assert.NotEmpty(e.State.Vips);
+        Assert.All(e.State.Vips, id => Assert.Equal(e.State.Players.Max(p => p.Score), e.State.Players.Single(p => p.Id == id).Score));
+        Assert.False(e.Apply(Cmd(new Advance(), e.HostId)).Ok);
+    }
+
+    [Fact]
+    public void Partie_GleicherSeedGleicherAblauf()
+    {
+        var a = Engine(5);
+        var b = Engine(5);
+
+        Assert.Equal(a.State.Bouncers, b.State.Bouncers);
+        Assert.Equal(a.Round.Guests.Select(g => g.RoleId), b.Round.Guests.Select(g => g.RoleId));
+        Assert.Equal(a.Round.OrderId, b.Round.OrderId);
+    }
+
+    [Fact]
+    public void Partie_PrueftSpielerzahlUndIds()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new MatchEngine(Decks, Players(2)));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new MatchEngine(Decks, Players(9)));
+        Assert.Throws<ArgumentException>(() => new MatchEngine(Decks, new List<(string, string)> { ("a", "A"), ("a", "B"), ("c", "C") }));
+        Assert.Throws<ArgumentException>(() => new MatchEngine(Decks, Players(3), new MatchSettings { ClubIds = new[] { "club.gibts_nicht" } }));
+    }
+
+    [Fact]
+    public void Clubs_WechselnJedeRundeUndStartclubZuerst()
+    {
+        var e = Engine(5, new MatchSettings { Seed = 3, ClubIds = new[] { "club.techno_bunker", "club.space_lounge", "club.wedding" }, StartClubId = "club.wedding" });
+
+        Assert.Equal("club.wedding", e.State.Clubs[0]);
+        Assert.All(e.State.Clubs.Zip(e.State.Clubs.Skip(1)), pair => Assert.NotEqual(pair.First, pair.Second));
+        Assert.Equal(3, e.State.Clubs.Take(3).Distinct().Count());
+    }
+
+    [Fact]
+    public void Clubs_AuftragPasstZumClub()
+    {
+        for (int seed = 0; seed < 20; seed++)
+        {
+            var e = Engine(4, new MatchSettings { Seed = seed, ClubIds = new[] { "club.senior_tea_dance" } });
+            Assert.True(Decks.Clubs.Single(c => c.Id == "club.senior_tea_dance").Allows(e.Order));
+            Assert.Contains(e.Round.OrderId, e.Round.GuessOptions);
+            Assert.Equal(3, e.Round.GuessOptions.Distinct().Count());
+        }
+    }
+
+    [Fact]
+    public void Zoo_TeiltNurTiereAus()
+    {
+        var e = Engine(5, new MatchSettings { Seed = 9, ClubIds = new[] { MatchEngine.ZooClubId } });
+        Assert.All(e.Round.Guests, g => Assert.True(e.RoleOf(g.PlayerId).HasTag("animal")));
+    }
+
+    [Fact]
+    public void Draft_JederBekommtKartenUndTimeoutNimmtErsteAusrede()
+    {
+        var e = Engine(5);
+        var g = e.Round.Guests;
+        Assert.All(g, x => Assert.Equal(2, x.ExcuseOptions.Distinct().Count()));
+        Assert.Equal(g.Count, g.Select(x => x.RoleId).Distinct().Count());
+        Assert.All(g, x => Assert.NotNull(x.GoalId));
+        Assert.All(e.State.Players, p => Assert.NotNull(p.JokerId));
+
+        Assert.True(e.Apply(Cmd(new ChooseExcuse(1), g[0].PlayerId)).Ok);
+        Assert.False(e.Apply(Cmd(new ChooseExcuse(2), g[1].PlayerId)).Ok);
+        Assert.False(e.Apply(Cmd(new ChooseExcuse(0), e.Round.BouncerId)).Ok);
+        e.Tick(PleaTiming.DraftSeconds);
+
+        Assert.Equal(RoundPhase.LineUp, e.Round.Phase);
+        Assert.Equal(g[0].ExcuseOptions[1], g[0].ExcuseId);
+        Assert.Equal(g[1].ExcuseOptions[0], g[1].ExcuseId);
+        Assert.False(e.Apply(Cmd(new ChooseExcuse(0), g[1].PlayerId)).Ok);
+    }
+
+    [Fact]
+    public void Draft_EndetSobaldAlleGewaehltHaben()
+    {
+        var e = Engine(3);
+        foreach (var g in e.Round.Guests) e.Apply(Cmd(new ChooseExcuse(0), g.PlayerId));
+        Assert.Equal(RoundPhase.LineUp, e.Round.Phase);
+    }
+
+    [Fact]
+    public void Plaedoyer_ReihumMitWettenUndUrteil()
+    {
+        var e = Engine(5);
+        AdvanceTo(e, RoundPhase.Plea);
+        var queue = e.Round.Queue.ToList();
+        string first = queue[0], second = queue[1];
+
+        Assert.True(e.Apply(Cmd(new PlaceBet(true), second)).Ok);
+        Assert.False(e.Apply(Cmd(new PlaceBet(true), second)).Ok);
+        Assert.False(e.Apply(Cmd(new PlaceBet(true), first)).Ok);
+        Assert.False(e.Apply(Cmd(new PlaceBet(true), e.Round.BouncerId)).Ok);
+        Assert.False(e.Apply(Cmd(new EndPlea(), second)).Ok);
+        Assert.True(e.Apply(Cmd(new EndPlea(), first)).Ok);
+        Assert.Equal(1, e.Round.Current);
+        e.Tick(PleaTiming.PleaSeconds(5));
+        Assert.Equal(2, e.Round.Current);
+        Assert.True(e.Apply(Cmd(new EndPlea(), e.Round.BouncerId)).Ok);
+        Assert.True(e.Apply(Cmd(new EndPlea(), e.Round.BouncerId)).Ok);
+        Assert.Equal(RoundPhase.Verdict, e.Round.Phase);
+        Assert.False(e.Apply(Cmd(new EndPlea(), e.Round.BouncerId)).Ok);
+
+        Assert.False(e.Apply(Cmd(new Admit(new[] { first, second }), first)).Ok);
+        Assert.False(e.Apply(Cmd(new Admit(new[] { first }), e.Round.BouncerId)).Ok);
+        Assert.False(e.Apply(Cmd(new Admit(new[] { first, e.Round.BouncerId }), e.Round.BouncerId)).Ok);
+        Assert.True(e.Apply(Cmd(new Admit(new[] { first, second }), e.Round.BouncerId)).Ok);
+
+        Assert.Equal(RoundPhase.Stamp, e.Round.Phase);
+        Assert.NotNull(e.Round.OrderOutcome);
+        Assert.Equal(new[] { first, second }.OrderBy(x => x), e.Round.Guests.Where(g => g.Admitted).Select(g => g.PlayerId).OrderBy(x => x));
+    }
+
+    [Fact]
+    public void Urteil_OhneEntscheidungLostDerZufall()
+    {
+        var e = Engine(4);
+        AdvanceTo(e, RoundPhase.Verdict);
+        e.Tick(new MatchSettings().VerdictTimeoutSeconds + 1);
+        Assert.Equal(RoundPhase.Stamp, e.Round.Phase);
+        Assert.Single(e.Round.Guests, g => g.Admitted);
+    }
+
+    [Fact]
+    public void Abrechnung_RatenAbstimmenPunkte()
+    {
+        var e = Engine(5);
+        AdvanceTo(e, RoundPhase.Verdict);
+        var queue = e.Round.Queue.ToList();
+        e.Apply(Cmd(new Admit(new[] { queue[0], queue[1] }), e.Round.BouncerId));
+        Assert.False(e.Apply(Cmd(new GuessOrder(0), queue[2])).Ok);
+        AdvanceTo(e, RoundPhase.Guess);
+
+        int correct = e.Round.GuessOptions.IndexOf(e.Round.OrderId!);
+        Assert.False(e.Apply(Cmd(new GuessOrder(0), queue[0])).Ok);
+        Assert.False(e.Apply(Cmd(new GuessOrder(5), queue[2])).Ok);
+        Assert.True(e.Apply(Cmd(new GuessOrder(correct), queue[2])).Ok);
+        Assert.False(e.Apply(Cmd(new GuessOrder(correct), queue[2])).Ok);
+        Assert.True(e.Apply(Cmd(new GuessOrder((correct + 1) % 3), queue[3])).Ok);
+        Assert.Equal(RoundPhase.Review, e.Round.Phase);
+
+        Assert.True(e.Apply(Cmd(new VoteGoal(queue[0], true), queue[1])).Ok);
+        Assert.True(e.Apply(Cmd(new VoteGoal(queue[0], true), e.Round.BouncerId)).Ok);
+        Assert.False(e.Apply(Cmd(new VoteGoal(queue[0], true), queue[0])).Ok);
+        Assert.True(e.Apply(Cmd(new VoteFavorite(queue[3]), queue[2])).Ok);
+        Assert.False(e.Apply(Cmd(new VoteFavorite(queue[3]), queue[3])).Ok);
+        Assert.False(e.Apply(Cmd(new VoteFavorite(queue[3]), e.Round.BouncerId)).Ok);
+        Assert.True(e.Apply(Cmd(new VoteComplaint(false), queue[2])).Ok);
+        Assert.False(e.Apply(Cmd(new VoteComplaint(true), queue[0])).Ok);
+
+        var act = e.Round.Act;
+        string bouncer = e.Round.BouncerId;
+        bool broken = e.Round.OrderOutcome == RuleOutcome.Broken;
+        AdvanceTo(e, RoundPhase.Draft);
+
+        int m = act == Act.PeakTime ? 2 : 1;
+        var pts = e.State.Results[0];
+        Assert.Equal((3 + 2) * m, pts[queue[0]]);
+        Assert.Equal(3 * m, pts[queue[1]]);
+        Assert.Equal(1 * m, pts[queue[2]]);
+        Assert.Equal(1 * m, pts[queue[3]]);
+        Assert.Equal(0, pts[bouncer]);
+        Assert.Equal(1, e.Round.Index);
+        Assert.Equal(broken ? 1 : (int?)null, e.State.Players.Single(p => p.Id == bouncer).VestRound);
+    }
+
+    [Fact]
+    public void Abstimmungen_NurInDerReview()
+    {
+        var e = Engine(4);
+        var g = e.Round.Queue[0];
+        Assert.False(e.Apply(Cmd(new VoteGoal(e.Round.Queue[1], true), g)).Ok);
+        Assert.False(e.Apply(Cmd(new VoteComplaint(true), g)).Ok);
+        Assert.False(e.Apply(Cmd(new VoteFavorite(e.Round.Queue[1]), g)).Ok);
+        Assert.False(e.Apply(Cmd(new PlaceBet(true), g)).Ok);
+        Assert.False(e.Apply(Cmd(new Advance(), "p9")).Ok);
+        Assert.False(e.Apply(Cmd(new Advance(), e.State.Players.First(p => p.Id != e.HostId).Id)).Ok);
+    }
+
+    [Fact]
+    public void Petzen_EinmalJeZielUndMinusPunkt()
+    {
+        var e = Engine(4);
+        var q = e.Round.Queue;
+        Assert.False(e.Apply(Cmd(new ReportClubRule(e.Round.BouncerId), q[0])).Ok);
+        AdvanceTo(e, RoundPhase.LineUp);
+        Assert.True(e.Apply(Cmd(new ReportClubRule(e.Round.BouncerId), q[0])).Ok);
+        Assert.False(e.Apply(Cmd(new ReportClubRule(e.Round.BouncerId), q[0])).Ok);
+        Assert.False(e.Apply(Cmd(new ReportClubRule(q[0]), q[0])).Ok);
+        Assert.False(e.Apply(Cmd(new ReportClubRule("p9"), q[0])).Ok);
+        Assert.True(e.Apply(Cmd(new ReportClubRule(q[1]), e.Round.BouncerId)).Ok);
+        Assert.Equal(2, e.Round.Reports.Count);
+    }
+
+    // ---------- Joker ----------
+
+    private static MatchEngine WithJoker(JokerEffect effect, int players = 5)
+    {
+        var e = Engine(players);
+        var id = Decks.Jokers.First(j => j.Effect == effect).Id;
+        foreach (var p in e.State.Players) p.JokerId = id;
+        return e;
+    }
+
+    [Fact]
+    public void Joker_VordraengelnTauschtPlaetze()
+    {
+        var e = WithJoker(JokerEffect.CutInLine);
+        Assert.False(e.Apply(Cmd(new PlayCard(false, e.Round.Queue[1]), e.Round.Queue[0])).Ok); // Draft
+        AdvanceTo(e, RoundPhase.LineUp);
+        var before = e.Round.Queue.ToList();
+
+        Assert.False(e.Apply(Cmd(new PlayCard(false), before[3])).Ok);
+        Assert.False(e.Apply(Cmd(new PlayCard(false, before[3]), before[3])).Ok);
+        Assert.False(e.Apply(Cmd(new PlayCard(false, before[0]), e.Round.BouncerId)).Ok);
+        Assert.True(e.Apply(Cmd(new PlayCard(false, before[0]), before[3])).Ok);
+        Assert.Equal(before[3], e.Round.Queue[0]);
+        Assert.Equal(before[0], e.Round.Queue[3]);
+        Assert.False(e.Apply(Cmd(new PlayCard(false, before[1]), before[3])).Ok);
+        Assert.False(e.Apply(Cmd(new PlayCard(true, before[1]), before[3])).Ok);
+    }
+
+    [Fact]
+    public void Joker_VordraengelnNurMitWartenden()
+    {
+        var e = WithJoker(JokerEffect.CutInLine);
+        AdvanceTo(e, RoundPhase.Plea);
+        var q = e.Round.Queue.ToList();
+        Assert.False(e.Apply(Cmd(new PlayCard(false, q[0]), q[3])).Ok);
+        Assert.True(e.Apply(Cmd(new PlayCard(false, q[2]), q[3])).Ok);
+    }
+
+    [Fact]
+    public void Joker_IdentitaetsdiebstahlTauschtRolleUndAusrede()
+    {
+        var e = WithJoker(JokerEffect.IdentityTheft);
+        AdvanceTo(e, RoundPhase.LineUp);
+        var q = e.Round.Queue;
+        var front = e.Round.Guests.Single(g => g.PlayerId == q[0]);
+        var me = e.Round.Guests.Single(g => g.PlayerId == q[1]);
+        var (role, excuse) = (front.RoleId, front.ExcuseId);
+
+        Assert.False(e.Apply(Cmd(new PlayCard(false), q[0])).Ok);
+        Assert.True(e.Apply(Cmd(new PlayCard(false), q[1])).Ok);
+        Assert.Equal(role, me.RoleId);
+        Assert.Equal(excuse, me.ExcuseId);
+        Assert.Equal(q[0], e.Round.PlayedCards.Single().TargetId);
+    }
+
+    [Fact]
+    public void Joker_RazziaLiestEineRegelVor()
+    {
+        var e = WithJoker(JokerEffect.Raid);
+        AdvanceTo(e, RoundPhase.Plea);
+        Assert.True(e.Apply(Cmd(new PlayCard(false), e.Round.Queue[1])).Ok);
+        Assert.Contains(e.Round.RevealedRule, new[] { e.Order.Ban.Text, e.Order.Duty.Text });
+    }
+
+    [Fact]
+    public void Joker_BestechungGibtDemTuersteherEinenPunkt()
+    {
+        var e = WithJoker(JokerEffect.Bribe, players: 3);
+        AdvanceTo(e, RoundPhase.LineUp);
+        var briber = e.Round.Queue[0];
+        Assert.True(e.Apply(Cmd(new PlayCard(false), briber)).Ok);
+        AdvanceTo(e, RoundPhase.Verdict);
+        string bouncer = e.Round.BouncerId;
+        e.Apply(Cmd(new Admit(new[] { briber }), bouncer));
+        bool broken = e.Round.OrderOutcome == RuleOutcome.Broken;
+        var other = e.Round.Queue.Single(q => q != briber);
+        AdvanceTo(e, RoundPhase.Guess);
+        e.Apply(Cmd(new GuessOrder((e.Round.GuessOptions.IndexOf(e.Round.OrderId!) + 1) % 3), other));
+        AdvanceTo(e, RoundPhase.Draft);
+
+        Assert.Equal(broken ? 0 : ScoringBribeAndUndetected(), e.State.Results[0][bouncer]);
+    }
+
+    private static int ScoringBribeAndUndetected() => Scoring.ScoreTable.Bribe + Scoring.ScoreTable.BouncerUndetected;
+
+    [Fact]
+    public void Afterhour_JederGastHatEineChaosKarte()
+    {
+        var e = Engine(3);
+        while (e.Round.Act != Act.Afterhour) AdvanceTo(e, e.Round.Phase == RoundPhase.Review ? RoundPhase.Draft : e.Round.Phase + 1);
+        Assert.All(e.Round.Guests, g => Assert.NotNull(g.ChaosId));
+        AdvanceTo(e, RoundPhase.LineUp);
+        var g0 = e.Round.Queue[0];
+        var effect = Decks.Jokers.Single(j => j.Id == e.Round.Guests.Single(g => g.PlayerId == g0).ChaosId).Effect;
+        var target = effect == JokerEffect.CutInLine ? e.Round.Queue[1] : null;
+        bool ok = e.Apply(Cmd(new PlayCard(true, target), g0)).Ok;
+        Assert.Equal(effect != JokerEffect.IdentityTheft, ok);
+    }
+
+    [Fact]
+    public void StreamSafe_NurFreigegebeneKarten()
+    {
+        var e = Engine(5, new MatchSettings { Seed = 5, StreamSafe = true });
+        Assert.All(e.Round.Guests, g => Assert.True(Decks.Roles.Single(r => r.Id == g.RoleId).StreamSafe));
+        Assert.True(e.Order.StreamSafe);
+    }
+
+    [Fact]
+    public void Aenderungen_ErhoehenDieVersion()
+    {
+        var e = Engine(3);
+        int changes = 0;
+        e.Changed += _ => changes++;
+        int v = e.State.Version;
+        e.Tick(1);
+        Assert.Equal(v, e.State.Version);
+        e.Tick(PleaTiming.DraftSeconds);
+        Assert.Equal(v + 1, e.State.Version);
+        Assert.False(e.Apply(Cmd(new ChooseExcuse(0), e.Round.Queue[0])).Ok);
+        Assert.Equal(1, changes);
+        e.Tick(0);
+        Assert.Equal(1, changes);
+    }
+}
