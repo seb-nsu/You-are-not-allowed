@@ -51,3 +51,17 @@ HUD_REPORT,Petzen,Snitch
 HUD_LAST_ROUND,Letzte Runde,Last round
 HUD_TAG_BOUNCER,(Tür),(door)
 HUD_TAG_VEST,(Praktikant),(intern)
+LOBBY_TITLE,Lobby,Lobby
+LOBBY_ID,Lobby-ID,Lobby ID
+LOBBY_COPY_ID,ID kopieren,Copy ID
+LOBBY_INVITE,Freunde einladen,Invite friends
+LOBBY_ADD_BOT,Bot dazu,Add bot
+LOBBY_START,Starten,Start
+LOBBY_TOO_FEW,Mindestens {0} Spieler. Lade Freunde ein oder hol Bots dazu.,At least {0} players. Invite friends or add bots.
+LOBBY_WAITING_HOST,Warte auf den Host …,Waiting for the host …
+LOBBY_HOST_STARTS,Der Host startet die Partie.,The host starts the match.
+STEAM_UNAVAILABLE,Steam nicht verfügbar,Steam unavailable
+STEAM_WAIT_INVITE,Warte auf eine Einladung im Steam-Overlay …,Waiting for an invite in the Steam overlay …
+VOICE_NO_STEAM,Kein Steam: Der Echo-Test braucht den laufenden Steam-Client.,No Steam: the echo test needs the Steam client running.
+VOICE_ECHO,"Echo-Test: Sprich ins Mikro, du hörst dich selbst. Kopfhörer auf!","Echo test: speak into the mic, you hear yourself. Wear headphones!"
+VOICE_ECHO_MEGAPHONE,"Echo-Test mit Megafon: Sprich ins Mikro. Kopfhörer auf!","Echo test with megaphone: speak into the mic. Wear headphones!"

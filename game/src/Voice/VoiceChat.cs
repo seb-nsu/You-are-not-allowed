@@ -1,0 +1,203 @@
+using System;
+using System.Collections.Generic;
+using Godot;
+using KommstHierNichtRein.Core.Net;
+using KommstHierNichtRein.Net;
+using Steamworks;
+
+namespace KommstHierNichtRein.Voice;
+
+/// <summary>
+/// Voice-Spike (Umsetzungsplan 1.3, 1.4): Steam nimmt das Mikro auf und komprimiert (Opus), die Pakete gehen über den
+/// unzuverlässigen Kanal eines eigenen Transports an alle Peers. Jeder Sprecher bekommt einen
+/// <see cref="AudioStreamGenerator"/> auf einem eigenen Bus mit Hard-Limiter (Schreischutz) und einen Pegel aus dem
+/// RMS des PCM-Puffers für den Lip-Sync. Der Türsteher klingt in der Peak-Time über den Bus „Megaphone“
+/// (<see cref="MegaphoneFor"/>). Im Echo-Modus (<see cref="Echo"/>) hört man die eigene Stimme, ohne Netz.
+/// </summary>
+public partial class VoiceChat : Node
+{
+    /// <summary>Peer-ID der eigenen Stimme im Echo-Modus.</summary>
+    public const string EchoId = "echo";
+    private const float LimiterCeilingDb = -3f;
+    private const float JitterSeconds = 0.4f;
+
+    private readonly INetTransport? _transport;
+    private readonly Dictionary<string, Speaker> _speakers = new();
+    private readonly byte[] _compressed = new byte[8 * 1024];
+    private readonly byte[] _pcm = new byte[64 * 1024];
+    private uint _sampleRate;
+    private bool _recording;
+
+    /// <param name="transport">Sprach-Transport (eigener Steam-Kanal); <c>null</c> nur im Echo-Modus.</param>
+    public VoiceChat(INetTransport? transport, bool echo)
+    {
+        _transport = transport;
+        Echo = echo;
+    }
+
+    public VoiceChat() : this(null, true) { }
+
+    /// <summary>Eigene Stimme direkt zurückspielen (Test auf einem Rechner).</summary>
+    public bool Echo { get; }
+    /// <summary>Mikro an (Steam erkennt Sprechpausen selbst und schickt dann nichts).</summary>
+    public bool MicOn { get; set; } = true;
+    /// <summary>Sprecher, dessen Stimme gerade über das Megafon läuft (Türsteher in der Peak-Time).</summary>
+    public Func<string, bool>? MegaphoneFor { get; set; }
+
+    public long BytesRecorded { get; private set; }
+    public long PacketsReceived { get; private set; }
+    public uint SampleRate => _sampleRate;
+    /// <summary>Letzte Antwort von Steam auf die Aufnahme-Abfrage (Diagnose, wenn nichts ankommt).</summary>
+    public EVoiceResult LastCapture { get; private set; } = EVoiceResult.k_EVoiceResultNotRecording;
+
+    /// <summary>Lip-Sync-Wert 0 bis 1 (Kieferöffnung) für einen Sprecher; die eigene Stimme unter der eigenen Peer-ID.</summary>
+    public float Level(string peerId) => _speakers.TryGetValue(peerId, out var s) ? s.Level : 0f;
+
+    public IEnumerable<string> Speakers => _speakers.Keys;
+
+    public override void _Ready()
+    {
+        _sampleRate = SteamUser.GetVoiceOptimalSampleRate();
+        if (_sampleRate == 0) _sampleRate = 24000;
+        if (_transport is not null) _transport.Received += OnVoice;
+        GD.Print($"Voice bereit: {_sampleRate} Hz, Echo {(Echo ? "an" : "aus")}");
+    }
+
+    public override void _ExitTree()
+    {
+        if (_recording && SteamService.Available) SteamUser.StopVoiceRecording();
+        _recording = false;
+        if (_transport is not null) _transport.Received -= OnVoice;
+        _transport?.Dispose();
+    }
+
+    public override void _Process(double delta)
+    {
+        if (MicOn != _recording)
+        {
+            if (MicOn) SteamUser.StartVoiceRecording();
+            else SteamUser.StopVoiceRecording();
+            SteamFriends.SetInGameVoiceSpeaking(SteamService.Me, MicOn);
+            _recording = MicOn;
+        }
+        if (_recording) Capture();
+        _transport?.Poll();
+
+        foreach (var (id, s) in _speakers)
+        {
+            s.Level = Mathf.Max(0f, s.Level - (float)delta * 3f);
+            bool mega = MegaphoneFor?.Invoke(id) ?? false;
+            if (mega != s.Megaphone)
+            {
+                s.Megaphone = mega;
+                AudioServer.SetBusSend(s.Bus, mega ? Audio.Megaphone.BusName : "Master");
+            }
+        }
+    }
+
+    private void Capture()
+    {
+        var available = SteamUser.GetAvailableVoice(out uint size);
+        LastCapture = available;
+        if (available != EVoiceResult.k_EVoiceResultOK || size == 0) return;
+        var result = SteamUser.GetVoice(true, _compressed, (uint)_compressed.Length, out uint written);
+        if (result != EVoiceResult.k_EVoiceResultOK || written == 0) return;
+        BytesRecorded += written;
+        var packet = new byte[written];
+        Buffer.BlockCopy(_compressed, 0, packet, 0, (int)written);
+        // Eigener Pegel für den eigenen Mund (Lip-Sync), abgespielt wird die eigene Stimme nur im Echo-Modus.
+        Play(Echo ? EchoId : _transport?.LocalPeerId ?? EchoId, packet, playback: Echo);
+        if (_transport is not null)
+            foreach (var peer in _transport.Peers) _transport.Send(peer, packet, Channel.Unreliable);
+    }
+
+    private void OnVoice(string peer, byte[] packet)
+    {
+        PacketsReceived++;
+        Play(peer, packet, playback: true);
+    }
+
+    private void Play(string speakerId, byte[] packet, bool playback)
+    {
+        var result = SteamUser.DecompressVoice(packet, (uint)packet.Length, _pcm, (uint)_pcm.Length, out uint written, _sampleRate);
+        if (result != EVoiceResult.k_EVoiceResultOK || written < 2) return;
+        var s = SpeakerFor(speakerId);
+        int samples = (int)written / 2;
+        var frames = new Vector2[samples];
+        double sum = 0;
+        for (int i = 0; i < samples; i++)
+        {
+            float v = (short)(_pcm[2 * i] | (_pcm[2 * i + 1] << 8)) / 32768f;
+            frames[i] = new Vector2(v, v);
+            sum += v * v;
+        }
+        s.Level = Mathf.Max(s.Level, LipSync.FromRms((float)Math.Sqrt(sum / samples)));
+        if (!playback) return;
+        if (!s.Player.Playing)
+        {
+            s.Player.Play();
+            s.Playback = (AudioStreamGeneratorPlayback)s.Player.GetStreamPlayback();
+        }
+        // Volle Puffer bedeuten Rückstau (z. B. Fenster im Hintergrund): Altes verwerfen statt Verzögerung aufzubauen.
+        if (s.Playback!.GetFramesAvailable() < frames.Length) s.Playback.ClearBuffer();
+        s.Playback.PushBuffer(frames);
+    }
+
+    private Speaker SpeakerFor(string id)
+    {
+        if (_speakers.TryGetValue(id, out var s)) return s;
+        int bus = EnsureBus("Voice_" + _speakers.Count);
+        var player = new AudioStreamPlayer
+        {
+            Name = "Voice_" + id,
+            Stream = new AudioStreamGenerator { MixRate = _sampleRate, BufferLength = JitterSeconds },
+            Bus = AudioServer.GetBusName(bus),
+        };
+        AddChild(player);
+        s = new Speaker(player, bus);
+        _speakers[id] = s;
+        return s;
+    }
+
+    /// <summary>Bus je Sprecher mit Hard-Limiter als Schreischutz (1.4); geht normal auf Master.</summary>
+    public static int EnsureBus(string name)
+    {
+        int bus = AudioServer.GetBusIndex(name);
+        if (bus >= 0) return bus;
+        AudioServer.AddBus();
+        bus = AudioServer.BusCount - 1;
+        AudioServer.SetBusName(bus, name);
+        AudioServer.SetBusSend(bus, "Master");
+        AudioServer.AddBusEffect(bus, new AudioEffectHardLimiter { CeilingDb = LimiterCeilingDb, PreGainDb = 0f, Release = 0.1f });
+        return bus;
+    }
+
+    private sealed class Speaker
+    {
+        public Speaker(AudioStreamPlayer player, int bus)
+        {
+            Player = player;
+            Bus = bus;
+        }
+
+        public AudioStreamPlayer Player { get; }
+        public AudioStreamGeneratorPlayback? Playback { get; set; }
+        public int Bus { get; }
+        public float Level { get; set; }
+        public bool Megaphone { get; set; }
+    }
+}
+
+/// <summary>Kieferöffnung aus dem Pegel (1.4): unter −45 dBFS zu, ab −15 dBFS ganz offen.</summary>
+public static class LipSync
+{
+    public const float SilenceDb = -45f;
+    public const float OpenDb = -15f;
+
+    public static float FromRms(float rms)
+    {
+        if (rms <= 0f) return 0f;
+        float db = 20f * MathF.Log10(rms);
+        return Math.Clamp((db - SilenceDb) / (OpenDb - SilenceDb), 0f, 1f);
+    }
+}

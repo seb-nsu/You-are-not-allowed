@@ -127,7 +127,7 @@ public partial class MatchHud : CanvasLayer
         var r = v.Round;
         var me = Me(v);
         _mine.AddChild(Text(Tr("HUD_YOUR_CARDS"), 16, bold: true));
-        if (r.BouncerId == LocalMatch.LocalId)
+        if (r.BouncerId == _match.MyId)
         {
             _mine.AddChild(Text(Tr("HUD_YOU_ARE_BOUNCER"), 18, bold: true));
             if (r.OrderId is { } order)
@@ -147,7 +147,7 @@ public partial class MatchHud : CanvasLayer
             if (me.GoalId is { } goal) _mine.AddChild(Text(Tr("HUD_GOAL") + " " + _texts.Goal(goal), 15));
             if (me.ChaosId is { } chaos && !me.ChaosUsed) CardButton(v, chaos, chaos: true);
         }
-        var player = v.Players.Single(p => p.Id == LocalMatch.LocalId);
+        var player = v.Players.Single(p => p.Id == _match.MyId);
         if (player.JokerId is { } joker && !player.JokerUsed && me is not null) CardButton(v, joker, chaos: false);
         if (r.RevealedRule is { } raid) _mine.AddChild(Text(Tr("HUD_RAID") + " " + CardTexts.Of(raid), 14));
     }
@@ -161,7 +161,7 @@ public partial class MatchHud : CanvasLayer
         string? target = null;
         if (_texts.JokerEffect(cardId) == JokerEffect.CutInLine)
         {
-            var waiting = r.Queue.Where((id, i) => id != LocalMatch.LocalId && !(r.Phase == RoundPhase.Plea && i <= r.Current)).ToList();
+            var waiting = r.Queue.Where((id, i) => id != _match.MyId && !(r.Phase == RoundPhase.Plea && i <= r.Current)).ToList();
             if (waiting.Count == 0) usable = false;
             else
             {
@@ -183,7 +183,7 @@ public partial class MatchHud : CanvasLayer
     {
         var r = v.Round;
         var me = Me(v);
-        bool bouncer = r.BouncerId == LocalMatch.LocalId;
+        bool bouncer = r.BouncerId == _match.MyId;
         if (v.Finished)
         {
             var vips = string.Join(", ", v.Vips.Select(id => NameOf(v, id)));
@@ -211,7 +211,7 @@ public partial class MatchHud : CanvasLayer
                 var g = r.Guests.Single(x => x.PlayerId == at);
                 _center.AddChild(Text(string.Format(Tr("HUD_AT_DOOR"), NameOf(v, at)), 20, bold: true));
                 _center.AddChild(Text(_texts.Role(g.RoleId) + " · " + (g.ExcuseId is null ? "" : _texts.Excuse(g.ExcuseId)), 16));
-                if (at == LocalMatch.LocalId || bouncer)
+                if (at == _match.MyId || bouncer)
                     _center.AddChild(Action("end_plea", Tr("HUD_END_PLEA"), () => _match.Send(new EndPlea())));
                 else if (me is not null && r.Bets.All(b => b.TargetId != at))
                 {
@@ -267,7 +267,7 @@ public partial class MatchHud : CanvasLayer
         var r = v.Round;
         if (r.OrderId is { } order)
             _center.AddChild(Text(Tr("HUD_ORDER_WAS") + " " + _texts.Ban(order) + " + " + _texts.Duty(order), 16, bold: true));
-        foreach (var g in r.Guests.Where(g => g.PlayerId != LocalMatch.LocalId))
+        foreach (var g in r.Guests.Where(g => g.PlayerId != _match.MyId))
         {
             var row = new HBoxContainer();
             var label = Text($"{NameOf(v, g.PlayerId)}: {(g.GoalId is null ? "" : _texts.Goal(g.GoalId))}", 14);
@@ -284,15 +284,15 @@ public partial class MatchHud : CanvasLayer
             if (!bouncer)
             {
                 var fav = Action("favorite_" + g.PlayerId, Tr("HUD_FAVORITE"), () => _match.Send(new VoteFavorite(g.PlayerId)));
-                fav.Disabled = r.FavoriteVotes.GetValueOrDefault(LocalMatch.LocalId) == g.PlayerId;
+                fav.Disabled = r.FavoriteVotes.GetValueOrDefault(_match.MyId) == g.PlayerId;
                 row.AddChild(fav);
             }
             _center.AddChild(row);
         }
         if (me is { Admitted: false })
         {
-            var complain = Action("complaint", Tr("HUD_COMPLAIN"), () => _match.Send(new VoteComplaint(!r.Complaints.GetValueOrDefault(LocalMatch.LocalId))));
-            if (r.Complaints.GetValueOrDefault(LocalMatch.LocalId)) complain.Text = Tr("HUD_COMPLAINED");
+            var complain = Action("complaint", Tr("HUD_COMPLAIN"), () => _match.Send(new VoteComplaint(!r.Complaints.GetValueOrDefault(_match.MyId))));
+            if (r.Complaints.GetValueOrDefault(_match.MyId)) complain.Text = Tr("HUD_COMPLAINED");
             _center.AddChild(complain);
         }
         _center.AddChild(Action("next", Tr("HUD_NEXT"), () => _match.Send(new Advance())));
@@ -306,8 +306,8 @@ public partial class MatchHud : CanvasLayer
         {
             string tag = p.Id == r.BouncerId ? " " + Tr("HUD_TAG_BOUNCER") : p.VestRound == r.Index ? " " + Tr("HUD_TAG_VEST") : "";
             _scores.AddChild(Text($"{p.Name}{tag}: {p.Score}", 15));
-            bool canReport = !v.Finished && p.Id != LocalMatch.LocalId && r.Phase is RoundPhase.LineUp or RoundPhase.Plea or RoundPhase.Verdict
-                && r.Reports.All(x => x.ReporterId != LocalMatch.LocalId || x.TargetId != p.Id);
+            bool canReport = !v.Finished && p.Id != _match.MyId && r.Phase is RoundPhase.LineUp or RoundPhase.Plea or RoundPhase.Verdict
+                && r.Reports.All(x => x.ReporterId != _match.MyId || x.TargetId != p.Id);
             if (canReport) _scores.AddChild(Action("report_" + p.Id, Tr("HUD_REPORT"), () => _match.Send(new ReportClubRule(p.Id))));
         }
         if (v.Results.Count > 0)
@@ -320,7 +320,7 @@ public partial class MatchHud : CanvasLayer
 
     // ---------- Hilfen ----------
 
-    private static GuestState? Me(MatchState v) => v.Round.Guests.FirstOrDefault(g => g.PlayerId == LocalMatch.LocalId);
+    private GuestState? Me(MatchState v) => v.Round.Guests.FirstOrDefault(g => g.PlayerId == _match.MyId);
 
     private static string NameOf(MatchState v, string id) => v.Players.FirstOrDefault(p => p.Id == id)?.Name ?? id;
 

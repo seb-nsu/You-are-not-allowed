@@ -293,7 +293,9 @@ Tabelle, `tools/karten_druck.py` Druckkarten (A4, 3×3) und eine ausgeteilte Par
 
 **Abnahme Woche 2:** Eine komplette 3-Runden-Partie läuft ohne Softlock bis zur VIP-Siegerehrung, auch im headless Lauf mit 3 ENet-Clients.
 
-**Stand 07.12.2026:** Kern von 1.9, 1.10, 1.11 und 1.12 sowie 1.1 mit Loopback und ENet sind umgesetzt und getestet; eine Partie läuft über Loopback und über echtes ENet mit 3 bis 8 Bots bis zur Siegerehrung (Spieltest `netz`, Grundform von 1.18). 1.5 steht als Greybox aus Code, und eine Partie gegen Bots ist mit Oberfläche spielbar (Spieltest `ui`). Glücksrad, Stempel und Megafon sind als Greybox-Effekte drin. Offen: Steam-Transport, Lobby, Voice und Figuren. Details und Arbeitsannahmen in [PROTOTYP.md](PROTOTYP.md).
+**Stand 07.12.2026:** Kern von 1.9, 1.10, 1.11 und 1.12 sowie 1.1 mit Loopback und ENet sind umgesetzt und getestet; eine Partie läuft über Loopback und über echtes ENet mit 3 bis 8 Bots bis zur Siegerehrung (Spieltest `netz`, Grundform von 1.18). 1.5 steht als Greybox aus Code, und eine Partie gegen Bots ist mit Oberfläche spielbar (Spieltest `ui`). Glücksrad, Stempel und Megafon sind als Greybox-Effekte drin. Offen: Figuren (1.6) und der Test mit zweitem Steam-Konto (1.8). Details und Arbeitsannahmen in [PROTOTYP.md](PROTOTYP.md).
+
+**Stand 07.12.2026 (2):** 1.1 (Steam-Transport über Steam Networking Messages mit Relay), 1.2 (Lobby bis 8, Einladen über das Overlay, Beitritt per Lobby-ID, Besitzer = Host, Bots auffüllbar) und der Voice-Spike 1.3 mit 1.4 (Bus und Limiter je Sprecher, Lip-Sync-Pegel, Megafon für den Türsteher in der Peak-Time) sind umgesetzt. Auf dem Spiele-PC geprüft: Steam-Init, Lobby und eine ganze Partie als Steam-Host mit Bots (Spieltest `steam`), und der Echo-Test nimmt über Steam auf und liefert den Lip-Sync-Pegel (Anhören mit Kopfhörer steht noch aus). Client-Weg und Stimme über das Netz brauchen ein zweites Steam-Konto (1.8). Startschalter in [PROTOTYP.md](PROTOTYP.md#spielen).
 
 ### Woche 3: Clubs, Clips, Tests
 

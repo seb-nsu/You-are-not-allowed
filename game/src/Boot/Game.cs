@@ -20,23 +20,68 @@ public partial class Game : Node
     /// <summary>Die Clubstraße (Greybox, Umsetzungsplan 1.5).</summary>
     public World.ClubStreet Street { get; private set; } = null!;
 
-    /// <summary>Laufende Partie gegen Bots (bis Lobby und Steam da sind).</summary>
+    /// <summary>Laufende Partie: gegen Bots oder über Steam (<see cref="Net.SteamMatchSetup"/>).</summary>
     public Match.LocalMatch? LocalMatch { get; private set; }
     public UI.MatchHud? Hud { get; private set; }
+    /// <summary>Steam-Partie mit Lobby und Stimme, falls mit Steam-Schalter gestartet.</summary>
+    public Net.SteamMatchSetup? Steam { get; private set; }
+    /// <summary>Stimmen der Mitspieler (Lip-Sync-Pegel für die Straße), nur über Steam.</summary>
+    public Voice.VoiceChat? Voice => Steam?.Voice;
+
+    private static int Arg(string[] args, string name, int fallback)
+    {
+        var a = System.Array.Find(args, x => x.StartsWith(name + "="));
+        return a is not null && int.TryParse(a[(name.Length + 1)..], out var n) ? n : fallback;
+    }
+
+    private static int RandomSeed => (int)(Time.GetUnixTimeFromSystem() % 100000);
 
     /// <summary>Startet eine Partie gegen Bots: <c>--players=N</c> (3 bis 8, Standard 5), <c>--seed=N</c>.</summary>
-    private void StartLocalMatch(string[] args)
+    private void StartLocalMatch(string[] args) =>
+        AttachMatch(new Match.LocalMatch(Arg(args, "--players", 5), Arg(args, "--seed", RandomSeed)) { Name = "LocalMatch" });
+
+    /// <summary>Hängt eine Partie ein; Straße und Oberfläche kommen, sobald sie läuft (über Steam erst nach der Lobby).</summary>
+    private void AttachMatch(Match.LocalMatch match)
     {
-        int Arg(string name, int fallback)
+        LocalMatch = match;
+        AddChild(match);
+        if (match.Started) ShowMatch(match);
+        else
         {
-            var a = System.Array.Find(args, x => x.StartsWith(name + "="));
-            return a is not null && int.TryParse(a[(name.Length + 1)..], out var n) ? n : fallback;
+            void OnView()
+            {
+                if (!match.Started || Hud is not null) return;
+                ShowMatch(match);
+            }
+            match.ViewChanged += OnView;
         }
-        LocalMatch = new Match.LocalMatch(Arg("--players", 5), Arg("--seed", (int)(Time.GetUnixTimeFromSystem() % 100000))) { Name = "LocalMatch" };
-        AddChild(LocalMatch);
-        AddChild(new World.StreetPresenter(Street, LocalMatch) { Name = "StreetPresenter" });
-        Hud = new UI.MatchHud(LocalMatch) { Name = "Hud" };
+    }
+
+    private void ShowMatch(Match.LocalMatch match)
+    {
+        AddChild(new World.StreetPresenter(Street, match) { Name = "StreetPresenter" });
+        Hud = new UI.MatchHud(match) { Name = "Hud" };
         AddChild(Hud);
+    }
+
+    /// <summary>Steam-Schalter auswerten; true, wenn eine Steam-Partie (oder der Echo-Test) startet.</summary>
+    private bool StartSteam(string[] args)
+    {
+        if (System.Array.Find(args, a => a.StartsWith("--voice-echo-test")) is { } echo)
+        {
+            AddChild(new Voice.VoiceEchoTest(echo.EndsWith("=megafon")) { Name = "VoiceEchoTest" });
+            return true;
+        }
+        Net.SteamMatchSetup.Mode mode;
+        ulong join = Net.SteamService.LobbyFromCommandLine() ?? 0;
+        if (join != 0) mode = Net.SteamMatchSetup.Mode.Join;
+        else if (System.Array.IndexOf(args, "--steam-host") >= 0) mode = Net.SteamMatchSetup.Mode.Host;
+        else if (System.Array.IndexOf(args, "--steam") >= 0) mode = Net.SteamMatchSetup.Mode.WaitForInvite;
+        else return false;
+        Steam = new Net.SteamMatchSetup(mode, join, Arg(args, "--bots", 0), Arg(args, "--seed", RandomSeed),
+            System.Array.IndexOf(args, "--no-voice") < 0, AttachMatch) { Name = "Steam" };
+        AddChild(Steam);
+        return true;
     }
 
     public override void _Ready()
@@ -47,7 +92,8 @@ public partial class Game : Node
         AddChild(Street);
         var args = OS.GetCmdlineUserArgs();
         if (System.Array.Find(args, a => a.StartsWith("--lang=")) is { } lang) TranslationServer.SetLocale(lang["--lang=".Length..]);
-        if (!System.Array.Exists(args, a => a.StartsWith("--net-test") || a == "--no-match")) StartLocalMatch(args);
+        bool test = System.Array.Exists(args, a => a.StartsWith("--net-test") || a == "--steam-test" || a == "--no-match");
+        if (!test && !StartSteam(args)) StartLocalMatch(args);
 #if TESTSKRIPTE
         Testing.TestScripts.Start(this, OS.GetCmdlineUserArgs());
 #endif

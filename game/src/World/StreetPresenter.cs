@@ -43,6 +43,11 @@ public partial class StreetPresenter : Node
                 Shaded = false, AutowrapMode = TextServer.AutowrapMode.WordSmart, Width = 260, OutlineSize = 8,
             };
             avatar.AddChild(label);
+            avatar.AddChild(new CsgBox3D
+            {
+                Name = "Mouth", Size = new Vector3(0.2f, 0.04f, 0.05f), Position = new Vector3(0, 1.45f, 0.29f),
+                Material = Greybox.Material(new Color(0.08f, 0.05f, 0.05f)),
+            });
             _avatars[p.Id] = avatar;
         }
         _match.ViewChanged += Sync;
@@ -50,6 +55,18 @@ public partial class StreetPresenter : Node
     }
 
     private string _lastRoundPhase = "";
+
+    /// <summary>Lip-Sync (1.4): Der Mund öffnet sich mit dem Pegel der Stimme, bis die Figuren aus 1.6 einen Kiefer haben.</summary>
+    public override void _Process(double delta)
+    {
+        var voice = Boot.Game.Current?.Voice;
+        if (voice is null) return;
+        foreach (var (id, avatar) in _avatars)
+        {
+            var mouth = avatar.GetNodeOrNull<Node3D>("Mouth");
+            if (mouth is not null) mouth.Scale = new Vector3(1, 1 + voice.Level(id) * 5f, 1);
+        }
+    }
 
     private static Node3D MegaphoneProp()
     {

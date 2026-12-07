@@ -18,14 +18,26 @@ Alles in `core/`, ohne Godot, mit xUnit getestet (Abdeckung des Kerns 98 %).
 | 1.11, 1.12 (Spiel) | Spielbare Partie gegen Bots: lokaler Host über dieselbe Host-Sitzung wie später mit Steam, Oberfläche für Karten, Ausrede, Wetten, Joker, Urteil, Raten, Abstimmen, Punkte und VIP; die Straße zeigt Schlange, Spotlight, Türsteher und Tür | `game/src/Match/`, `game/src/UI/MatchHud.cs`, `game/src/World/StreetPresenter.cs` |
 | 1.12, 1.16 (Effekte) | Glücksrad beim Draft, Stempel beim Urteil mit Kamera-Stoß, Megafon in der Peak-Time (Bus mit Bandpass, Verzerrung und 85-ms-Slapback, Trichter am Türsteher; die Stimme hängt sich mit 1.3 dran) | `game/src/UI/DraftWheel.cs`, `StampOverlay.cs`, `game/src/Audio/Megaphone.cs` |
 | 1.18 (Grundform) | Netz-Test: Host und Bots spielen über echtes ENet auf 127.0.0.1 eine ganze Partie | `game/src/Testing/NetTest.cs`, `bash tools/spieltests.sh netz` |
+| 1.1 (Steam) | Steam-Transport über Steam Networking Messages mit Valve-Relay, Peer-ID = SteamID, je ein Steam-Kanal für Spiel und Stimme; Peers sind die Lobby-Mitglieder | `game/src/Net/SteamTransport.cs` |
+| 1.2 | Steam-Lobby nur für Freunde, bis 8 Plätze, Besitzer = Host; Einladen über das Overlay, Beitritt per Lobby-ID oder angenommener Einladung; Lobby-Fenster mit „Bot dazu“ und „Starten“. Host und Clients laufen über dieselbe Host- und Client-Sitzung wie gegen Bots, Bots kommen über Loopback daneben (`MuxTransport`) | `game/src/Net/SteamLobby.cs`, `SteamMatchSetup.cs`, `game/src/UI/LobbyPanel.cs`, `core/Net/MuxTransport.cs` |
+| 1.3, 1.4 | Voice-Spike: Steam nimmt auf und komprimiert, Pakete gehen unzuverlässig an alle, je Sprecher ein `AudioStreamGenerator` auf eigenem Bus mit Hard-Limiter (−3 dB, Schreischutz). Der Lip-Sync-Pegel aus dem RMS (−45 bis −15 dBFS) bewegt einen Platzhalter-Mund. Der Türsteher spricht in der Peak-Time über den Bus „Megaphone“ | `game/src/Voice/` |
 
 Geprüft wird unter anderem: Partien mit 3 bis 8 Spielern laufen allein über die Timer bis zur Siegerehrung. Über das Loopback-Netz und über echtes ENet spielen 3 bis 8 Bots eine ganze Partie und kennen dabei nur ihre eigene geschwärzte Sicht. Der größte Snapshot liegt bei 8 Spielern um 7,2 KB, also knapp unter dem Ziel von 8 KB. Wird es enger, kommen die Ergebnisse vergangener Runden aus dem Snapshot heraus.
 
-Noch offen für Woche 1 und 2: Steam-Transport und Steam-Lobby (brauchen Steam auf dem PC), Voice, und die Blockbench-Figuren (1.6). Ein Bild der Straße erzeugt `--screenshot=pfad.png` (braucht einen Renderer, in der Cloud mit `xvfb-run` und `--rendering-driver opengl3`).
+Auf dem Spiele-PC mit Steam geprüft (7. Dezember 2026): Steam startet mit App 480, die Lobby entsteht, und als Steam-Host läuft mit zwei Bots eine ganze Partie (Spieltest `steam`). Der Echo-Test nimmt über Steam auf, entpackt und liefert einen Lip-Sync-Pegel (ein Raumgeräusch kam mit 3 KB und Pegel 0,28 an); ob die Wiedergabe sauber klingt, hat noch niemand mit Kopfhörer gehört.
+
+Noch offen für Woche 1 und 2: der Test mit einem zweiten Steam-Konto (1.8, Client-Weg, Stimme über das Netz, Megafon beim Mitspieler) und die Blockbench-Figuren (1.6). Ein Bild der Straße erzeugt `--screenshot=pfad.png` (braucht einen Renderer, in der Cloud mit `xvfb-run` und `--rendering-driver opengl3`).
 
 ## Spielen
 
 Ohne Testschalter startet das Spiel direkt eine Partie gegen Bots: `--players=N` (3 bis 8, Standard 5), `--seed=N`, `--lang=de|en`. Du bist Host und spielst einen Platz, die Bots warten ein paar Sekunden, bevor sie handeln. Spieltest `ui` spielt so eine Partie nur über die Knöpfe durch; mit `--shots=ordner` und Renderer entsteht ein Bild je Phase.
+
+**Über Steam** (der Steam-Client muss laufen; App-ID 480 „Spacewar“, bis das Partnerkonto eine eigene liefert):
+
+- `--steam-host [--bots=N]`: Lobby anlegen, das Steam-Overlay zum Einladen geht auf. Im Lobby-Fenster stehen die Lobby-ID zum Kopieren, „Freunde einladen“, „Bot dazu“ und „Starten“ (ab 3 Plätzen).
+- `--steam-join=LOBBYID`: der Lobby beitreten. Oder mit `--steam` starten und die Einladung im Overlay annehmen. Mit App 480 startet Steam bei einer Einladung nicht dieses Spiel, es muss also schon laufen.
+- `--no-voice`: ohne Stimme. `--voice-echo-test` spielt die eigene Stimme ohne Netz zurück (Kopfhörer auf), `--voice-echo-test=megafon` über den Megafon-Bus.
+- Spieltest `steam` (`tools\spieltests.ps1 steam`, nicht im Standardlauf): Steam starten, Lobby anlegen, als Steam-Host mit zwei Bots eine ganze Partie spielen.
 
 ## Phasen einer Runde
 
