@@ -42,6 +42,11 @@ public static class StateJson
 
         if (!bouncer && !revealed) r.OrderId = null;
         if (!bouncer && r.Phase < RoundPhase.Guess) r.GuessOptions.Clear();
+        if (!bouncer && !revealed && r.InitiateId != viewerId)
+        {
+            r.Codeword = null;
+            r.InitiateId = null;
+        }
 
         foreach (var p in view.Players.Where(p => p.Id != viewerId && !p.JokerUsed)) p.JokerId = null;
         foreach (var g in r.Guests.Where(g => g.PlayerId != viewerId))

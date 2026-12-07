@@ -81,6 +81,7 @@ public partial class LobbyPanel : CanvasLayer
 
         _buttons.AddChild(Button("copy_id", Tr("LOBBY_COPY_ID"), () => DisplayServer.ClipboardSet(_lobbyId().ToString())));
         _buttons.AddChild(MicToggle());
+        _buttons.AddChild(Button("export_netlog", Tr("NETLOG_EXPORT"), ExportLog));
         if (_match.IsHost)
         {
             if (_invite is not null) _buttons.AddChild(Button("invite", Tr("LOBBY_INVITE"), _invite));
@@ -94,6 +95,12 @@ public partial class LobbyPanel : CanvasLayer
             foreach (var c in _members.GetChildren()) c.QueueFree();
             foreach (var c in _buttons.GetChildren()) c.QueueFree();
         }
+    }
+
+    private void ExportLog()
+    {
+        string path = Diagnostics.NetLog.Export(openFolder: true);
+        _error.Text = string.Format(Tr("NETLOG_SAVED"), path);
     }
 
     /// <summary>Lobby-Schutz (3.8): Stummschalten und Melden für alle, Rauswerfen nur für den Host.</summary>

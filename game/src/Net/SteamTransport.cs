@@ -4,6 +4,8 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using Godot;
 using KommstHierNichtRein.Core.Net;
+using KommstHierNichtRein.Core.Diagnostics;
+using KommstHierNichtRein.Diagnostics;
 using Steamworks;
 
 namespace KommstHierNichtRein.Net;
@@ -73,8 +75,25 @@ public sealed class SteamTransport : INetTransport
         else GD.PushWarning($"Steam: Sitzung von {from.m_SteamID} abgelehnt (nicht in der Lobby)");
     }
 
-    private static void OnSessionFailed(SteamNetworkingMessagesSessionFailed_t r) =>
-        GD.PushWarning($"Steam: Sitzung mit {r.m_info.m_identityRemote.GetSteamID().m_SteamID} getrennt ({r.m_info.m_eEndReason})");
+    private void OnSessionFailed(SteamNetworkingMessagesSessionFailed_t r)
+    {
+        string peer = r.m_info.m_identityRemote.GetSteamID().m_SteamID.ToString();
+        GD.PushWarning($"Steam: Sitzung mit {peer} getrennt ({r.m_info.m_eEndReason})");
+        // Callback kommt für jeden Transport; ins Log nur einmal (Spielkanal).
+        if (_steamChannel == GameChannel)
+            NetLog.Add(ConnectionEvent.SessionFailed, peer, $"Grund {r.m_info.m_eEndReason}: {r.m_info.m_szEndDebug}");
+    }
+
+    /// <summary>Ping und Verbindungsqualität (0 bis 1) zu einem Peer, falls eine Sitzung besteht.</summary>
+    public static (int Ping, float QualityLocal, float QualityRemote, ESteamNetworkingConnectionState State)? Quality(string peerId)
+    {
+        if (!ulong.TryParse(peerId, out var steamId)) return null;
+        var identity = new SteamNetworkingIdentity();
+        identity.SetSteamID(new CSteamID(steamId));
+        var state = SteamNetworkingMessages.GetSessionConnectionInfo(ref identity, out _, out var status);
+        if (state == ESteamNetworkingConnectionState.k_ESteamNetworkingConnectionState_None) return null;
+        return (status.m_nPing, status.m_flConnectionQualityLocal, status.m_flConnectionQualityRemote, state);
+    }
 
     public void Send(string peerId, byte[] data, Channel channel = Channel.Reliable)
     {
@@ -90,7 +109,11 @@ public sealed class SteamTransport : INetTransport
         {
             var result = SteamNetworkingMessages.SendMessageToUser(ref identity, handle.AddrOfPinnedObject(), (uint)data.Length, flags, _steamChannel);
             if (result == EResult.k_EResultOK) BytesSent += data.Length;
-            else if (channel == Channel.Reliable) GD.PushWarning($"Steam: Senden an {peerId} fehlgeschlagen ({result})");
+            else if (channel == Channel.Reliable)
+            {
+                GD.PushWarning($"Steam: Senden an {peerId} fehlgeschlagen ({result})");
+                NetLog.Add(ConnectionEvent.SendFailed, peerId, result.ToString());
+            }
         }
         finally
         {
@@ -104,8 +127,17 @@ public sealed class SteamTransport : INetTransport
         while (_peerEvents.Count > 0)
         {
             var (joined, peer) = _peerEvents.Dequeue();
-            if (joined && _peers.Add(peer)) PeerJoined?.Invoke(peer);
-            else if (!joined && _peers.Remove(peer)) PeerLeft?.Invoke(peer);
+            bool log = _steamChannel == GameChannel;
+            if (joined && _peers.Add(peer))
+            {
+                if (log) NetLog.Add(ConnectionEvent.PeerJoined, peer);
+                PeerJoined?.Invoke(peer);
+            }
+            else if (!joined && _peers.Remove(peer))
+            {
+                if (log) NetLog.Add(ConnectionEvent.PeerLeft, peer, "hat die Steam-Lobby verlassen");
+                PeerLeft?.Invoke(peer);
+            }
         }
         while (true)
         {

@@ -14,8 +14,12 @@ public sealed record Club(
     LocalizedText Name,
     LocalizedText Rule,
     IReadOnlyList<string> ExcludedOrderTags,
-    bool Prototype)
+    bool Prototype,
+    IReadOnlyList<LocalizedText>? Codewords = null)
 {
+    /// <summary>Codewörter (nur Geheimbund-Keller).</summary>
+    public IReadOnlyList<LocalizedText> Codewords { get; } = Codewords ?? System.Array.Empty<LocalizedText>();
+
     public bool Allows(BouncerOrderCard order)
     {
         foreach (var tag in order.Tags)
@@ -35,6 +39,10 @@ public static class ClubIds
     public const string SeniorTeaDance = "club.senior_tea_dance";
     /// <summary>Funkfilter auf allen Mikros, Rausch-Squelch am Ende jeder Sprechphase.</summary>
     public const string SpaceLounge = "club.space_lounge";
+    /// <summary>Leichter Pitch-Shift auf allen Gast-Stimmen, nur Tier-Rollen.</summary>
+    public const string Zoo = "club.zoo_after_hours";
+    /// <summary>Codewort auf einer Rollenkarte; wer es sagt, ist sofort drin.</summary>
+    public const string SecretCellar = "club.secret_cellar";
     /// <summary>Höchstens so viele Wörter pro Gast im Techno-Bunker.</summary>
     public const int TechnoBunkerWordLimit = 3;
 }

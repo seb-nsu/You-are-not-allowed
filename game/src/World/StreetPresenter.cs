@@ -174,7 +174,9 @@ public partial class StreetPresenter : Node
                 int index = r.Queue.IndexOf(p.Id);
                 int slot = r.Phase == RoundPhase.Plea ? index - r.Current : index + 1;
                 if (r.Phase > RoundPhase.Plea) slot = index + 1;
-                if (r.Phase >= RoundPhase.Stamp && guest is { Admitted: true })
+                // Geheimbund-Keller: Mit Codewort geht es sofort durch die Tür, noch vor dem Urteil.
+                if (guest is { ByCodeword: true } && r.Phase < RoundPhase.Stamp) target = new Vector3(0, 0, -1.5f);
+                else if (r.Phase >= RoundPhase.Stamp && guest is { Admitted: true })
                 {
                     target = new Vector3(0, 0, -1.5f);
                     visible = r.Phase == RoundPhase.Stamp;

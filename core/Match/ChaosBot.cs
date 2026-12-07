@@ -16,7 +16,7 @@ public static class ChaosBot
         var ids = view.Players.Select(p => p.Id).Append("niemand").Append(me).ToList();
         string Any() => ids[rng.Next(ids.Count)];
         int N() => rng.Next(-1, 4);
-        GameCommand command = rng.Next(11) switch
+        GameCommand command = rng.Next(12) switch
         {
             0 => new ChooseExcuse(N()),
             1 => new EndPlea(),
@@ -28,6 +28,7 @@ public static class ChaosBot
             7 => new VoteComplaint(rng.Next(2) == 0),
             8 => new VoteFavorite(Any()),
             9 => new ReportClubRule(Any()),
+            10 => new ConfirmCodeword(),
             _ => new Advance(),
         };
         return command with { PlayerId = me };

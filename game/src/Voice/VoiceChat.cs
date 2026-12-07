@@ -56,6 +56,8 @@ public partial class VoiceChat : Node
     public Func<string, bool>? MegaphoneFor { get; set; }
     /// <summary>Ob alle Stimmen über den Funkfilter laufen (Raumstation-Lounge, 1.15).</summary>
     public Func<bool>? RadioOn { get; set; }
+    /// <summary>Stimme dieses Sprechers läuft über den Pitch-Shift des Zoos (Gäste im „Zoo nach Feierabend“).</summary>
+    public Func<string, bool>? ZooFor { get; set; }
 
     /// <summary>Sprechstöße eines Sprechers (Wortzähler im Techno-Bunker); <c>null</c>, solange er nichts gesagt hat.</summary>
     /// <summary>Wessen Stimme abgespielt wird (3.8): Stummgeschaltete und Rausgeworfene bleiben still.</summary>
@@ -136,10 +138,12 @@ public partial class VoiceChat : Node
             s.Level = Mathf.Max(0f, s.Level - (float)delta * 3f);
             bool mega = MegaphoneFor?.Invoke(id) ?? false;
             // Megafon geht vor Funk: Der Türsteher in der Peak-Time bleibt laut.
-            string send = mega ? Audio.Megaphone.EnsureBusName() : radio ? Audio.Radio.BusName : "Master";
+            bool zoo = !mega && (ZooFor?.Invoke(id) ?? false);
+            string send = mega ? Audio.Megaphone.EnsureBusName() : radio ? Audio.Radio.BusName : zoo ? Audio.Zoo.BusName : "Master";
             if (send != s.Send)
             {
                 if (send == Audio.Radio.BusName) Audio.Radio.EnsureBus();
+                if (send == Audio.Zoo.BusName) Audio.Zoo.EnsureBus();
                 s.Send = send;
                 AudioServer.SetBusSend(s.Bus, send);
             }

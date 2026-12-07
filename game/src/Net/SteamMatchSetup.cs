@@ -4,6 +4,8 @@ using KommstHierNichtRein.Core.Match;
 using KommstHierNichtRein.Match;
 using KommstHierNichtRein.UI;
 using KommstHierNichtRein.Voice;
+using KommstHierNichtRein.Core.Diagnostics;
+using KommstHierNichtRein.Diagnostics;
 using Steamworks;
 
 namespace KommstHierNichtRein.Net;
@@ -81,6 +83,9 @@ public partial class SteamMatchSetup : Node
     private void OnEntered()
     {
         var lobby = _lobby!;
+        NetLog.Current.SetMe(SteamService.Me.m_SteamID.ToString());
+        NetLog.Add(ConnectionEvent.LobbyEntered, lobby.Owner.m_SteamID.ToString(),
+            lobby.IsOwner ? "Lobby angelegt, ich bin Host" : "Lobby betreten, Host steht vorn");
         var game = new SteamTransport(lobby, SteamTransport.GameChannel);
         Match = lobby.IsOwner
             ? LocalMatch.NetHost(game, _bots, _seed)
@@ -111,11 +116,30 @@ public partial class SteamMatchSetup : Node
         Voice = new VoiceChat(new SteamTransport(lobby, SteamTransport.VoiceChannel), echo: false) { Name = "VoiceChat" };
         Voice.MegaphoneFor = id => Match.Started && Match.View.Round.BouncerId == id && Match.View.Round.Act == Act.PeakTime;
         Voice.MayPlay = id => !Safety.PlayerSafety.IsMuted(id) && Match.MayHear(id);
+        Voice.ZooFor = id => Match.Started && Match.View.Round.ClubId == Core.Clubs.ClubIds.Zoo && Match.View.Round.BouncerId != id;
         Voice.RadioOn = () => Match.Started && Match.View.Round.ClubId == Core.Clubs.ClubIds.SpaceLounge;
         AddChild(Voice);
     }
 
-    public override void _Process(double delta) => SteamService.RunCallbacks();
+    private double _sinceQuality;
+
+    public override void _Process(double delta)
+    {
+        SteamService.RunCallbacks();
+        _sinceQuality += delta;
+        if (_sinceQuality < QualityEverySeconds || _lobby is not { InLobby: true } lobby) return;
+        _sinceQuality = 0;
+        foreach (var member in lobby.Members)
+        {
+            if (member == SteamService.Me) continue;
+            string id = member.m_SteamID.ToString();
+            if (SteamTransport.Quality(id) is { } q)
+                NetLog.Add(ConnectionEvent.Quality, id, $"Ping {q.Ping} ms, Qualität {q.QualityLocal:0.00}/{q.QualityRemote:0.00}, {q.State}");
+        }
+    }
+
+    /// <summary>Alle so viele Sekunden Ping und Qualität je Mitspieler ins Verbindungs-Log (4.2).</summary>
+    private const double QualityEverySeconds = 15;
 
     public override void _ExitTree()
     {

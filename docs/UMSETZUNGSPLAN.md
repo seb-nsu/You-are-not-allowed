@@ -324,7 +324,7 @@ Host-Migration, Reconnect und der eigene Clip-Exporter sind laut Konzept bewusst
 | # | Aufgabe | Wer | Was genau wird benötigt | Ab wann |
 | :--- | :--- | :--- | :--- | :--- |
 | 2.1 | Hauptsprache für Clips festlegen (E-11) | **S** | – | vor 2.3 |
-| 2.2 | Aufnahme-Hilfen im Build: Overlay mit Rollen- und Ausredekarte, Kamerafahrt aufs Urteil, Hochformat-Kamera als Testmodus | **C** | – | nach M1 |
+| 2.2 | Aufnahme-Hilfen im Build: Overlay mit Rollen- und Ausredekarte, Kamerafahrt aufs Urteil, Hochformat-Kamera als Testmodus | **C** | – | nach M1 · **umgesetzt 07.12.2026**, siehe PROTOTYP.md |
 | 2.3 | Fünf echte Rundenausschnitte aufnehmen, schneiden, auf TikTok, X, YouTube Shorts posten | **S + E** | OBS oder Steam-Aufnahme, Schnittprogramm, Konten; Einverständnis der Mitspieler (Voice-Opt-In) | nach 2.2 |
 | 2.4 | Auswertung der Zahlen | **C + S** | Statistiken der Plattformen | eine Woche nach 2.3 |
 
@@ -345,8 +345,8 @@ Host-Migration, Reconnect und der eigene Clip-Exporter sind laut Konzept bewusst
 | 3.7 | Chaos-Bot vollständig: erzwungener Host-Abbruch, Reconnect, in CI | **C** | – | nach 3.6 |
 | 3.8 | Schutz in öffentlichen Lobbys: Stummschalten, Melden, Rauswerfen, Heiser-Pflaster | **C** | – | ab Phase 3 |
 | 3.9 | Eigene App-ID einbauen, Steam-Seite „Demnächst“ mit Capsule, Screenshots, Text | **S**, **C** Texte und Screenshots | Partnerkonto, App-ID | sobald App-ID da |
-| 3.10 | KI-Offenlegung (`KI-OFFENLEGUNG.md`) nach dem Muster aus Two, gegen aktuelle Valve-Regeln geprüft | **C** Entwurf, **S** final | – | vor 3.9 |
-| 3.11 | Namensprüfung „Kommst hier nicht rein“ / „You Are Not Allowed“ (DPMA, EUIPO, Steam) | **C** Vorrecherche, **S** | – | vor 3.9 |
+| 3.10 | KI-Offenlegung (`KI-OFFENLEGUNG.md`) nach dem Muster aus Two, gegen aktuelle Valve-Regeln geprüft | **C** Entwurf, **S** final | – | vor 3.9 · Entwurf 07.12.2026 in [KI-OFFENLEGUNG.md](KI-OFFENLEGUNG.md) |
+| 3.11 | Namensprüfung „Kommst hier nicht rein“ / „You Are Not Allowed“ (DPMA, EUIPO, Steam) | **C** Vorrecherche, **S** | – | vor 3.9 · Vorrecherche 07.12.2026 in [review/NAMENSPRUEFUNG.md](review/NAMENSPRUEFUNG.md) |
 
 **Stand 07.12.2026 (5):** 3.6, 3.7 und 3.8 sind umgesetzt und getestet (Details in [PROTOTYP.md](PROTOTYP.md)). E-14 läuft mit Empfehlung a als Arbeitsannahme. Mit echten Menschen über Steam noch ungeprüft.
 
@@ -359,7 +359,7 @@ Host-Migration, Reconnect und der eigene Clip-Exporter sind laut Konzept bewusst
 | # | Aufgabe | Wer | Was genau wird benötigt | Ab wann |
 | :--- | :--- | :--- | :--- | :--- |
 | 4.1 | Steam Playtest einrichten, Build-Upload per `steamcmd` aus der CI | **S** (Steamworks), **C** (Skript) | Build-Account als GitHub-Secret | nach M3 |
-| 4.2 | Verbindungs-Telemetrie ohne Server: Abbruchgrund lokal protokollieren, Spieler können Bericht exportieren | **C** | – | vor 4.3 |
+| 4.2 | Verbindungs-Telemetrie ohne Server: Abbruchgrund lokal protokollieren, Spieler können Bericht exportieren | **C** | – | vor 4.3 · **umgesetzt 07.12.2026**, siehe PROTOTYP.md |
 | 4.3 | Offener Test mit Streamern und Discord-Community | **S + E** | Discord-Server, Streamer-Kontakte | nach 4.1 |
 | 4.4 | Fixes nach Auswertung | **C** | Berichte | laufend |
 
@@ -371,7 +371,7 @@ Host-Migration, Reconnect und der eigene Clip-Exporter sind laut Konzept bewusst
 
 | # | Aufgabe | Wer | Was genau wird benötigt | Ab wann |
 | :--- | :--- | :--- | :--- | :--- |
-| 5.1 | Fünf Clubs (E-07), Zoo mit Pitch-Shift, Geheimbund-Keller (E-06) | **C** | – | nach M3 |
+| 5.1 | Fünf Clubs (E-07), Zoo mit Pitch-Shift, Geheimbund-Keller (E-06) | **C** | – | nach M3 · **umgesetzt 07.12.2026** mit E-06 a und E-07 als Arbeitsannahme, siehe PROTOTYP.md |
 | 5.2 | Voller Kartenumfang (~300/200/80/60/20), DE und EN, Stream-Safe-Deck | **S** Text, **C** Daten und Linter | ggf. Co-Autoren, Muttersprachler EN | nach M3 |
 | 5.3 | Workshop: In-Game-Deck-Editor, Upload über `SteamUGC`, Host überträgt Decks an die Lobby | **C** | eigene App-ID | nach M3 |
 | 5.4 | Streamer-Modus mit Twitch-IRC-Abstimmung | **C** | – | nach M3 |

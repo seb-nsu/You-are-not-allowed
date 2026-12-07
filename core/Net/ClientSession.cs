@@ -38,6 +38,8 @@ public sealed class ClientSession
     public string HostId => _hostId;
     /// <summary>Ungeschwärzter Zustand, falls dieser Client als Nächster übernehmen würde (3.6).</summary>
     public MatchState? Mirror { get; private set; }
+    /// <summary>Nach einem Host-Wechsel gilt der erste Stand des neuen Hosts, auch wenn seine Version kleiner ist.</summary>
+    private bool _newHost;
 
     /// <summary>
     /// Der Host ist weg und dieser Client ist laut Nachfolge-Liste dran. Der Aufrufer legt mit
@@ -60,7 +62,8 @@ public sealed class ClientSession
     {
         if (peer != _hostId || State is not { Finished: false }) return;
         var connected = _transport.Peers.Append(Id).ToList();
-        var basis = Mirror ?? State;
+        // Der Spiegel kommt nur, solange dieser Client Nachfolger ist; danach kann der normale Stand neuer sein.
+        var basis = Mirror is { } m && (m.Night > State.Night || (m.Night == State.Night && m.Version >= State.Version)) ? m : State;
         string? next = HostSession.NextHost(basis, peer, connected);
         if (next is null) { LastError = "Host weg, niemand kann übernehmen."; return; }
         if (next == Id)
@@ -72,6 +75,7 @@ public sealed class ClientSession
         }
         _hostId = next;
         _helloSent = false;
+        _newHost = true;
         HostChanged?.Invoke(next);
         if (_transport.Peers.Contains(next)) SendHello();
     }
@@ -104,9 +108,10 @@ public sealed class ClientSession
             case LobbyMessage lobby:
                 Lobby = lobby.Players;
                 break;
-            case StateMessage state when State is null || state.State.Night > State.Night
+            case StateMessage state when _newHost || State is null || state.State.Night > State.Night
                                          || (state.State.Night == State.Night && state.State.Version >= State.Version):
                 State = state.State;
+                _newHost = false;
                 StateChanged?.Invoke(State);
                 break;
             case KickedMessage:

@@ -35,4 +35,6 @@ public sealed class CardTexts
     public string Duty(string id) => Of(Card<BouncerOrderCard>(id).Duty.Text);
     public string ClubName(string id) => Of(_clubs[id].Name);
     public string ClubRule(string id) => Of(_clubs[id].Rule);
+    public string Codeword(string clubId, int index) =>
+        _clubs.TryGetValue(clubId, out var club) && index >= 0 && index < club.Codewords.Count ? Of(club.Codewords[index]) : "?";
 }

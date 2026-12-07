@@ -68,6 +68,8 @@ Joker: `effect` ist eine der sechs Wirkungen aus Konzept 4 (`bribe`, `know_the_b
 Clubs: `excludes_order_tags` verhindert Widersprüche (kein „duz mich“-Auftrag im Seniorentanztee). In jedem Club
 muss mindestens ein Auftrag erlaubt bleiben, sonst bricht der Linter ab.
 
+Der Geheimbund-Keller hat zusätzlich `codewords`: eine Liste von Objekten mit `de` und `en` (höchstens 20 Zeichen, mindestens 5 Einträge). Eins davon steht pro Runde auf der Rollenkarte eines zufälligen Gastes.
+
 ## Was der Linter prüft
 
 Fehler (Build bricht ab): Aufbau, IDs, fehlende Sprache, drei Stichworte, unbekannte Tags, doppelte Texte,

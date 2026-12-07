@@ -51,6 +51,7 @@ MAX_LEN = {
     "joker_text": 110,
     "club_name": 24,
     "club_rule": 72,
+    "codeword": 20,
 }
 
 PROP_SLOTS = {"body", "hat", "glasses", "accessory"}
@@ -242,6 +243,15 @@ def pruefe_clubs(daten: dict, b: Bericht, texte: list[Text], tags: dict, auftrae
         ids.add(cid)
         lokal(club, "name", wo, "club_name", b, texte)
         lokal(club, "rule", wo, "club_rule", b, texte)
+        woerter = club.get("codewords")
+        if woerter is not None:
+            if not isinstance(woerter, list) or not woerter:
+                b.f(wo, "„codewords“ muss eine nicht leere Liste sein")
+            else:
+                for j, w in enumerate(woerter):
+                    lokal({"codeword": w}, "codeword", f"{wo} codewords[{j}]", "codeword", b, texte)
+        if cid == "club.secret_cellar" and (not isinstance(woerter, list) or len(woerter) < 5):
+            b.f(wo, "Geheimbund-Keller braucht mindestens 5 Codewörter")
         aus = liste(club, "excludes_order_tags", wo, b, pflicht=False)
         for tag in aus:
             if tag not in tags["order_tags"]:

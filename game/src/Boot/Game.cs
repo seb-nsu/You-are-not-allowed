@@ -14,6 +14,7 @@ public partial class Game : Node
 
     public override void _ExitTree()
     {
+        Diagnostics.NetLog.SaveLast();
         if (Current == this) Current = null;
     }
 
@@ -23,6 +24,8 @@ public partial class Game : Node
     /// <summary>Laufende Partie: gegen Bots oder über Steam (<see cref="Net.SteamMatchSetup"/>).</summary>
     public Match.LocalMatch? LocalMatch { get; private set; }
     public UI.MatchHud? Hud { get; private set; }
+    /// <summary>Aufnahme-Hilfen (2.2), nur mit <c>--aufnahme</c> oder <c>--hochformat</c>.</summary>
+    public Clips.RecordingAids? Recording { get; private set; }
     /// <summary>Steam-Partie mit Lobby und Stimme, falls mit Steam-Schalter gestartet.</summary>
     public Net.SteamMatchSetup? Steam { get; private set; }
     /// <summary>Stimmen der Mitspieler (Lip-Sync-Pegel für die Straße), nur über Steam.</summary>
@@ -62,6 +65,14 @@ public partial class Game : Node
         AddChild(new World.StreetPresenter(Street, match) { Name = "StreetPresenter" });
         Hud = new UI.MatchHud(match) { Name = "Hud", VoiceSource = () => Voice };
         AddChild(Hud);
+        // Aufnahme-Hilfen für den Clip-Test (2.2): --aufnahme, für Shorts dazu --hochformat.
+        var args = OS.GetCmdlineUserArgs();
+        bool portrait = System.Array.IndexOf(args, "--hochformat") >= 0;
+        if (portrait || System.Array.IndexOf(args, "--aufnahme") >= 0)
+        {
+            Recording = new Clips.RecordingAids(Street, match, portrait) { Name = "RecordingAids" };
+            AddChild(Recording);
+        }
     }
 
     /// <summary>Steam-Schalter auswerten; true, wenn eine Steam-Partie (oder der Echo-Test) startet.</summary>
@@ -69,7 +80,7 @@ public partial class Game : Node
     {
         if (System.Array.Find(args, a => a.StartsWith("--voice-echo-test")) is { } echo)
         {
-            AddChild(new Voice.VoiceEchoTest(echo.EndsWith("=megafon"), echo.EndsWith("=funk")) { Name = "VoiceEchoTest" });
+            AddChild(new Voice.VoiceEchoTest(echo.EndsWith("=megafon"), echo.EndsWith("=funk"), echo.EndsWith("=zoo")) { Name = "VoiceEchoTest" });
             return true;
         }
         Net.SteamMatchSetup.Mode mode;

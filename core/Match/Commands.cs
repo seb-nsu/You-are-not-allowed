@@ -13,6 +13,7 @@ namespace KommstHierNichtRein.Core.Match;
 [JsonDerivedType(typeof(PlaceBet), "place_bet")]
 [JsonDerivedType(typeof(PlayCard), "play_card")]
 [JsonDerivedType(typeof(Admit), "admit")]
+[JsonDerivedType(typeof(ConfirmCodeword), "confirm_codeword")]
 [JsonDerivedType(typeof(GuessOrder), "guess_order")]
 [JsonDerivedType(typeof(VoteGoal), "vote_goal")]
 [JsonDerivedType(typeof(VoteComplaint), "vote_complaint")]
@@ -36,6 +37,9 @@ public sealed record PlaceBet(bool In) : GameCommand;
 
 /// <summary>Joker der Partie oder (<paramref name="Chaos"/>) Chaos-Karte der Afterhour zünden.</summary>
 public sealed record PlayCard(bool Chaos, string? TargetId = null) : GameCommand;
+
+/// <summary>Geheimbund-Keller (5.1): Der Türsteher bestätigt, dass der vorsprechende Gast das Codewort gesagt hat.</summary>
+public sealed record ConfirmCodeword : GameCommand;
 
 /// <summary>Urteil des Türstehers.</summary>
 public sealed record Admit(IReadOnlyList<string> GuestIds) : GameCommand;

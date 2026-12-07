@@ -24,12 +24,20 @@ public static class SimpleBot
             case RoundPhase.Plea when r.Queue[r.Current] == me:
                 yield return new EndPlea();
                 break;
+            // Geheimbund-Keller: Der Eingeweihte sagt das Codewort (im Test angenommen), der Türsteher-Bot lässt ihn rein.
+            case RoundPhase.Plea when bouncer && r.Codeword is not null && r.InitiateId == r.Queue[r.Current]:
+                yield return new ConfirmCodeword();
+                break;
             case RoundPhase.Plea when self is not null && r.Bets.All(b => b.TargetId != r.Queue[r.Current]):
                 yield return new PlaceBet((r.Current + view.Version) % 2 == 0);
                 break;
             case RoundPhase.Verdict when bouncer:
-                yield return new Admit(r.Queue.Skip(1).Take(view.Players.Count <= 4 ? 1 : 2).ToList());
+            {
+                var open = r.Queue.Where(id => r.Guests.Any(g => g.PlayerId == id && !g.ByCodeword)).ToList();
+                int n = System.Math.Min(view.Players.Count <= 4 ? 1 : 2, open.Count);
+                yield return new Admit(open.Skip(open.Count > n ? 1 : 0).Take(n).ToList());
                 break;
+            }
             case RoundPhase.Guess when self is { Admitted: false, Guess: null }:
                 yield return new GuessOrder(me.Length % 3);
                 break;

@@ -4,6 +4,8 @@ using System.Linq;
 using Godot;
 using KommstHierNichtRein.Cards;
 using KommstHierNichtRein.Core.Cards;
+using KommstHierNichtRein.Core.Diagnostics;
+using KommstHierNichtRein.Diagnostics;
 using KommstHierNichtRein.Core.Match;
 using KommstHierNichtRein.Core.Net;
 using KommstHierNichtRein.Core.Round;
@@ -125,16 +127,22 @@ public partial class LocalMatch : Node
             _client.TakeOver += (mirror, oldHost) =>
             {
                 GD.Print($"HOST-MIGRATION: übernehme von {oldHost} (Nacht {mirror.Night}, Version {mirror.Version})");
+                NetLog.Add(ConnectionEvent.HostMigration, oldHost, $"ich übernehme (Nacht {mirror.Night}, Version {mirror.Version})");
                 _client = null;
                 _hostTransport = _remote;
                 _host = HostSession.Resume(_remote, Decks, mirror, oldHost, new MatchSettings { Seed = Seed });
                 Refresh();
                 BecameHost?.Invoke();
             };
-            _client.HostChanged += host => GD.Print($"HOST-MIGRATION: neuer Host {host}");
+            _client.HostChanged += host =>
+            {
+                GD.Print($"HOST-MIGRATION: neuer Host {host}");
+                NetLog.Add(ConnectionEvent.HostMigration, host, "neuer Host");
+            };
             _client.KickedOut += () =>
             {
                 GD.Print("RAUSGEWORFEN");
+                NetLog.Add(ConnectionEvent.Kicked, MyId, "vom Host rausgeworfen");
                 LastError = Tr("SAFETY_KICKED");
                 _clientError = _client.LastError;
                 Kicked?.Invoke();
@@ -164,6 +172,7 @@ public partial class LocalMatch : Node
     {
         if (_host is null || !_host.Kick(playerId)) return false;
         GD.Print($"RAUSWURF: {playerId}");
+        if (Networked) NetLog.Add(ConnectionEvent.Kicked, playerId, "von mir rausgeworfen");
         _bots.RemoveAll(b => b.Id == playerId);
         PollNetwork();
         EmitSignal(SignalName.LobbyChanged);
@@ -235,6 +244,7 @@ public partial class LocalMatch : Node
             {
                 _clientError = _client.LastError;
                 LastError = _clientError;
+                if (_clientError is not null) NetLog.Add(ConnectionEvent.Error, HostId, _clientError);
                 if (Started) EmitSignal(SignalName.ViewChanged);
             }
             CheckLobby();
@@ -278,8 +288,21 @@ public partial class LocalMatch : Node
     {
         var view = _host is not null ? _host.View : _client!.State;
         if (view is null) return;
+        if (Networked) LogAbsence(view);
         View = view;
         EmitSignal(SignalName.ViewChanged);
+    }
+
+    private readonly HashSet<string> _away = new();
+
+    /// <summary>Wer gerade als „Auf Toilette“ gilt, kommt mit Wechseln ins Verbindungs-Log (4.2).</summary>
+    private void LogAbsence(MatchState view)
+    {
+        foreach (var p in view.Players)
+        {
+            if (p.Away && _away.Add(p.Id)) NetLog.Add(ConnectionEvent.Away, p.Id, $"Runde {view.Round.Index + 1}, {view.Round.Phase}");
+            else if (!p.Away && _away.Remove(p.Id)) NetLog.Add(ConnectionEvent.Back, p.Id, $"Runde {view.Round.Index + 1}, {view.Round.Phase}");
+        }
     }
 
     public override void _ExitTree()
