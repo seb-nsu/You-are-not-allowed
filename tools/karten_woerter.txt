@@ -1,0 +1,30 @@
+# Wörter, die Hunspell (de_DE) nicht kennt, die auf Karten aber richtig sind. Eins pro Zeile.
+# Vor dem Eintragen prüfen, ob das Wort wirklich so geschrieben wird (Duden).
+Bedank
+Bello
+Bingo
+Date
+Deko
+Discofox
+Discokugel
+DJ
+Flüsterton
+Follower
+Haupt-DJ
+Hörnerhelm
+Influencer
+nuscheln
+Over
+Pfannenwender
+Pizzabote
+poste
+Raumstation-Lounge
+reingelaufen
+Sorg
+Tiefenentspannter
+Triangel
+USB-Stick
+VIP
+VIP-Karte
+Vordrängeln
+Yogalehrer

@@ -25,6 +25,7 @@ Godot laut `.godot-version`, unter Windows in `E:\Claude\Spiele-Basis\werkzeuge\
 - Zeilenenden LF (`.gitattributes`), Dateien UTF-8, PowerShell-Skripte mit BOM und CRLF.
 - Neue Ordner englisch benennen, Aufbau wie in Two behind the wheel und der Vorlage der Spiele-Basis halten.
 - Neue Spieltexte in `game/locale/texts.csv` (DE und EN), nicht fest im Code.
+- Kartentexte nach jeder Änderung mit `python3 tools/karten_sprache.py` prüfen (Regeln des /humanizer-Skills, humanizer-de, Hunspell). Karten duzen, keine Gedankenstriche, deutsche Anführungszeichen „…“, keine echten Marken, Figuren oder Personen (`game/data/blocklist.txt`). Format und Werkzeuge: `docs/WERKZEUGE.md`, Abschnitt Karten.
 - Kern-Logik mit xUnit-Tests absichern; die CI verlangt mindestens 85 % Abdeckung des Kerns.
 - Ins Repo kommt nur, was das Spiel lädt. Arbeitsdateien (Kopien der `.bbmodel`, `.aseprite`, Referenzen) liegen in `E:\Claude\Spiele-Basis\assets\you-are-not-allowed\` (`quelle\`, `generiert\`, `referenzen\`).
 - Die Spiele-Basis ist kein Git-Repo; zentrale Werkzeug-Dateien dort nicht ändern, ohne Sebastian zu fragen.

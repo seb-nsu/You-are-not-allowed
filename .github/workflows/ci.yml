@@ -47,6 +47,12 @@ jobs:
         run: |
           f=$(find coverage -name coverage.cobertura.xml | head -1)
           { echo "## Testabdeckung Kern"; echo; python3 tools/ci/coverage.py "$f" --min=85; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Sprachprüfung der Kartentexte (nur Bericht, blockiert nicht)
+        continue-on-error: true
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq hunspell hunspell-de-de > /dev/null
+          bash tools/install-tools.sh
+          python3 tools/karten_sprache.py >> "$GITHUB_STEP_SUMMARY"
 
   godot:
     name: Godot-Build und Smoke-Test

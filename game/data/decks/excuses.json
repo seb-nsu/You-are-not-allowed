@@ -1,0 +1,526 @@
+{
+  "deck": "excuses",
+  "version": 1,
+  "cards": [
+    {
+      "id": "excuse.main_dj",
+      "text": {
+        "de": "Ich bin der Haupt-DJ."
+      },
+      "cues": {
+        "de": [
+          "Mein USB-Stick liegt im Kühlschrank",
+          "Heute läuft nur Tiefkühl-Techno",
+          "Der Chef nennt mich DJ Frostbeule"
+        ]
+      }
+    },
+    {
+      "id": "excuse.jacket_inside",
+      "text": {
+        "de": "Meine Jacke hängt noch drin."
+      },
+      "cues": {
+        "de": [
+          "Da sind die Ersatzschlüssel drin",
+          "Garderobenmarke 12, ganz ehrlich",
+          "Ohne Jacke friert meine Mutter"
+        ]
+      }
+    },
+    {
+      "id": "excuse.health_inspection",
+      "text": {
+        "de": "Hygiene-Kontrolle vom Ordnungsamt."
+      },
+      "cues": {
+        "de": [
+          "Hier riecht es nach Bußgeld",
+          "Ich muss nur kurz an die Fritteuse",
+          "Mein Klemmbrett liegt im Auto"
+        ]
+      }
+    },
+    {
+      "id": "excuse.built_the_door",
+      "text": {
+        "de": "Ich habe diese Tür eingebaut."
+      },
+      "cues": {
+        "de": [
+          "Die klemmt, oder?",
+          "Ich muss die Garantie prüfen",
+          "Sonst nehme ich sie wieder mit"
+        ]
+      }
+    },
+    {
+      "id": "excuse.birthday",
+      "text": {
+        "de": "Ich habe heute Geburtstag."
+      },
+      "cues": {
+        "de": [
+          "Seit Mitternacht, ganz frisch",
+          "Drinnen warten alle mit Torte",
+          "Mein Hund hat den Ausweis gefressen"
+        ]
+      }
+    },
+    {
+      "id": "excuse.taxi_inside",
+      "text": {
+        "de": "Mein Taxi parkt drinnen."
+      },
+      "cues": {
+        "de": [
+          "Der Fahrer tanzt schon",
+          "Das Taxameter läuft",
+          "Ich zahle auch die Wartezeit"
+        ]
+      }
+    },
+    {
+      "id": "excuse.new_bartender",
+      "text": {
+        "de": "Ich bin der neue Barkeeper."
+      },
+      "cues": {
+        "de": [
+          "Ich kann drei Cocktails, alle blau",
+          "Meine Schicht lief vor zwei Stunden an",
+          "Frag mich was über Eiswürfel"
+        ]
+      }
+    },
+    {
+      "id": "excuse.toilet",
+      "text": {
+        "de": "Ich muss nur ganz kurz aufs Klo."
+      },
+      "cues": {
+        "de": [
+          "Es ist ein Notfall",
+          "In fünf Minuten bin ich wieder draußen",
+          "Der Busch da hinten hat Nein gesagt"
+        ]
+      }
+    },
+    {
+      "id": "excuse.contact_lens",
+      "text": {
+        "de": "Ich suche meine Kontaktlinse."
+      },
+      "cues": {
+        "de": [
+          "Sie ist da drin, ich spüre das",
+          "Ohne sie sehe ich dich doppelt",
+          "Sie ist blau und ziemlich teuer"
+        ]
+      }
+    },
+    {
+      "id": "excuse.dance_referee",
+      "text": {
+        "de": "Ich bin Schiedsrichter beim Tanzwettbewerb."
+      },
+      "cues": {
+        "de": [
+          "Ohne mich gibt es keinen Sieger",
+          "Ich hab sogar eine Pfeife dabei",
+          "Die Punktetafeln liegen schon drin"
+        ]
+      }
+    },
+    {
+      "id": "excuse.fog_machine",
+      "text": {
+        "de": "Ich liefere die Nebelmaschine."
+      },
+      "cues": {
+        "de": [
+          "Ohne Nebel sieht man ja alles",
+          "Sie steht im Kofferraum",
+          "Der Nebel ist heute ganz frisch"
+        ]
+      }
+    },
+    {
+      "id": "excuse.grandma_pills",
+      "text": {
+        "de": "Meine Oma hat drin ihre Tabletten vergessen."
+      },
+      "cues": {
+        "de": [
+          "Es sind die blauen",
+          "Sonst tanzt sie bis Montag durch",
+          "Sie hat mich vom Tresen aus angerufen"
+        ]
+      }
+    },
+    {
+      "id": "excuse.volume_tester",
+      "text": {
+        "de": "Ich teste hier die Lautstärke."
+      },
+      "cues": {
+        "de": [
+          "Ich messe in Dezibel und nach Gefühl",
+          "Mein Gerät piept, wenn's passt",
+          "Ohne mich ist es offiziell zu leise"
+        ]
+      }
+    },
+    {
+      "id": "excuse.dj_brother",
+      "text": {
+        "de": "Ich bin der Bruder vom DJ."
+      },
+      "cues": {
+        "de": [
+          "Wir sehen uns nicht ähnlich, das ist normal",
+          "Ich bringe ihm sein Pausenbrot",
+          "Er hat gesagt, ich soll ihn erwähnen"
+        ]
+      }
+    },
+    {
+      "id": "excuse.carrier_pigeon",
+      "text": {
+        "de": "Der Club hat mich per Brieftaube eingeladen."
+      },
+      "cues": {
+        "de": [
+          "Die Taube wartet draußen auf Antwort",
+          "Hier ist eine Feder als Beweis",
+          "Die Einladung hat sie leider gefressen"
+        ]
+      }
+    },
+    {
+      "id": "excuse.forty_followers",
+      "text": {
+        "de": "Ich bringe 40 Follower mit."
+      },
+      "cues": {
+        "de": [
+          "Davon sind 12 echt",
+          "Ich poste den Club sofort",
+          "Meine Mutter kommentiert alles"
+        ]
+      }
+    },
+    {
+      "id": "excuse.shortcut_home",
+      "text": {
+        "de": "Der Club ist meine Abkürzung nach Hause."
+      },
+      "cues": {
+        "de": [
+          "Ich wohne direkt dahinter",
+          "Außenrum sind es drei Kilometer",
+          "Ich tanze nur ganz kurz mit"
+        ]
+      }
+    },
+    {
+      "id": "excuse.band_sub",
+      "text": {
+        "de": "Ich springe heute für die Band ein."
+      },
+      "cues": {
+        "de": [
+          "Ich kann Triangel",
+          "Der Schlagzeuger hat Schnupfen",
+          "Ich kenne fast alle Texte"
+        ]
+      }
+    },
+    {
+      "id": "excuse.bingo_prize",
+      "text": {
+        "de": "Ich habe drinnen beim Bingo gewonnen."
+      },
+      "cues": {
+        "de": [
+          "Der Preis ist ein Toaster",
+          "Meine Zahlen waren 7, 14 und 22",
+          "Die Moderatorin hat mich aufgerufen"
+        ]
+      }
+    },
+    {
+      "id": "excuse.fire_safety",
+      "text": {
+        "de": "Ich bin der Brandschutzbeauftragte."
+      },
+      "cues": {
+        "de": [
+          "Ich muss die Notausgänge zählen",
+          "Mein Feuerlöscher ist schon drin",
+          "Ich hab gehört, hier brennt die Luft"
+        ]
+      }
+    },
+    {
+      "id": "excuse.regular_1987",
+      "text": {
+        "de": "Ich bin hier Stammgast seit 1987."
+      },
+      "cues": {
+        "de": [
+          "Da warst du noch gar nicht geboren",
+          "Ich hab noch einen Stempel von damals",
+          "Der Barhocker links kennt mich"
+        ]
+      }
+    },
+    {
+      "id": "excuse.other_name",
+      "text": {
+        "de": "Ich stehe auf der Gästeliste. Unter anderem Namen."
+      },
+      "cues": {
+        "de": [
+          "Schau mal unter „VIP Plus“",
+          "Heute heiße ich Dieter",
+          "Der Name ist geheim, das gehört dazu"
+        ]
+      }
+    },
+    {
+      "id": "excuse.bet",
+      "text": {
+        "de": "Ich muss eine Wette einlösen."
+      },
+      "cues": {
+        "de": [
+          "Ich hab gewettet, dass ich reinkomme",
+          "Es geht um ein Pferd",
+          "Sonst muss ich ein Jahr Schlager hören"
+        ]
+      }
+    },
+    {
+      "id": "excuse.roommate_keys",
+      "text": {
+        "de": "Meine Mitbewohnerin hat meinen Schlüssel."
+      },
+      "cues": {
+        "de": [
+          "Sie ist irgendwo auf der Tanzfläche",
+          "Sonst schlafe ich im Treppenhaus",
+          "Ich erkenne sie am Lachen"
+        ]
+      }
+    },
+    {
+      "id": "excuse.dance_teacher",
+      "text": {
+        "de": "Ich gebe hier gleich Tanzunterricht."
+      },
+      "cues": {
+        "de": [
+          "Discofox für Fortgeschrittene",
+          "Meine Schüler warten schon",
+          "Ich zeig dir kurz einen Schritt"
+        ]
+      }
+    },
+    {
+      "id": "excuse.santa_vacation",
+      "text": {
+        "de": "Ich bin der Weihnachtsmann im Urlaub."
+      },
+      "cues": {
+        "de": [
+          "Auch ich brauche mal frei",
+          "Die Rentiere parken hinten",
+          "Ich verrate auch keine Wunschzettel"
+        ]
+      }
+    },
+    {
+      "id": "excuse.speech",
+      "text": {
+        "de": "Ich muss drinnen eine Rede halten."
+      },
+      "cues": {
+        "de": [
+          "Für wen, sag ich später",
+          "Ich hab Karteikarten dabei",
+          "Sie dauert nur 45 Minuten"
+        ]
+      }
+    },
+    {
+      "id": "excuse.confetti_control",
+      "text": {
+        "de": "Ich kontrolliere das Konfetti."
+      },
+      "cues": {
+        "de": [
+          "Ich prüfe die Farbmischung",
+          "Zu viel Gelb ist gefährlich",
+          "Ich hab extra ein Sieb dabei"
+        ]
+      }
+    },
+    {
+      "id": "excuse.apology",
+      "text": {
+        "de": "Ich will mich bei jemandem entschuldigen."
+      },
+      "cues": {
+        "de": [
+          "Bei wem, weiß ich noch nicht",
+          "Es geht um letzte Woche",
+          "Die Blumen sind schon etwas welk"
+        ]
+      }
+    },
+    {
+      "id": "excuse.appointment",
+      "text": {
+        "de": "Ich habe einen Termin."
+      },
+      "cues": {
+        "de": [
+          "Steht im Kalender: 23:17 Uhr",
+          "Mit wem, darf ich nicht sagen",
+          "Ich bin sogar zwei Minuten zu früh"
+        ]
+      }
+    },
+    {
+      "id": "excuse.dog_ran_in",
+      "text": {
+        "de": "Mein Hund ist reingelaufen."
+      },
+      "cues": {
+        "de": [
+          "Er heißt Bello und hört auf nichts",
+          "Er hat meine Brieftasche im Maul",
+          "Er kann nicht tanzen, er braucht mich"
+        ]
+      }
+    },
+    {
+      "id": "excuse.photographer",
+      "text": {
+        "de": "Ich bin der Fotograf heute Abend."
+      },
+      "cues": {
+        "de": [
+          "Ohne mich gibt es keine Beweise",
+          "Die Kamera ist geladen",
+          "Dich mach ich auch hübsch"
+        ]
+      }
+    },
+    {
+      "id": "excuse.parcel",
+      "text": {
+        "de": "Ich habe ein Paket für den Club."
+      },
+      "cues": {
+        "de": [
+          "Es muss persönlich unterschrieben werden",
+          "Es ist schwer und riecht nach Käse",
+          "Empfänger: „Der Club“"
+        ]
+      }
+    },
+    {
+      "id": "excuse.just_looking",
+      "text": {
+        "de": "Ich will nur mal gucken."
+      },
+      "cues": {
+        "de": [
+          "Ich trinke nichts",
+          "Ich tanze nicht",
+          "Ich stehe ganz still in der Ecke"
+        ]
+      }
+    },
+    {
+      "id": "excuse.deco_critic",
+      "text": {
+        "de": "Ich bewerte die Deko für eine Zeitschrift."
+      },
+      "cues": {
+        "de": [
+          "Die Lichterkette hat Potenzial",
+          "Mein Urteil ist gnadenlos",
+          "Die Zeitschrift ist sehr klein"
+        ]
+      }
+    },
+    {
+      "id": "excuse.from_future",
+      "text": {
+        "de": "Ich komme aus der Zukunft und muss jemanden warnen."
+      },
+      "cues": {
+        "de": [
+          "Um zwei Uhr passiert es",
+          "Mehr darf ich nicht verraten",
+          "Ich erkenne ihn an der Frisur"
+        ]
+      }
+    },
+    {
+      "id": "excuse.plus_one",
+      "text": {
+        "de": "Mein Date ist schon drin."
+      },
+      "cues": {
+        "de": [
+          "Er trägt einen Hut",
+          "Er hat gesagt, er wartet",
+          "Er heißt Jens. Oder Jan."
+        ]
+      }
+    },
+    {
+      "id": "excuse.disco_ball",
+      "text": {
+        "de": "Ich habe die Discokugel hier aufgehängt."
+      },
+      "cues": {
+        "de": [
+          "Sie muss kurz poliert werden",
+          "Wenn sie stehen bleibt, bin ich schuld",
+          "Sie hört auf ihren Namen: Gloria"
+        ]
+      }
+    },
+    {
+      "id": "excuse.thesis",
+      "text": {
+        "de": "Ich schreibe meine Doktorarbeit über Türsteher."
+      },
+      "cues": {
+        "de": [
+          "Du bist mein Studienobjekt",
+          "Ich muss sehen, was drinnen passiert",
+          "Ich zitiere dich auch namentlich"
+        ]
+      }
+    },
+    {
+      "id": "excuse.teeth",
+      "text": {
+        "de": "Ich habe drinnen meine Zähne vergessen."
+      },
+      "cues": {
+        "de": [
+          "Die dritten, also die guten",
+          "Sie lagen im Glas an der Bar",
+          "Ohne sie kann ich nur nuscheln"
+        ]
+      }
+    }
+  ]
+}

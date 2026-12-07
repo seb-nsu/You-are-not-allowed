@@ -1,0 +1,66 @@
+{
+  "deck": "jokers",
+  "version": 1,
+  "cards": [
+    {
+      "id": "joker.golden_card",
+      "chaos": false,
+      "name": {
+        "de": "Goldene VIP-Karte"
+      },
+      "text": {
+        "de": "Lässt der Türsteher dich rein, bekommt er sofort 1 Punkt."
+      }
+    },
+    {
+      "id": "joker.know_the_boss",
+      "chaos": false,
+      "name": {
+        "de": "Ich kenne den Chef"
+      },
+      "text": {
+        "de": "Der Türsteher muss dir eine Frage stellen, bevor er urteilt."
+      }
+    },
+    {
+      "id": "joker.cut_in_line",
+      "chaos": false,
+      "name": {
+        "de": "Vordrängeln"
+      },
+      "text": {
+        "de": "Tausch deinen Platz in der Schlange mit einem anderen Gast."
+      }
+    },
+    {
+      "id": "joker.identity_theft",
+      "chaos": true,
+      "name": {
+        "de": "Identitätsdiebstahl"
+      },
+      "text": {
+        "de": "Nimm deinem Vordermann mitten im Satz Rolle und Ausrede weg."
+      }
+    },
+    {
+      "id": "joker.raid",
+      "chaos": true,
+      "name": {
+        "de": "Razzia vom Ordnungsamt"
+      },
+      "text": {
+        "de": "Blaulicht! Der Türsteher liest eine seiner beiden Regeln laut vor."
+      }
+    },
+    {
+      "id": "joker.silent_movie",
+      "chaos": true,
+      "name": {
+        "de": "Stummfilm"
+      },
+      "text": {
+        "de": "Der Türsteher darf bei dir nur nicken oder den Kopf schütteln."
+      }
+    }
+  ]
+}

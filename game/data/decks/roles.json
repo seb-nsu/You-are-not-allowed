@@ -1,0 +1,357 @@
+{
+  "deck": "roles",
+  "version": 1,
+  "cards": [
+    {
+      "id": "role.penguin_tux",
+      "text": {
+        "de": "Pinguin im Smoking"
+      },
+      "tags": [
+        "tier"
+      ]
+    },
+    {
+      "id": "role.tired_vampire",
+      "text": {
+        "de": "Übermüdeter Vampir"
+      },
+      "tags": []
+    },
+    {
+      "id": "role.grandma_walker",
+      "text": {
+        "de": "Deine eigene Oma mit Rollator"
+      },
+      "tags": []
+    },
+    {
+      "id": "role.builder_afterwork",
+      "text": {
+        "de": "Bauarbeiter im Feierabend"
+      },
+      "tags": [
+        "uniform",
+        "hut"
+      ]
+    },
+    {
+      "id": "role.astronaut_landed",
+      "text": {
+        "de": "Astronaut, gerade gelandet"
+      },
+      "tags": [
+        "uniform"
+      ]
+    },
+    {
+      "id": "role.rattling_knight",
+      "text": {
+        "de": "Ritter, der bei jedem Schritt scheppert"
+      },
+      "tags": []
+    },
+    {
+      "id": "role.pirate_parrot",
+      "text": {
+        "de": "Pirat mit Holzbein und Papagei"
+      },
+      "tags": [
+        "tier",
+        "hut"
+      ]
+    },
+    {
+      "id": "role.wrong_wedding",
+      "text": {
+        "de": "Hochzeitsgast auf der falschen Hochzeit"
+      },
+      "tags": []
+    },
+    {
+      "id": "role.pizza_courier",
+      "text": {
+        "de": "Pizzabote mit einer Pizza, die keiner wollte"
+      },
+      "tags": [
+        "uniform",
+        "hut"
+      ]
+    },
+    {
+      "id": "role.raccoon_coat",
+      "text": {
+        "de": "Waschbär im Trenchcoat"
+      },
+      "tags": [
+        "tier"
+      ]
+    },
+    {
+      "id": "role.dino_suit",
+      "text": {
+        "de": "Dinosaurier im Ganzkörperkostüm"
+      },
+      "tags": [
+        "tier"
+      ]
+    },
+    {
+      "id": "role.tooth_fairy",
+      "text": {
+        "de": "Zahnfee im Nebenjob"
+      },
+      "tags": []
+    },
+    {
+      "id": "role.caretaker_keys",
+      "text": {
+        "de": "Hausmeister mit riesigem Schlüsselbund"
+      },
+      "tags": [
+        "uniform"
+      ]
+    },
+    {
+      "id": "role.ring_light",
+      "text": {
+        "de": "Influencer mit Ringlicht"
+      },
+      "tags": []
+    },
+    {
+      "id": "role.librarian_first",
+      "text": {
+        "de": "Bibliothekarin auf ihrer ersten Party"
+      },
+      "tags": [
+        "brille"
+      ]
+    },
+    {
+      "id": "role.detective_magnifier",
+      "text": {
+        "de": "Detektiv mit Lupe"
+      },
+      "tags": [
+        "hut"
+      ]
+    },
+    {
+      "id": "role.chef_spatula",
+      "text": {
+        "de": "Koch mit Pfannenwender"
+      },
+      "tags": [
+        "uniform",
+        "hut"
+      ]
+    },
+    {
+      "id": "role.yoga_teacher",
+      "text": {
+        "de": "Tiefenentspannter Yogalehrer"
+      },
+      "tags": []
+    },
+    {
+      "id": "role.loose_mummy",
+      "text": {
+        "de": "Mumie, leicht ausgefranst"
+      },
+      "tags": []
+    },
+    {
+      "id": "role.clown_offduty",
+      "text": {
+        "de": "Clown nach Dienstschluss"
+      },
+      "tags": []
+    },
+    {
+      "id": "role.firefighter_helmet",
+      "text": {
+        "de": "Feuerwehrmann mit Helm"
+      },
+      "tags": [
+        "uniform",
+        "hut"
+      ]
+    },
+    {
+      "id": "role.runaway_chicken",
+      "text": {
+        "de": "Huhn auf der Flucht"
+      },
+      "tags": [
+        "tier"
+      ]
+    },
+    {
+      "id": "role.mayor_chain",
+      "text": {
+        "de": "Bürgermeister mit Amtskette"
+      },
+      "tags": []
+    },
+    {
+      "id": "role.chimney_sweep",
+      "text": {
+        "de": "Schornsteinfeger mit Zylinder"
+      },
+      "tags": [
+        "uniform",
+        "hut"
+      ]
+    },
+    {
+      "id": "role.socks_sandals",
+      "text": {
+        "de": "Tourist mit Sonnenbrille und Socken in Sandalen"
+      },
+      "tags": [
+        "brille"
+      ]
+    },
+    {
+      "id": "role.shrunk_hero",
+      "text": {
+        "de": "Superheld mit eingelaufenem Kostüm"
+      },
+      "tags": []
+    },
+    {
+      "id": "role.garden_gnome",
+      "text": {
+        "de": "Gartenzwerg in Lebensgröße"
+      },
+      "tags": [
+        "hut"
+      ]
+    },
+    {
+      "id": "role.double_shift",
+      "text": {
+        "de": "Krankenpfleger nach der Doppelschicht"
+      },
+      "tags": [
+        "uniform"
+      ]
+    },
+    {
+      "id": "role.opera_singer",
+      "text": {
+        "de": "Opernsänger, der nur singend sprechen kann"
+      },
+      "tags": []
+    },
+    {
+      "id": "role.shark_floaties",
+      "text": {
+        "de": "Hai mit Schwimmflügeln"
+      },
+      "tags": [
+        "tier"
+      ]
+    },
+    {
+      "id": "role.mail_carrier",
+      "text": {
+        "de": "Postbotin mit einem Paket für den Club"
+      },
+      "tags": [
+        "uniform",
+        "hut"
+      ]
+    },
+    {
+      "id": "role.ballerina_boots",
+      "text": {
+        "de": "Ballerina in Gummistiefeln"
+      },
+      "tags": []
+    },
+    {
+      "id": "role.magician_no_rabbit",
+      "text": {
+        "de": "Zauberer, dem der Hase abgehauen ist"
+      },
+      "tags": [
+        "hut"
+      ]
+    },
+    {
+      "id": "role.diver_full_gear",
+      "text": {
+        "de": "Taucher in voller Ausrüstung"
+      },
+      "tags": [
+        "brille"
+      ]
+    },
+    {
+      "id": "role.viking_horns",
+      "text": {
+        "de": "Wikinger mit Hörnerhelm"
+      },
+      "tags": [
+        "hut"
+      ]
+    },
+    {
+      "id": "role.three_glasses",
+      "text": {
+        "de": "Professorin mit drei Brillen auf der Stirn"
+      },
+      "tags": [
+        "brille"
+      ]
+    },
+    {
+      "id": "role.polar_bear_trunks",
+      "text": {
+        "de": "Eisbär in Badehose"
+      },
+      "tags": [
+        "tier"
+      ]
+    },
+    {
+      "id": "role.kids_in_coat",
+      "text": {
+        "de": "Zwei Kinder in einem langen Mantel"
+      },
+      "tags": [
+        "hut"
+      ]
+    },
+    {
+      "id": "role.loose_robot",
+      "text": {
+        "de": "Roboter mit Wackelkontakt"
+      },
+      "tags": []
+    },
+    {
+      "id": "role.hotdog_mascot",
+      "text": {
+        "de": "Verschwitztes Würstchen-Maskottchen"
+      },
+      "tags": []
+    },
+    {
+      "id": "role.silent_monk",
+      "text": {
+        "de": "Mönch mit Schweigegelübde"
+      },
+      "tags": []
+    },
+    {
+      "id": "role.fortune_teller",
+      "text": {
+        "de": "Wahrsagerin mit Glaskugel"
+      },
+      "tags": []
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "deck": "clubs",
+  "version": 1,
+  "cards": [
+    {
+      "id": "club.techno_bunker",
+      "name": {
+        "de": "Techno-Bunker"
+      },
+      "text": {
+        "de": "Der Türsteher sagt pro Gast höchstens drei Wörter."
+      }
+    },
+    {
+      "id": "club.seniors_tea",
+      "name": {
+        "de": "Seniorentanztee"
+      },
+      "text": {
+        "de": "Hier wird gesiezt. Wer duzt, wird gemeldet."
+      }
+    },
+    {
+      "id": "club.space_lounge",
+      "name": {
+        "de": "Raumstation-Lounge"
+      },
+      "text": {
+        "de": "Jeder Satz endet mit „Over“."
+      }
+    },
+    {
+      "id": "club.zoo_after_hours",
+      "name": {
+        "de": "Zoo nach Feierabend"
+      },
+      "text": {
+        "de": "Alle Rollen kommen aus dem Tier-Deck. Tiergeräusche sind erwünscht."
+      }
+    },
+    {
+      "id": "club.secret_cellar",
+      "name": {
+        "de": "Geheimbund-Keller"
+      },
+      "text": {
+        "de": "Auf einer Rolle steckt ein Hinweis aufs Codewort. Wer es sagt, darf sofort rein."
+      }
+    }
+  ]
+}
