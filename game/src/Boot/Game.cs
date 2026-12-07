@@ -69,7 +69,7 @@ public partial class Game : Node
     {
         if (System.Array.Find(args, a => a.StartsWith("--voice-echo-test")) is { } echo)
         {
-            AddChild(new Voice.VoiceEchoTest(echo.EndsWith("=megafon")) { Name = "VoiceEchoTest" });
+            AddChild(new Voice.VoiceEchoTest(echo.EndsWith("=megafon"), echo.EndsWith("=funk")) { Name = "VoiceEchoTest" });
             return true;
         }
         Net.SteamMatchSetup.Mode mode;

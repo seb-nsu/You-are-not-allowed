@@ -10,6 +10,13 @@ public static class Megaphone
 {
     public const string BusName = "Megaphone";
 
+    /// <summary>Wie <see cref="EnsureBus"/>, gibt aber den Namen zurück.</summary>
+    public static string EnsureBusName()
+    {
+        EnsureBus();
+        return BusName;
+    }
+
     /// <summary>Legt den Bus an, falls er fehlt, und gibt seinen Index zurück.</summary>
     public static int EnsureBus()
     {

@@ -3,6 +3,7 @@ using System.Linq;
 using Godot;
 using KommstHierNichtRein.Avatars;
 using KommstHierNichtRein.Cards;
+using KommstHierNichtRein.Core.Clubs;
 using KommstHierNichtRein.Core.Match;
 using KommstHierNichtRein.Core.Round;
 using KommstHierNichtRein.Match;
@@ -54,12 +55,70 @@ public partial class StreetPresenter : Node
 
     private string _lastRoundPhase = "";
 
-    /// <summary>Lip-Sync (1.4): Der Kiefer (<c>jaw_pivot</c>) öffnet sich mit dem Pegel der Stimme.</summary>
+    private int _reportCount;
+    private string _wordGuest = "";
+    private Label3D? _wordCounter;
+
+    /// <summary>
+    /// Lip-Sync (1.4): Der Kiefer (<c>jaw_pivot</c>) öffnet sich mit dem Pegel der Stimme. Im Techno-Bunker (1.15) zählt
+    /// ein Zähler über dem Türsteher seine Wörter beim aktuellen Gast, grob aus Sprechstößen.
+    /// </summary>
     public override void _Process(double delta)
     {
         var voice = Boot.Game.Current?.Voice;
         if (voice is null) return;
         foreach (var (id, avatar) in _avatars) avatar.SetVoiceLevel(voice.Level(id));
+        UpdateWordCounter(voice);
+    }
+
+    private void UpdateWordCounter(Voice.VoiceChat voice)
+    {
+        var r = _match.View.Round;
+        bool show = r.ClubId == ClubIds.TechnoBunker && r.Phase == RoundPhase.Plea && _avatars.ContainsKey(r.BouncerId);
+        if (!show)
+        {
+            if (_wordCounter is not null) _wordCounter.Visible = false;
+            _wordGuest = "";
+            return;
+        }
+        var bursts = voice.Bursts(r.BouncerId);
+        string guest = r.Current < r.Queue.Count ? r.Queue[r.Current] : "";
+        if (guest != _wordGuest)
+        {
+            _wordGuest = guest;
+            bursts?.Reset();
+        }
+        if (_wordCounter is null || !IsInstanceValid(_wordCounter) || _wordCounter.GetParent() != _avatars[r.BouncerId])
+        {
+            _wordCounter?.QueueFree();
+            _wordCounter = new Label3D
+            {
+                Name = "WordCounter", Position = new Vector3(0, 2.35f, 0), FontSize = 40, OutlineSize = 10,
+                Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, Shaded = false,
+            };
+            _avatars[r.BouncerId].AddChild(_wordCounter);
+        }
+        int words = bursts?.Words ?? 0;
+        _wordCounter.Visible = true;
+        _wordCounter.Text = string.Format(Tr("CLUB_WORDS"), words, ClubIds.TechnoBunkerWordLimit);
+        _wordCounter.Modulate = words > ClubIds.TechnoBunkerWordLimit ? new Color(1f, 0.25f, 0.2f) : new Color(1f, 1f, 1f);
+    }
+
+    /// <summary>Petz-Knopf (Konzept 7): Tröte und kurz „Gepetzt!“ über dem Gemeldeten.</summary>
+    private void Snitched(string targetId)
+    {
+        Audio.Sfx.Play(this, Audio.Sfx.Horn, volumeDb: -4);
+        if (!_avatars.TryGetValue(targetId, out var avatar)) return;
+        var label = new Label3D
+        {
+            Text = Tr("CLUB_SNITCHED"), Position = new Vector3(0, 2.9f, 0), FontSize = 44, OutlineSize = 10,
+            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, Shaded = false, Modulate = new Color(1f, 0.8f, 0.2f),
+        };
+        avatar.AddChild(label);
+        var tween = label.CreateTween();
+        tween.TweenProperty(label, "position:y", 3.4f, 1.2f);
+        tween.Parallel().TweenProperty(label, "modulate:a", 0f, 1.2f).SetDelay(0.5f);
+        tween.TweenCallback(Callable.From(label.QueueFree));
     }
 
     private static Node3D MegaphoneProp()
@@ -87,6 +146,8 @@ public partial class StreetPresenter : Node
         var v = _match.View;
         var r = v.Round;
         _street.Sign.Text = _texts.ClubName(r.ClubId).ToUpperInvariant();
+        if (r.Reports.Count < _reportCount) _reportCount = 0;
+        for (; _reportCount < r.Reports.Count; _reportCount++) Snitched(r.Reports[_reportCount].TargetId);
 
         foreach (var p in v.Players)
         {

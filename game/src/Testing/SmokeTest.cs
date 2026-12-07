@@ -56,6 +56,12 @@ public partial class SmokeTest : Node
         int mega = AudioServer.GetBusIndex(Audio.Megaphone.BusName);
         if (mega < 0 || AudioServer.GetBusEffectCount(mega) != 3) _errors.Add("Megafon-Bus fehlt oder ist unvollständig");
 
+        // Clubs mit eigener Technik (1.15): Funkfilter-Bus, Tröte und Squelch
+        int radio = Audio.Radio.EnsureBus();
+        if (radio < 0 || AudioServer.GetBusEffectCount(radio) != 3) _errors.Add("Funk-Bus fehlt oder ist unvollständig");
+        if (Audio.Sfx.Horn.Data.Length < 20000 || Audio.Sfx.Squelch.Data.Length < 8000) _errors.Add("Tröte oder Squelch zu kurz");
+        Audio.Sfx.Play(this, Audio.Sfx.Horn, volumeDb: -80);
+
         // Texte DE und EN
         foreach (var (locale, expected) in new[] { ("de", "KOMMST HIER NICHT REIN"), ("en", "YOU ARE NOT ALLOWED") })
         {

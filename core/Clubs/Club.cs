@@ -25,3 +25,16 @@ public sealed record Club(
         return true;
     }
 }
+
+/// <summary>Ids der Clubs, die im Spiel eigene Technik haben (Konzept 7, Umsetzungsplan 1.15).</summary>
+public static class ClubIds
+{
+    /// <summary>Wortzähler über dem Türsteher.</summary>
+    public const string TechnoBunker = "club.techno_bunker";
+    /// <summary>Siezen-Pflicht; Petz-Knopf mit Tröte.</summary>
+    public const string SeniorTeaDance = "club.senior_tea_dance";
+    /// <summary>Funkfilter auf allen Mikros, Rausch-Squelch am Ende jeder Sprechphase.</summary>
+    public const string SpaceLounge = "club.space_lounge";
+    /// <summary>Höchstens so viele Wörter pro Gast im Techno-Bunker.</summary>
+    public const int TechnoBunkerWordLimit = 3;
+}

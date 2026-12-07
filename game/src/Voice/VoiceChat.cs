@@ -54,6 +54,11 @@ public partial class VoiceChat : Node
     public bool Transmitting => _recording;
     /// <summary>Sprecher, dessen Stimme gerade über das Megafon läuft (Türsteher in der Peak-Time).</summary>
     public Func<string, bool>? MegaphoneFor { get; set; }
+    /// <summary>Ob alle Stimmen über den Funkfilter laufen (Raumstation-Lounge, 1.15).</summary>
+    public Func<bool>? RadioOn { get; set; }
+
+    /// <summary>Sprechstöße eines Sprechers (Wortzähler im Techno-Bunker); <c>null</c>, solange er nichts gesagt hat.</summary>
+    public SpeechBursts? Bursts(string peerId) => _speakers.TryGetValue(peerId, out var s) ? s.Bursts : null;
 
     /// <summary>
     /// Noise-Gate auf der Sendeseite: Schwelle <see cref="VoiceGate{T}.DefaultThresholdDb"/> nach der Anhebung,
@@ -115,15 +120,23 @@ public partial class VoiceChat : Node
         if (!_recording && LastCapture == EVoiceResult.k_EVoiceResultNotRecording) _draining = false;
         _transport?.Poll();
 
+        bool radio = RadioOn?.Invoke() ?? false;
         foreach (var (id, s) in _speakers)
         {
+            // Für Wörter zählt der Pegel des letzten Pakets, nicht der träge Kieferwert; ohne Paket ist es still.
+            s.RawAge += delta;
+            var burst = s.Bursts.Push(s.RawAge > 0.06 ? 0f : s.Raw, delta * 1000);
             s.Level = Mathf.Max(0f, s.Level - (float)delta * 3f);
             bool mega = MegaphoneFor?.Invoke(id) ?? false;
-            if (mega != s.Megaphone)
+            // Megafon geht vor Funk: Der Türsteher in der Peak-Time bleibt laut.
+            string send = mega ? Audio.Megaphone.EnsureBusName() : radio ? Audio.Radio.BusName : "Master";
+            if (send != s.Send)
             {
-                s.Megaphone = mega;
-                AudioServer.SetBusSend(s.Bus, mega ? Audio.Megaphone.BusName : "Master");
+                if (send == Audio.Radio.BusName) Audio.Radio.EnsureBus();
+                s.Send = send;
+                AudioServer.SetBusSend(s.Bus, send);
             }
+            if (radio && !mega && burst.HasFlag(BurstEvent.TalkEnded)) Audio.Sfx.Play(this, Audio.Sfx.Squelch, Audio.Radio.BusName, -8);
         }
     }
 
@@ -172,7 +185,10 @@ public partial class VoiceChat : Node
             frames[i] = new Vector2(v, v);
             sum += v * v;
         }
-        s.Level = Mathf.Max(s.Level, LipSync.FromRms((float)Math.Sqrt(sum / samples) * GainLinear));
+        float level = LipSync.FromRms((float)Math.Sqrt(sum / samples) * GainLinear);
+        s.Level = Mathf.Max(s.Level, level);
+        s.Raw = level;
+        s.RawAge = 0;
         if (!playback) return;
         if (!s.Player.Playing)
         {
@@ -228,7 +244,10 @@ public partial class VoiceChat : Node
         public AudioStreamGeneratorPlayback? Playback { get; set; }
         public int Bus { get; }
         public float Level { get; set; }
-        public bool Megaphone { get; set; }
+        public string Send { get; set; } = "Master";
+        public float Raw { get; set; }
+        public double RawAge { get; set; } = double.PositiveInfinity;
+        public SpeechBursts Bursts { get; } = new();
     }
 }
 
