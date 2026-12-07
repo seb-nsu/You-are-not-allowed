@@ -56,8 +56,9 @@ public sealed class HostSession
                 else if (_lobby.Count >= NightPlan.MaxPlayers && _lobby.All(p => p.Id != peer)) Send(peer, new ErrorMessage("Die Lobby ist voll."));
                 else
                 {
-                    _lobby.RemoveAll(p => p.Id == peer);
-                    _lobby.Add(new LobbyPlayer(peer, hello.Name));
+                    int known = _lobby.FindIndex(p => p.Id == peer);
+                    if (known >= 0) _lobby[known] = new LobbyPlayer(peer, hello.Name);
+                    else _lobby.Add(new LobbyPlayer(peer, hello.Name));
                     SendLobby();
                 }
                 break;

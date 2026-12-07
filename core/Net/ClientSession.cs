@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using KommstHierNichtRein.Core.Match;
 
 namespace KommstHierNichtRein.Core.Net;
@@ -14,8 +15,21 @@ public sealed class ClientSession
     {
         _transport = transport;
         _hostId = hostId;
+        _name = name;
         transport.Received += OnReceived;
-        Send(new HelloMessage(name, Protocol.Version));
+        // Ist der Host schon verbunden, geht das Hello sofort raus, sonst sobald er auftaucht (ENet braucht einen Handshake).
+        transport.PeerJoined += peer => { if (peer == _hostId) SendHello(); };
+        if (transport.Peers.Contains(hostId)) SendHello();
+    }
+
+    private readonly string _name;
+    private bool _helloSent;
+
+    private void SendHello()
+    {
+        if (_helloSent) return;
+        _helloSent = true;
+        Send(new HelloMessage(_name, Protocol.Version));
     }
 
     public string Id => _transport.LocalPeerId;

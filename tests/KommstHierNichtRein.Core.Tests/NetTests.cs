@@ -190,8 +190,9 @@ public class NetTests
 
         for (int step = 0; step < 20_000 && !host.Engine!.State.Finished; step++)
         {
-            foreach (var c in clients) Bot(c.Id, c.State!, c.Send);
-            Bot("host", host.View!, cmd => host.Apply(cmd));
+            foreach (var c in clients)
+                foreach (var cmd in SimpleBot.Act(c.Id, c.State!)) c.Send(cmd);
+            foreach (var cmd in SimpleBot.Act("host", host.View!)) host.Apply(cmd);
             net.PollAll();
             host.Tick(0.5);
             net.PollAll();
@@ -204,38 +205,5 @@ public class NetTests
         Assert.Equal(host.Engine.Rounds, state.Results.Count);
         Assert.True(host.LargestSnapshot < StateJson.MaxSnapshotBytes, $"Snapshot {host.LargestSnapshot} Bytes");
         Assert.True(state.Players.Sum(p => p.Score) > 0);
-    }
-
-    /// <summary>Einfacher Bot: handelt nur auf Grund seiner eigenen, geschwärzten Sicht.</summary>
-    private static void Bot(string me, MatchState view, Action<GameCommand> send)
-    {
-        var r = view.Round;
-        var self = r.Guests.FirstOrDefault(g => g.PlayerId == me);
-        bool bouncer = r.BouncerId == me;
-        switch (r.Phase)
-        {
-            case RoundPhase.Draft when self is { ExcuseId: null }:
-                send(new ChooseExcuse(1));
-                break;
-            case RoundPhase.Plea when r.Queue[r.Current] == me:
-                send(new EndPlea());
-                break;
-            case RoundPhase.Plea when self is not null && r.Bets.All(b => b.TargetId != r.Queue[r.Current]):
-                send(new PlaceBet(r.Current % 2 == 0));
-                break;
-            case RoundPhase.Verdict when bouncer:
-                send(new Admit(r.Queue.Skip(1).Take(view.Players.Count <= 4 ? 1 : 2).ToList()));
-                break;
-            case RoundPhase.Guess when self is { Admitted: false, Guess: null }:
-                send(new GuessOrder(0));
-                break;
-            case RoundPhase.Review:
-                foreach (var g in r.Guests.Where(g => g.PlayerId != me && r.GoalVotes.All(v => v.GuestId != g.PlayerId)))
-                    send(new VoteGoal(g.PlayerId, true));
-                if (!bouncer && !r.FavoriteVotes.ContainsKey(me))
-                    send(new VoteFavorite(r.Guests.First(g => g.PlayerId != me).PlayerId));
-                if (self is { Admitted: false } && !r.Complaints.ContainsKey(me)) send(new VoteComplaint(false));
-                break;
-        }
     }
 }

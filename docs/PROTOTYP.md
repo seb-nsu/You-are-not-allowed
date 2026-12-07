@@ -13,10 +13,12 @@ Alles in `core/`, ohne Godot, mit xUnit getestet (Abdeckung des Kerns 98 %).
 | 1.12 (Kern) | Live-Wetten, Urteil, Auftrag raten, Ziele bestätigen, Beschwerde, Publikumsliebling, Punkte, VIP | `MatchEngine`, `core/Scoring/` |
 | 1.10 | Zustand als JSON-Snapshot nach jeder Änderung, geschwärzt je Spieler, Nachfolge-Liste für den Host | `core/Match/MatchState.cs`, `core/Net/StateJson.cs` |
 | 1.1 (Kern) | Netz-Schnittstelle für bis zu 8 Peers, Loopback für Tests, Protokoll, Host- und Client-Sitzung | `core/Net/` |
+| 1.1 (ENet) | ENet-Transport im Spiel, Stern-Topologie mit Handshake über die Peer-ID | `game/src/Net/EnetTransport.cs` |
+| 1.18 (Grundform) | Netz-Test: Host und Bots spielen über echtes ENet auf 127.0.0.1 eine ganze Partie | `game/src/Testing/NetTest.cs`, `bash tools/spieltests.sh netz` |
 
-Geprüft wird unter anderem: Partien mit 3 bis 8 Spielern laufen allein über die Timer bis zur Siegerehrung, und über das Loopback-Netz spielen 3, 6 und 8 Bots eine ganze Partie, die nur ihre eigene geschwärzte Sicht kennen. Der größte Snapshot bleibt unter 8 KB.
+Geprüft wird unter anderem: Partien mit 3 bis 8 Spielern laufen allein über die Timer bis zur Siegerehrung. Über das Loopback-Netz und über echtes ENet spielen 3 bis 8 Bots eine ganze Partie und kennen dabei nur ihre eigene geschwärzte Sicht. Der größte Snapshot liegt bei 8 Spielern um 7,2 KB, also knapp unter dem Ziel von 8 KB. Wird es enger, kommen die Ergebnisse vergangener Runden aus dem Snapshot heraus.
 
-Noch offen für Woche 1 und 2: ENet- und Steam-Transport in `game/src/Net/` (brauchen den PC bzw. Steam), Lobby über Steam, Voice, und die Szenen für Draft, Tür und Urteil.
+Noch offen für Woche 1 und 2: Steam-Transport und Steam-Lobby (brauchen Steam auf dem PC), Voice, und die Szenen für Draft, Tür und Urteil (godot-ai auf dem PC).
 
 ## Phasen einer Runde
 

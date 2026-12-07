@@ -8,7 +8,7 @@
 #   bash tools/spieltests.sh --exe build/linux/KommstHierNichtRein.x86_64  # gegen den exportierten Build
 #   bash tools/spieltests.sh --exe build/linux/KommstHierNichtRein.x86_64 smoke
 #
-# Tests: smoke. Neue Tests unten in der case-Liste und in tools/spieltests.ps1 eintragen.
+# Tests: smoke, netz (Host und Bots über ENet, 3 und 8 Spieler). Neue Tests unten in der case-Liste und in tools/spieltests.ps1 eintragen.
 # Godot findet tools/godot-finden.sh (GODOT_BIN, GODOT wie in der CI, sonst "godot" im PATH). Logs landen in $SPIELTEST_LOGS (Standard spieltest-logs/).
 # Voraussetzung mit Editor: einmal "godot --headless --path game --import" und "dotnet build game/KommstHierNichtRein.sln".
 # Ein Build mit Testskripte=false enthält die Skripte nicht; dort schlägt jeder Test fehl.
@@ -25,7 +25,7 @@ while [ $# -gt 0 ]; do
     *) tests+=("$1"); shift ;;
   esac
 done
-[ ${#tests[@]} -eq 0 ] && tests=(smoke)
+[ ${#tests[@]} -eq 0 ] && tests=(smoke netz)
 
 if [ -n "$exe" ]; then
   [ -x "$exe" ] || { echo "Build nicht gefunden oder nicht ausführbar: $exe" >&2; exit 1; }
@@ -62,6 +62,8 @@ einzeln() {
 for t in "${tests[@]}"; do
   case "$t" in
     smoke)        einzeln smoke 300 "SMOKE-TEST OK" --smoke-test ;;
+    netz)         einzeln netz-3 300 "NETZ-TEST OK" --net-test=3
+                  einzeln netz-8 300 "NETZ-TEST OK" --net-test=8 ;;
     *) echo "Unbekannter Test: $t" >&2; fehler+=("$t") ;;
   esac
 done

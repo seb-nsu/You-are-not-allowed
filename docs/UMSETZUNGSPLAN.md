@@ -293,7 +293,7 @@ Tabelle, `tools/karten_druck.py` Druckkarten (A4, 3×3) und eine ausgeteilte Par
 
 **Abnahme Woche 2:** Eine komplette 3-Runden-Partie läuft ohne Softlock bis zur VIP-Siegerehrung, auch im headless Lauf mit 3 ENet-Clients.
 
-**Stand 07.12.2026:** Kern von 1.9, 1.10, 1.11 und 1.12 sowie die Schnittstelle aus 1.1 (mit Loopback) sind in `core/` umgesetzt und getestet; eine Partie läuft über das Loopback-Netz mit 3 bis 8 Bots bis zur Siegerehrung. Offen: ENet/Steam-Transport, Lobby, Voice und alle Szenen. Details und Arbeitsannahmen in [PROTOTYP.md](PROTOTYP.md).
+**Stand 07.12.2026:** Kern von 1.9, 1.10, 1.11 und 1.12 sowie 1.1 mit Loopback und ENet sind umgesetzt und getestet; eine Partie läuft über Loopback und über echtes ENet mit 3 bis 8 Bots bis zur Siegerehrung (Spieltest `netz`, Grundform von 1.18). Offen: Steam-Transport, Lobby, Voice und alle Szenen. Details und Arbeitsannahmen in [PROTOTYP.md](PROTOTYP.md).
 
 ### Woche 3: Clubs, Clips, Tests
 

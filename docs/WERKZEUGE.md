@@ -8,7 +8,7 @@ Alles läuft **gleich auf Sebastians Windows-Rechner und in der Cloud**: zu jede
 | :--- | :--- | :--- | :--- | :--- |
 | **xUnit** (`tests/`) | Kern-Logik ohne Godot | `tools\test.ps1 core` | `bash tools/test.sh core` | Job „Core-Tests“ mit Abdeckung |
 | **gdUnit4Net** (API 5.0.0, Adapter 3.0.0) | Godot-Tests in C# (`game/test/`) | `tools\test.ps1 godot` | `bash tools/test.sh godot` | Schritt „Godot-Tests“ |
-| **Spieltests** (`game/src/Testing/`) | Headless-Läufe mit OK-Zeile, auch gegen den Export | `tools\spieltests.ps1` | `bash tools/spieltests.sh` | Schritt „Spieltests“ |
+| **Spieltests** (`game/src/Testing/`) | Headless-Läufe mit OK-Zeile, auch gegen den Export: `smoke`, `netz` (Partie über ENet mit Bots) | `tools\spieltests.ps1` | `bash tools/spieltests.sh` | Schritt „Spieltests“ |
 | **Karten-Linter** (`tools/karten_linter.py`) | Aufbau, IDs, Längen, 3 Stichworte, Tags, Clubs, Sperrliste, Stilmuster | `py -3 tools\karten_linter.py` | `python3 tools/karten_linter.py` | erster Schritt im Job „Core-Tests“, blockiert |
 | **Sprachprüfung** (`tools/karten_sprache.py`) | Klingen die Kartentexte menschlich? humanizer-de 5.28.4, Hunspell de_DE, /humanizer-Regeln | `python tools\karten_sprache.py` | `python3 tools/karten_sprache.py` | Schritt „Sprachprüfung“, nur Bericht |
 | **Papier-Test** (`tools/karten_druck.py`) | Karten zum Ausdrucken, Partie austeilen | `python tools\karten_druck.py --spieler 5` | `python3 tools/karten_druck.py --spieler 5` | nicht nötig |
