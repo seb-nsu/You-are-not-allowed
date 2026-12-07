@@ -210,4 +210,34 @@ public class AvatarPropsTest
         AssertThat(avatar.BodyId).IsNull();
         AssertThat((avatar.FindChild("gast_grundkoerper", true, false) as Node3D)!.Visible).IsTrue();
     }
+
+    [TestCase]
+    public void SetProps_KoerperWechselMitBrille_BrilleSitztAmNeuenKoerper()
+    {
+        // Vorbereiten: Rollenkarte mit Körper und Brille, wie die Straße sie Runde für Runde setzt
+        var avatar = NewAvatar();
+        avatar.SetProps(new Dictionary<string, string> { ["body"] = "frog", ["glasses"] = "sunglasses" });
+        // Ausführen: nächste Runde, anderer Körper, Brille hing am alten Körper
+        avatar.SetProps(new Dictionary<string, string> { ["body"] = "yeti", ["glasses"] = "sunglasses" });
+        // Prüfen
+        AssertThat(avatar.BodyId).IsEqual("yeti");
+        AssertThat(avatar.FindChild("body_frog", true, false)).IsNull();
+        var glasses = avatar.FindChild("glasses_sunglasses", true, false);
+        AssertThat(glasses).IsNotNull();
+        AssertThat(avatar.FindChild("body_yeti", true, false)!.IsAncestorOf(glasses)).IsTrue();
+    }
+
+    [TestCase]
+    public void SetProps_KoerperAbMitHut_HutSitztWiederAmGast()
+    {
+        // Vorbereiten
+        var avatar = NewAvatar();
+        avatar.SetProps(new Dictionary<string, string> { ["body"] = "frog", ["hat"] = "crown" });
+        // Ausführen
+        avatar.SetProps(new Dictionary<string, string> { ["hat"] = "crown" });
+        // Prüfen
+        var hat = avatar.FindChild("hat_crown", true, false);
+        AssertThat(hat).IsNotNull();
+        AssertThat(avatar.FindChild("gast_grundkoerper", true, false)!.IsAncestorOf(hat)).IsTrue();
+    }
 }

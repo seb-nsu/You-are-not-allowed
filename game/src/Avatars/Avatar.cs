@@ -109,32 +109,35 @@ public partial class Avatar : Node3D
     public void SetBody(string? id)
     {
         if (id == _bodyId && (_body is not null || id is null)) return;
+        // Props hängen womöglich am alten Körper: erst abnehmen, dann den Körper freigeben, sonst sind sie mit ihm weg.
+        string? hat = _hatId, glasses = _glassesId, accessory = _accessoryId;
+        DropProps();
         Discard(_body);
         _body = null;
         _bodyId = id;
-        if (id is null || _guest is null) { UpdateVisibility(); Reattach(); return; }
-        _body = Ps1Model.Load(PropCatalog.ModelName("body", id));
-        if (_body is not null)
+        if (id is not null && _guest is not null)
         {
-            Ps1Model.Tint(_body, "kleidung", _color);
-            AddChild(_body);
+            _body = Ps1Model.Load(PropCatalog.ModelName("body", id));
+            if (_body is not null)
+            {
+                Ps1Model.Tint(_body, "kleidung", _color);
+                AddChild(_body);
+            }
         }
         UpdateVisibility();
-        Reattach();
+        SetHat(hat);
+        SetGlasses(glasses);
+        SetAccessory(accessory);
     }
 
-    /// <summary>Hängt die aktuellen Props neu an, nachdem der Körper gewechselt hat.</summary>
-    private void Reattach()
+    /// <summary>Nimmt Hut, Brille und Accessoire ab, bevor der Körper wechselt.</summary>
+    private void DropProps()
     {
-        string? hat = _hatId, glasses = _glassesId, accessory = _accessoryId;
         Discard(_hat);
         Discard(_glasses);
         Discard(_accessory);
         _hat = _glasses = _accessory = null;
         _hatId = _glassesId = _accessoryId = null;
-        SetHat(hat);
-        SetGlasses(glasses);
-        SetAccessory(accessory);
     }
 
     /// <summary>Setzt den Hut <c>hat_&lt;id&gt;.glb</c> auf den Hut-Socket; <c>null</c> oder eine fehlende Datei: kein Hut.</summary>
