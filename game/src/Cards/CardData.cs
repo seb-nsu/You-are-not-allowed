@@ -1,5 +1,7 @@
 using Godot;
+using System.Collections.Generic;
 using KommstHierNichtRein.Core.Cards;
+using KommstHierNichtRein.Core.Clubs;
 
 namespace KommstHierNichtRein.Cards;
 
@@ -13,6 +15,23 @@ public static class CardData
 
     /// <summary>Lädt alle Stapel; wirft <see cref="CardDataException"/> mit Datei und Karten-ID bei Fehlern.</summary>
     public static DeckSet Load() => DeckSet.Load(Read);
+
+    /// <summary>
+    /// Lighting-Presets der Clubs aus <c>clubs/looks.json</c> (3.4). Fehlt die Datei oder ist sie kaputt, bleibt die
+    /// Straße beim Ersatz-Look; der Fehler steht im Log.
+    /// </summary>
+    public static IReadOnlyDictionary<string, ClubLook> LoadLooks()
+    {
+        try
+        {
+            return ClubLooks.Read(Read("clubs/" + ClubLooks.File));
+        }
+        catch (CardDataException e)
+        {
+            GD.PushWarning(e.Message);
+            return new Dictionary<string, ClubLook>();
+        }
+    }
 
     private static string Read(string relativePath)
     {
