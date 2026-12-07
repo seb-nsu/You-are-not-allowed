@@ -1,0 +1,22 @@
+{
+  "role_tags": {
+    "animal": "Tier",
+    "hat": "trägt einen Hut, eine Mütze oder eine Krone",
+    "glasses": "trägt eine Brille oder Taucherbrille",
+    "mask": "Gesicht verdeckt oder geschminkt (Maske, Helm, Visier, Bettlaken)",
+    "uniform": "Berufs- oder Dienstkleidung",
+    "supernatural": "übernatürlich (Vampir, Geist, Hexe, Zombie, Yeti)",
+    "senior": "über 70",
+    "fancy": "schick angezogen (Smoking, Anzug, Abendkleid)",
+    "sporty": "in Sportkleidung",
+    "royal": "adlig oder königlich",
+    "food": "als Essen verkleidet oder selbst Essen"
+  },
+  "order_tags": {
+    "address_du": "Regel verlangt, dass ein Gast den Türsteher duzt",
+    "address_sie": "Regel verlangt, dass ein Gast den Türsteher siezt",
+    "bouncer_talks": "Türsteher muss länger reden (Witz, Geschichte)",
+    "bans_animals": "Regel verbietet Tiere",
+    "long_words": "Regel verlangt lange Wörter oder Fremdwörter"
+  }
+}

@@ -7,6 +7,7 @@ Online-Partyspiel für 3 bis 8 Spieler mit Steam-Voice (Godot 4.7.2 mit C#, Jolt
 - `docs/konzept.md`: Gesamtstand des Designs. **Abschnitt 17 sind offene Entscheidungen (E-01 bis E-16)** mit Empfehlung als Arbeitsannahme; Entscheidungen dort nachtragen. Vor Vorschlägen prüfen, ob etwas schon festgelegt ist.
 - `docs/UMSETZUNGSPLAN.md`: Phasen, Aufgaben mit Nummern, wer macht was (C/S/E), Werkzeuge und Zugänge.
 - `docs/ASSETS.md`: Herkunft jedes Assets, vor dem Einbinden eintragen.
+- `docs/cards/FORMAT.md` (Kartenformat) und `docs/cards/SCHREIBEN.md` (Schreibregeln, Sprachprüfung mit humanizer-de und `/humanizer`). Kartenänderungen immer durch `python3 tools/karten_linter.py`.
 - Code: `core/` ist enginefrei (Partie, Runde, Karten, Punkte, Netz) und mit xUnit getestet, `game/src/` verbindet es mit Godot. Hauptszene ist `game/scenes/Game.tscn`. Kartendaten als JSON in `game/data/decks/`, Clubs in `game/data/clubs/`.
 
 ## Bauen und testen

@@ -1,0 +1,24 @@
+{
+  "deck": "jokers",
+  "status": "Entwurf 0P.1 (Claude) nach Konzept 4, finale Texte von Sebastian",
+  "cards": [
+    { "id": "joker.gold_card", "effect": "bribe",
+      "title": { "de": "Goldene VIP-Kreditkarte", "en": "Golden VIP Credit Card" },
+      "text": { "de": "Lässt der Türsteher dich rein, bekommt er sofort 1 Punkt. Wedeln ist erlaubt.", "en": "If the bouncer lets you in, they get 1 point on the spot. Waving it around is allowed." }, "stream_safe": true },
+    { "id": "joker.know_the_boss", "effect": "know_the_boss",
+      "title": { "de": "Ich kenne den Chef", "en": "I Know the Boss" },
+      "text": { "de": "Der Türsteher muss dir eine Frage stellen, bevor er urteilt.", "en": "The bouncer has to ask you a question before deciding." }, "stream_safe": true },
+    { "id": "joker.cut_in_line", "effect": "cut_in_line",
+      "title": { "de": "Vordrängeln", "en": "Cutting in Line" },
+      "text": { "de": "Tausch deinen Platz in der Schlange mit einem Gast deiner Wahl.", "en": "Swap places in line with any guest you like." }, "stream_safe": true },
+    { "id": "joker.identity_theft", "effect": "identity_theft",
+      "title": { "de": "Identitätsdiebstahl", "en": "Identity Theft" },
+      "text": { "de": "Klau deinem Vordermann mitten im Satz Rolle und Ausrede. Er bekommt deine.", "en": "Steal the role and excuse of the guest ahead of you, mid-sentence. They get yours." }, "stream_safe": true },
+    { "id": "joker.raid", "effect": "raid",
+      "title": { "de": "Ordnungsamt-Razzia", "en": "Inspection Raid" },
+      "text": { "de": "Blaulicht! Der Türsteher liest eine seiner beiden geheimen Regeln laut vor.", "en": "Flashing lights! The bouncer reads one of their two secret rules out loud." }, "stream_safe": true },
+    { "id": "joker.silent_film", "effect": "silent_film",
+      "title": { "de": "Stummfilm-Fluch", "en": "Silent Movie Curse" },
+      "text": { "de": "Bei dir darf der Türsteher nur nicken oder den Kopf schütteln.", "en": "With you, the bouncer can only nod or shake their head." }, "stream_safe": true }
+  ]
+}

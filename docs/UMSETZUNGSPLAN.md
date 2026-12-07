@@ -137,8 +137,8 @@ you-are-not-allowed/
 ├─ game/
 │  ├─ project.godot, KommstHierNichtRein.csproj/.sln, export_presets.cfg, Directory.Build.targets
 │  ├─ addons/                  godot_ai, gdUnit4, AsepriteWizard
-│  ├─ data/decks/              rollen.json, ausreden.json, geheimziele.json, auftraege.json, joker.json (je mit de/en)
-│  ├─ data/clubs/              clubs.json
+│  ├─ data/decks/              roles.json, excuses.json, secret_goals.json, bouncer_orders.json, jokers.json, tags.json (je mit de/en)
+│  ├─ data/clubs/              clubs.json (Format: docs/cards/FORMAT.md)
 │  ├─ scenes/                  Game.tscn (eine 3D-Hauptszene: Clubstraße), Menü, Lobby
 │  ├─ src/
 │  │  ├─ Boot/                 Start, Testzugang (RunScript)
@@ -169,7 +169,7 @@ you-are-not-allowed/
    ├─ SETUP.md, WERKZEUGE.md, PROTOTYP.md
    ├─ ART-BIBLE.md, art/       Palette (32 Neonfarben), Avatar-Maße, Socket-Namen
    ├─ ASSETS.md, KI-OFFENLEGUNG.md, ki-protokoll.csv
-   ├─ karten/                  Papier-Test-Karten, Schreibrichtlinien
+   ├─ cards/                   FORMAT.md (Kartenformat), SCHREIBEN.md (Schreibregeln, Humanizer-Prüfung)
    ├─ playtests/               Ablauf, Fragebogen, Berichte
    └─ review/                  Arbeitspakete C-xx und S-xx
 ```
@@ -227,6 +227,11 @@ flowchart LR
 
 **Stand 07.12.2026:** 0.1, 0.2, 0.5 und 0.6 (Shader, ohne Palette) sind umgesetzt: Gerüst aus Vorlage und Two, CI, Cloud-Setup, Steamworks.NET, Smoke- und Godot-Test. Offen: 0.3, 0.4 (Klon auf dem PC), 0.7 (Kartenformat und Linter), 0.8, 0.9.
 
+**Stand 07.12.2026 (2):** 0.4 erledigt (Klon unter `projekte\you-are-not-allowed`, Addons im Repo). 0.7 umgesetzt:
+Kartenformat (`docs/cards/FORMAT.md`), Laden und Prüfen in `core/Cards`, automatische Tag-Prüfung der Aufträge in
+`core/Rules/OrderCheck.cs`, `tools/karten_linter.py` als erster Schritt im CI-Job „Core-Tests“, Spiel lädt die
+Karten aus `res://data/` (Smoke-Test prüft das auch im Export).
+
 **Abnahme M0:** `main` baut grün in GitHub Actions (Windows + Linux), Claude kann in der Cloud `dotnet test` und headless Godot ausführen, Sebastian kann ein Build-Artefakt starten und sieht die leere Clubstraße.
 
 ---
@@ -242,6 +247,11 @@ flowchart LR
 | 0P.3 | Druck-/Bildschirmfassung der Karten und Spielleiter-Blatt (Ablauf, Timer, Punkte-Zettel) aus den JSON-Daten erzeugen | **C** | – | nach 0P.2 |
 | 0P.4 | 30-minütige Discord-Runde mit 4–5 Freunden; mitprüfen: Bann+Pflicht, Live-Wetten, Peak-Punkte (E-03), Beschwerde (E-04) | **S + E** | 4–5 Mitspieler, Discord | nach 0P.3 |
 | 0P.5 | Auswertung und Regel-Anpassungen in `docs/konzept.md` eintragen | **C + S** | Notizen von Sebastian | nach 0P.4 |
+
+**Stand 07.12.2026:** 0P.1 als Entwurf fertig: 40 Rollen, 40 Ausreden mit je 3 Notfall-Stichworten, 20 Geheimziele,
+15 Aufträge, 6 Joker, 8 Clubs, alles DE/EN in `game/data/`, geprüft mit Karten-Linter, humanizer-de und dem
+englischen Humanizer (`docs/cards/SCHREIBEN.md`). 0P.3 teilweise: `tools/karten_tabelle.py` erzeugt Lesefassung und
+Tabelle; ein Spielleiter-Blatt fehlt noch. Als Nächstes 0P.2 (**S**).
 
 **Abnahme MP:** Die Gruppe will von sich aus eine zweite Partie, und auch Stille kommen ins Reden. E-03 und E-04 sind entschieden.
 

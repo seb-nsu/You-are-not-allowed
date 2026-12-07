@@ -1,12 +1,14 @@
 using System.Collections.Generic;
 using Godot;
+using KommstHierNichtRein.Cards;
+using KommstHierNichtRein.Core.Cards;
 using KommstHierNichtRein.Core.Match;
 using KommstHierNichtRein.Core.Round;
 
 namespace KommstHierNichtRein.Testing;
 
 /// <summary>
-/// Smoke-Test: prüft, dass Kern, Shader und Texte im Build ankommen, lässt 60 Bilder laufen und beendet mit
+/// Smoke-Test: prüft, dass Kern, Kartendaten, Shader und Texte im Build ankommen, lässt 60 Bilder laufen und beendet mit
 /// „SMOKE-TEST OK“ (Exit 0) oder „SMOKE-TEST FEHLER“ (Exit 1). Läuft in der CI gegen Editor und Export.
 /// </summary>
 public partial class SmokeTest : Node
@@ -25,6 +27,17 @@ public partial class SmokeTest : Node
         foreach (var path in new[] { "res://shaders/ps1_lit.gdshader", "res://shaders/ps1_unshaded.gdshader", "res://shaders/ps1_post.gdshader" })
         {
             if (GD.Load<Shader>(path) is null) _errors.Add($"Shader fehlt: {path}");
+        }
+
+        // Kartendaten aus res://data/ (im Export über include_filter)
+        try
+        {
+            var decks = CardData.Load();
+            if (decks.Roles.Count == 0 || decks.Clubs.Count == 0) _errors.Add("Kartendaten: keine Rollen oder Clubs");
+        }
+        catch (CardDataException e)
+        {
+            _errors.Add("Kartendaten: " + e.Message);
         }
 
         // Texte DE und EN

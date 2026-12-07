@@ -1,0 +1,74 @@
+# Namen, die nicht auf Karten gehören (Konzept 4: keine echten Personen, Marken, fremden Figuren).
+# Der Karten-Linter warnt, wenn einer davon als ganzes Wort in einem Kartentext steht. Groß/klein egal.
+# Eine Zeile je Name, # leitet einen Kommentar ein. Liste wächst mit den Karten.
+
+# Marken und Produkte
+Coca-Cola
+Pepsi
+Red Bull
+McDonald's
+Burger King
+Starbucks
+Apple
+iPhone
+Samsung
+Google
+Facebook
+Instagram
+TikTok
+Netflix
+Amazon
+Spotify
+Tinder
+Uber
+Lieferando
+Nutella
+Haribo
+Lego
+Barbie
+Nike
+Adidas
+Gucci
+Prada
+IKEA
+Aldi
+Lidl
+Tesla
+Porsche
+Ferrari
+PlayStation
+Xbox
+Nintendo
+Steam
+Discord
+Twitch
+YouTube
+
+# Fremde Figuren
+Pingu
+Batman
+Superman
+Spider-Man
+Mickey
+Micky
+Pikachu
+Mario
+Shrek
+Gandalf
+Harry Potter
+Darth Vader
+Yoda
+Sherlock
+Dracula
+
+# Echte Personen (Beispiele, Kategorie wächst mit)
+Elon Musk
+Taylor Swift
+Helene Fischer
+Dieter Bohlen
+Heidi Klum
+Merkel
+Scholz
+Trump
+Obama
+Beyoncé

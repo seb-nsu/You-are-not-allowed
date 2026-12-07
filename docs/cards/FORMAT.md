@@ -1,0 +1,79 @@
+# Kartenformat
+
+Alle Karten sind Daten (Konzept 13.4). Das Spiel liest sie über `core/Cards/CardJson.cs`, der Karten-Linter
+`tools/karten_linter.py` prüft sie vor jedem Build (CI-Job „Core-Tests“, lokal in `tools/test.ps1` bzw. `tools/test.sh`).
+
+| Datei | Inhalt | ID-Präfix |
+| :--- | :--- | :--- |
+| `game/data/decks/roles.json` | Rollenkarten | `role.` |
+| `game/data/decks/excuses.json` | Ausredekarten mit je 3 Notfall-Stichworten | `excuse.` |
+| `game/data/decks/secret_goals.json` | Geheimziele | `goal.` |
+| `game/data/decks/bouncer_orders.json` | Türsteher-Aufträge (Bann + Pflicht) | `order.` |
+| `game/data/decks/jokers.json` | Joker und Chaos-Karten | `joker.` |
+| `game/data/decks/tags.json` | erlaubte Rollen-Tags und Auftrags-Tags | – |
+| `game/data/clubs/clubs.json` | Clubs mit Sonderregel | `club.` |
+
+IDs sind englisch, klein, mit Unterstrich (`role.penguin_tux`) und bleiben stabil, auch wenn sich der Text ändert:
+Spielstände, Statistiken und Workshop-Decks verweisen auf sie.
+
+## Gemeinsame Felder
+
+- `text` (bzw. `title`, `name`, `rule`): Objekt mit `de` und `en`. Beide Sprachen sind Pflicht.
+- `stream_safe`: `true`, wenn die Karte ins Stream-Safe-Deck darf (Konzept 9). Bis E-16 (Altersfreigabe) entschieden
+  ist, sind nur Karten mit Alkohol-Bezug `false`.
+- Jede Datei hat oben `deck` (Name des Stapels) und `cards`; `status` ist ein freier Vermerk für Menschen.
+
+## Je Kartentyp
+
+```json
+{ "id": "role.penguin_tux", "text": { "de": "Pinguin im Smoking", "en": "Penguin in a tuxedo" },
+  "tags": ["animal", "fancy"], "props": { "body": "penguin", "accessory": "bow_tie" }, "stream_safe": true }
+```
+
+Rollen: `tags` aus `tags.json` → `role_tags` (Merkmale, die Bann- und Pflicht-Regeln automatisch prüfen). `props`
+verweist je Avatar-Socket (`body`, `hat`, `glasses`, `accessory`) auf ein Prop der Bibliothek (Konzept 4,
+Kostüm-Props). Die Prop-IDs sind vorläufig, bis die Bibliothek in Phase 3 steht.
+
+```json
+{ "id": "excuse.head_dj", "text": { "de": "Ich bin der Haupt-DJ.", "en": "I'm the headlining DJ." },
+  "emergency": { "de": ["…", "…", "…"], "en": ["…", "…", "…"] }, "stream_safe": true }
+```
+
+Ausreden: genau drei Notfall-Stichworte je Sprache, in der Reihenfolge, in der sie auf der Karte stehen.
+
+```json
+{ "id": "order.no_animals",
+  "ban":  { "text": { "de": "…", "en": "…" }, "check": "tag", "tag": "animal" },
+  "duty": { "text": { "de": "…", "en": "…" }, "check": "group" },
+  "tags": ["bans_animals"], "stream_safe": true }
+```
+
+Aufträge: `check` ist `tag` (das Spiel prüft über das Rollen-Tag in `tag`) oder `group` (die Gruppe prüft nach der
+Enthüllung, Konzept 6.2). Bann: kein eingelassener Gast hat das Tag. Pflicht: mindestens ein eingelassener Gast hat
+es; stand keiner in der Schlange, gilt sie als erfüllt (`core/Rules/OrderCheck.cs`). `tags` sind Auftrags-Tags aus
+`tags.json` → `order_tags`; ein Club schließt Aufträge mit diesen Tags aus.
+
+```json
+{ "id": "joker.raid", "effect": "raid", "title": { "de": "…", "en": "…" }, "text": { "de": "…", "en": "…" }, "stream_safe": true }
+```
+
+Joker: `effect` ist eine der sechs Wirkungen aus Konzept 4 (`bribe`, `know_the_boss`, `cut_in_line`,
+`identity_theft`, `raid`, `silent_film`). Neue Wirkungen brauchen Code in `JokerEffect`.
+
+```json
+{ "id": "club.senior_tea_dance", "name": { "de": "…", "en": "…" }, "rule": { "de": "…", "en": "…" },
+  "excludes_order_tags": ["address_du"], "prototype": true }
+```
+
+Clubs: `excludes_order_tags` verhindert Widersprüche (kein „duz mich“-Auftrag im Seniorentanztee). In jedem Club
+muss mindestens ein Auftrag erlaubt bleiben, sonst bricht der Linter ab.
+
+## Was der Linter prüft
+
+Fehler (Build bricht ab): Aufbau, IDs, fehlende Sprache, drei Stichworte, unbekannte Tags, doppelte Texte,
+Textlänge über der Kartenbox (Grenzen in `MAX_LEN` in `tools/karten_linter.py`, mit dem Karten-Layout in Phase 1
+abgleichen), deutsche Anführungszeichen ohne Gegenstück.
+
+Warnungen (Build läuft weiter, `--strict` macht sie zu Fehlern): fast gleiche Texte, Namen aus
+`tools/karten_sperrliste.txt` (Marken, Promis, fremde Figuren), Stilmuster aus humanizer-de, Tag-Regeln, die keine
+Rolle trifft. Siehe [SCHREIBEN.md](SCHREIBEN.md).
