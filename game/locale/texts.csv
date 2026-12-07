@@ -51,6 +51,15 @@ HUD_REPORT,Petzen,Snitch
 HUD_LAST_ROUND,Letzte Runde,Last round
 HUD_TAG_BOUNCER,(Tür),(door)
 HUD_TAG_VEST,(Praktikant),(intern)
+HUD_TAG_AWAY,(auf Toilette),(in the loo)
+HUD_POSTPONED,"Türsteher weg, Runde ohne Punkte. Wird am Ende nachgeholt: {0}","Bouncer gone, round scored nothing. Replayed at the end: {0}"
+AWAY_TOILET,Auf Toilette,In the loo
+HUD_TAG_KICKED,(rausgeworfen),(kicked)
+SAFETY_MUTE,Stumm,Mute
+SAFETY_UNMUTE,Laut,Unmute
+SAFETY_REPORT,Melden…,Report…
+SAFETY_KICK,Rauswerfen,Kick
+SAFETY_KICKED,Der Host hat dich rausgeworfen.,The host kicked you out.
 LOBBY_TITLE,Lobby,Lobby
 LOBBY_ID,Lobby-ID,Lobby ID
 LOBBY_COPY_ID,ID kopieren,Copy ID

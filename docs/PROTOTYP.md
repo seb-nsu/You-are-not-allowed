@@ -29,6 +29,9 @@ Alles in `core/`, ohne Godot, mit xUnit getestet (Abdeckung des Kerns 98 %).
 | 1.17 | Steam-Timeline: Markierungen bei Urteil (Clip-Vorschlag ab 20 s vor dem Stempel), Enthüllung, gezündeter Karte, Petzen und VIP (Clip-Vorschlag); Spielmodus Lobby/Partie und Zustandszeile „Runde n/m · Club“. Nur in Steam-Partien | `core/Clips/TimelineMarkers.cs`, `game/src/Clips/SteamTimelineRecorder.cs` |
 | 1.18 | Chaos-Bot-Test `--test-lobby[=N]` (Spieltest `chaos`): Host und 5 Clients über ENet, zwei Nächte mit Revanche (12 Runden), jeder dritte Zug ein zufälliger Unsinnsbefehl, dazu Müllpakete. Jede aktuelle Client-Sicht muss genau der geschwärzten Host-Sicht entsprechen. Dafür neu: Revanche in derselben Lobby (`HostSession.Start` nach Ende der Nacht, `MatchState.Night`) | `core/Match/ChaosBot.cs`, `game/src/Testing/ChaosTest.cs` |
 | 1.6 | Blockbench-Blockouts: Gast-Grundkörper (1,72 m, Kleidung in der Spielerfarbe), Türsteher (3,6 m), Stahltür, drei Hüte (Zylinder, Kappe, Partyhut). Sockets `head`, `jaw_pivot`, `hat_socket`, `glasses_socket`, `hand_socket`. Straße und Partie nutzen sie, fehlt eine Datei, steht die Greybox da | `art/blockbench/`, `game/assets/models/`, `game/src/Avatars/Avatar.cs`, `game/src/World/Ps1Model.cs` |
+| 3.6 | Reconnect und Host-Migration: Wer die Verbindung verliert, bleibt als „Auf Toilette“ (halb durchsichtig) in der Schlange, sein Plädoyer wird übersprungen, und er kann mit derselben ID zurückkommen. Der Host schickt nach jeder Änderung den ungeschwärzten Zustand an den nächsten in der Nachfolge-Liste. Fällt er aus, rechnen alle mit derselben Liste den Nachfolger aus; der übernimmt, die anderen melden sich bei ihm neu an, die Steam-Lobby geht an ihn über. Fällt der Türsteher vor dem Stempel aus, zählt die Runde 0 und wird am Ende der Nacht einmal nachgeholt (E-14 a, Arbeitsannahme) | `core/Net/HostSession.cs`, `ClientSession.cs`, `MatchEngine.SetAway/TakeOver`, `game/src/Match/LocalMatch.cs` |
+| 3.7 | Chaos mit Abbrüchen: xUnit-Test mit Loopback, in dem Gäste und Host zufällig rausfliegen und zurückkommen (6 Seeds, 4 bis 8 Spieler, bis zu 3 Host-Wechsel pro Nacht); im Spieltest `chaos` reißen über echtes ENet Client-Verbindungen ab und kommen zurück. Host-Wechsel über ENet geht nicht, weil ENet ein Stern ist; über Steam reden alle direkt miteinander | `tests/…/ConnectionTests.cs`, `game/src/Testing/ChaosTest.cs` |
+| 3.8 | Lobby-Schutz: Stumm, Melden und (nur Host) Rauswerfen in Lobby und HUD. Rausgeworfene kommen in dieser Lobby nicht wieder rein, auch nach einem Host-Wechsel, und werden nie Host; ihre Stimme spielt niemand mehr ab. Melden schreibt eine Notiz nach `user://meldungen/` und öffnet das Steam-Profil im Overlay (dort sind Melden und Blockieren von Steam). Schreischutz bei jedem Empfänger: Ist ein Sprecher über 1,5 s Sprechzeit zu 60 % über −6 dBFS, wird er 15 s lang auf 25 % gedrosselt und trägt ein Heiser-Pflaster | `core/Voice/ScreamGuard.cs`, `game/src/Safety/PlayerSafety.cs`, `game/src/World/HoarsePatch.cs` |
 
 Geprüft wird unter anderem: Partien mit 3 bis 8 Spielern laufen allein über die Timer bis zur Siegerehrung. Über das Loopback-Netz und über echtes ENet spielen 3 bis 8 Bots eine ganze Partie und kennen dabei nur ihre eigene geschwärzte Sicht. Der größte Snapshot liegt bei 8 Spielern um 7,2 KB, also knapp unter dem Ziel von 8 KB. Wird es enger, kommen die Ergebnisse vergangener Runden aus dem Snapshot heraus.
 
@@ -78,6 +81,8 @@ Diese Punkte regelt das Konzept nicht genau. Ich habe sie so umgesetzt, damit ni
 7. **VIP:** Bei Punktgleichstand nach der Partie gibt es mehrere VIPs.
 8. **Joker:** nur als Gast zündbar, in der Aufstellung oder während der Plädoyers. Vordrängeln tauscht mit einem Gast, der noch wartet. Identitätsdiebstahl nimmt Rolle und Ausrede des direkten Vordermanns. Die Razzia liest zufällig Bann- oder Pflicht-Regel vor.
 9. **Clubs:** Ohne Lobby-Einstellung wechseln die drei Prototyp-Clubs reihum (E-05 a). Im „Zoo nach Feierabend“ gibt es nur Tier-Rollen.
+10. **Türsteher weg (E-14 a):** Runde ohne Punkte, am Ende der Nacht einmal nachgeholt. Kommt er vorher zurück, spielt er die nachgeholte Runde; sonst fällt sie weg. Bots laufen auf dem Rechner des Hosts und stehen nach einem Host-Wechsel als „Auf Toilette“ da.
+11. **Schreischutz:** Schwellen (−6 dBFS, 60 % von 1,5 s, 15 s Drossel) sind geschätzt, nicht gemessen.
 
 ## Figuren-Props (3.2, Hüte und Brillen)
 
@@ -85,4 +90,4 @@ Jeder Gast trägt Hut und Brille aus den `props` seiner Rollenkarte (`hat`, `gla
 
 ## Nicht im Prototyp
 
-Laut Konzept bewusst später: Host-Wechsel und Wiederverbinden (E-14), eigener Clip-Exporter. Die Nachfolge-Liste steht trotzdem schon im Zustand.
+Laut Konzept bewusst später: eigener Clip-Exporter. Host-Wechsel und Wiederverbinden (E-14) sind seit 3.6 drin.

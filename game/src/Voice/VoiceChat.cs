@@ -58,6 +58,10 @@ public partial class VoiceChat : Node
     public Func<bool>? RadioOn { get; set; }
 
     /// <summary>Sprechstöße eines Sprechers (Wortzähler im Techno-Bunker); <c>null</c>, solange er nichts gesagt hat.</summary>
+    /// <summary>Wessen Stimme abgespielt wird (3.8): Stummgeschaltete und Rausgeworfene bleiben still.</summary>
+    public Func<string, bool>? MayPlay { get; set; }
+    /// <summary>Schreischutz: dieser Sprecher ist gerade auf 25 % gedrosselt (Heiser-Pflaster).</summary>
+    public bool Hoarse(string peerId) => _speakers.TryGetValue(peerId, out var s) && s.Guard.Hoarse;
     public SpeechBursts? Bursts(string peerId) => _speakers.TryGetValue(peerId, out var s) ? s.Bursts : null;
 
     /// <summary>
@@ -125,6 +129,9 @@ public partial class VoiceChat : Node
         {
             // Für Wörter zählt der Pegel des letzten Pakets, nicht der träge Kieferwert; ohne Paket ist es still.
             s.RawAge += delta;
+            if (s.RawAge > 0.06) s.Guard.Idle(delta);
+            float volume = s.Guard.GainDb;
+            if (!Mathf.IsEqualApprox(s.Player.VolumeDb, volume)) s.Player.VolumeDb = volume;
             var burst = s.Bursts.Push(s.RawAge > 0.06 ? 0f : s.Raw, delta * 1000);
             s.Level = Mathf.Max(0f, s.Level - (float)delta * 3f);
             bool mega = MegaphoneFor?.Invoke(id) ?? false;
@@ -190,6 +197,8 @@ public partial class VoiceChat : Node
         s.Raw = level;
         s.RawAge = 0;
         if (!playback) return;
+        s.Guard.Feed(VoiceGate<byte[]>.LevelDb(_pcm.AsSpan(0, (int)written), GainDb), samples / (double)_sampleRate);
+        if (MayPlay is { } may && !may(speakerId)) return;
         if (!s.Player.Playing)
         {
             s.Player.Play();
@@ -254,6 +263,7 @@ public partial class VoiceChat : Node
         public float Raw { get; set; }
         public double RawAge { get; set; } = double.PositiveInfinity;
         public SpeechBursts Bursts { get; } = new();
+        public ScreamGuard Guard { get; } = new();
     }
 }
 

@@ -65,7 +65,11 @@ public partial class StreetPresenter : Node
     {
         var voice = Boot.Game.Current?.Voice;
         if (voice is null) return;
-        foreach (var (id, avatar) in _avatars) avatar.SetVoiceLevel(voice.Level(id));
+        foreach (var (id, avatar) in _avatars)
+        {
+            avatar.SetVoiceLevel(voice.Level(id));
+            HoarsePatch.Show(avatar, voice.Hoarse(id));
+        }
         UpdateWordCounter(voice);
     }
 
@@ -157,6 +161,8 @@ public partial class StreetPresenter : Node
             var guest = r.Guests.FirstOrDefault(g => g.PlayerId == p.Id);
             avatar.SetProps(bouncer || guest is null ? null : _match.Decks.Roles.FirstOrDefault(c => c.Id == guest.RoleId)?.Props);
             label.Text = bouncer ? p.Name : $"{p.Name}\n{(guest is null ? "" : _texts.Role(guest.RoleId))}";
+            if (p.Away) label.Text += "\n" + Tr("AWAY_TOILET");
+            label.Modulate = p.Away ? new Color(1, 1, 1, 0.55f) : Colors.White;
             label.FontSize = bouncer ? 14 : 26;
             label.Position = new Vector3(0, bouncer ? 1.95f : 2.15f + (r.Queue.IndexOf(p.Id) % 2) * 0.45f, 0);
 

@@ -8,6 +8,7 @@ using KommstHierNichtRein.Core.Match;
 using KommstHierNichtRein.Core.Round;
 using KommstHierNichtRein.Core.Voice;
 using KommstHierNichtRein.Match;
+using KommstHierNichtRein.Safety;
 using KommstHierNichtRein.Settings;
 
 namespace KommstHierNichtRein.UI;
@@ -328,17 +329,36 @@ public partial class MatchHud : CanvasLayer
         foreach (var p in v.Players.OrderByDescending(p => p.Score))
         {
             string tag = p.Id == r.BouncerId ? " " + Tr("HUD_TAG_BOUNCER") : p.VestRound == r.Index ? " " + Tr("HUD_TAG_VEST") : "";
+            if (v.Banned.Contains(p.Id)) tag += " " + Tr("HUD_TAG_KICKED");
+            else if (p.Away) tag += " " + Tr("HUD_TAG_AWAY");
             _scores.AddChild(Text($"{p.Name}{tag}: {p.Score}", 15));
             bool canReport = !v.Finished && p.Id != _match.MyId && r.Phase is RoundPhase.LineUp or RoundPhase.Plea or RoundPhase.Verdict
                 && r.Reports.All(x => x.ReporterId != _match.MyId || x.TargetId != p.Id);
             if (canReport) _scores.AddChild(Action("report_" + p.Id, Tr("HUD_REPORT"), () => _match.Send(new ReportClubRule(p.Id))));
+            if (p.Id != _match.MyId && !_match.IsBot(p.Id)) _scores.AddChild(SafetyRow(v, p));
         }
+        var pending = v.Postponed.Where(id => !v.Finished && v.Bouncers.LastIndexOf(id) > v.RoundIndex).ToList();
+        if (pending.Count > 0)
+            _scores.AddChild(Text(string.Format(Tr("HUD_POSTPONED"), string.Join(", ", pending.Select(id => NameOf(v, id)))), 13));
         if (v.Results.Count > 0)
         {
             var last = v.Results[^1];
             _scores.AddChild(Text(Tr("HUD_LAST_ROUND"), 14, bold: true));
             foreach (var p in v.Players) _scores.AddChild(Text($"{p.Name}: {last.GetValueOrDefault(p.Id):+0;-0;0}", 13));
         }
+    }
+
+    /// <summary>Lobby-Schutz (3.8) während der Nacht: stumm, melden, und für den Host rauswerfen.</summary>
+    private HBoxContainer SafetyRow(MatchState v, PlayerState p)
+    {
+        var row = new HBoxContainer();
+        bool muted = PlayerSafety.IsMuted(p.Id);
+        row.AddChild(Action("mute_" + p.Id, Tr(muted ? "SAFETY_UNMUTE" : "SAFETY_MUTE"), () => { PlayerSafety.ToggleMute(p.Id); Rebuild(); }));
+        row.AddChild(Action("report_player_" + p.Id, Tr("SAFETY_REPORT"),
+            () => PlayerSafety.Report(p.Id, p.Name, $"Nacht {v.Night}, Runde {v.Round.Index + 1}, {v.Round.Phase}")));
+        if (_match.IsHost && !v.Banned.Contains(p.Id))
+            row.AddChild(Action("kick_" + p.Id, Tr("SAFETY_KICK"), () => _match.Kick(p.Id)));
+        return row;
     }
 
     // ---------- Hilfen ----------

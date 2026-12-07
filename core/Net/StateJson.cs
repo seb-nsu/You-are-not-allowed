@@ -35,6 +35,7 @@ public static class StateJson
     public static MatchState ViewFor(MatchState state, string viewerId)
     {
         var view = Clone(state);
+        view.UsedOrders.Clear();
         var r = view.Round;
         bool bouncer = r.BouncerId == viewerId;
         bool revealed = r.Phase >= RoundPhase.Review;
