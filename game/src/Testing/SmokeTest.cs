@@ -75,6 +75,15 @@ public partial class SmokeTest : Node
         if (dummy.GetNodeOrNull<Node3D>(World.HoarsePatch.NodeName) is not { Visible: true }) _errors.Add("Heiser-Pflaster fehlt");
         dummy.QueueFree();
 
+        // Verbindungs-Log (4.2): Export ohne Steam-IDs
+        Diagnostics.NetLog.Current.SetMe("76561198000000001");
+        Diagnostics.NetLog.Add(Core.Diagnostics.ConnectionEvent.PeerLeft, "76561198000000002", "Smoke");
+        string logPath = Diagnostics.NetLog.Export("smoke.txt");
+        string logText = FileAccess.GetFileAsString(Diagnostics.NetLog.Dir + "/smoke.txt");
+        if (!logText.Contains("PeerLeft") || logText.Contains("76561198")) _errors.Add("Verbindungs-Log falsch: " + logPath);
+        DirAccess.RemoveAbsolute(Diagnostics.NetLog.Dir + "/smoke.txt");
+        Diagnostics.NetLog.Reset();
+
         // Texte DE und EN
         foreach (var (locale, expected) in new[] { ("de", "KOMMST HIER NICHT REIN"), ("en", "YOU ARE NOT ALLOWED") })
         {
@@ -82,7 +91,7 @@ public partial class SmokeTest : Node
             var text = Tr("VERDICT_OUT");
             if (text != expected) _errors.Add($"Text VERDICT_OUT ({locale}) ist „{text}“");
             // Neue Schlüssel ohne Import zeigen sich selbst (Steam-Prüfung 07.12.: „VOICE_PTT_TOGGLE“ in der Lobby).
-            foreach (var key in new[] { "VOICE_PTT_TOGGLE", "CLUB_SNITCHED", "TIMELINE_VERDICT", "AWAY_TOILET", "SAFETY_KICK", "HUD_POSTPONED" })
+            foreach (var key in new[] { "VOICE_PTT_TOGGLE", "CLUB_SNITCHED", "TIMELINE_VERDICT", "AWAY_TOILET", "SAFETY_KICK", "HUD_POSTPONED", "NETLOG_EXPORT" })
                 if (Tr(key) == key) _errors.Add($"Text {key} ({locale}) fehlt, Übersetzung neu importieren");
         }
     }

@@ -212,6 +212,10 @@ public partial class MatchHud : CanvasLayer
         {
             var vips = string.Join(", ", v.Vips.Select(id => NameOf(v, id)));
             _center.AddChild(Text(string.Format(Tr("HUD_VIP"), vips), 26, bold: true));
+            // Verbindungs-Log (4.2) nur, wenn es eine Netzpartie war; gegen Bots gibt es keine Verbindungen.
+            if (_match.Networked)
+                _center.AddChild(Action("export_netlog", Tr("NETLOG_EXPORT"),
+                    () => _error.Text = string.Format(Tr("NETLOG_SAVED"), Diagnostics.NetLog.Export(openFolder: true))));
             return;
         }
 

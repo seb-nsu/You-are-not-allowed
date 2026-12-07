@@ -14,6 +14,7 @@ public partial class Game : Node
 
     public override void _ExitTree()
     {
+        Diagnostics.NetLog.SaveLast();
         if (Current == this) Current = null;
     }
 

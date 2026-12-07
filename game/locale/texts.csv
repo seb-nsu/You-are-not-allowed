@@ -59,6 +59,8 @@ SAFETY_MUTE,Stumm,Mute
 SAFETY_UNMUTE,Laut,Unmute
 SAFETY_REPORT,Melden…,Report…
 SAFETY_KICK,Rauswerfen,Kick
+NETLOG_EXPORT,Verbindungs-Log speichern,Save connection log
+NETLOG_SAVED,Gespeichert: {0},Saved: {0}
 SAFETY_KICKED,Der Host hat dich rausgeworfen.,The host kicked you out.
 LOBBY_TITLE,Lobby,Lobby
 LOBBY_ID,Lobby-ID,Lobby ID

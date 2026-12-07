@@ -359,7 +359,7 @@ Host-Migration, Reconnect und der eigene Clip-Exporter sind laut Konzept bewusst
 | # | Aufgabe | Wer | Was genau wird benötigt | Ab wann |
 | :--- | :--- | :--- | :--- | :--- |
 | 4.1 | Steam Playtest einrichten, Build-Upload per `steamcmd` aus der CI | **S** (Steamworks), **C** (Skript) | Build-Account als GitHub-Secret | nach M3 |
-| 4.2 | Verbindungs-Telemetrie ohne Server: Abbruchgrund lokal protokollieren, Spieler können Bericht exportieren | **C** | – | vor 4.3 |
+| 4.2 | Verbindungs-Telemetrie ohne Server: Abbruchgrund lokal protokollieren, Spieler können Bericht exportieren | **C** | – | vor 4.3 · **umgesetzt 07.12.2026**, siehe PROTOTYP.md |
 | 4.3 | Offener Test mit Streamern und Discord-Community | **S + E** | Discord-Server, Streamer-Kontakte | nach 4.1 |
 | 4.4 | Fixes nach Auswertung | **C** | Berichte | laufend |
 
