@@ -6,7 +6,8 @@
 
 Die Karten kommen aus game/data/decks/ und game/data/clubs/. Ausgeteilt wird nach Konzept 3 und 6.2:
 Rundenzahl = Spieler (ab 6 Spielern „Kurze Nacht“ mit höchstens 5 Runden, E-01), Akte wie core/Match/NightPlan,
-Club wechselt jede Runde (E-05), Auftrag = Bann + Pflicht ohne Ausschluss (wie core/Cards/Bouncer.Compatible).
+Club wechselt jede Runde unter den 5 Start-Clubs aus E-07 (E-05), Aufträge, die der Club ausschließt, fallen weg.
+Kartenformat: docs/cards/FORMAT.md.
 In der Partie-Datei steht pro Runde, was die Spielleitung wem per Direktnachricht schickt.
 Spielleiter-Bogen mit Ablauf und Punkte-Zettel: docs/cards/PAPIERTEST.md.
 """
@@ -27,10 +28,14 @@ DECKS = [
     ("roles", "Rolle", "#e0457b", "offen"),
     ("excuses", "Ausrede", "#f2a33a", "offen"),
     ("secret_goals", "Geheimziel", "#3fa36b", "nur für dich"),
-    ("bouncer_rules", "Türsteher", "#2f6fd6", "nur Türsteher"),
+    ("bouncer_orders", "Auftrag", "#2f6fd6", "nur Türsteher"),
     ("jokers", "Joker", "#8a4fd8", "verdeckt bis zur Zündung"),
     ("clubs", "Club", "#222222", "Neonschild"),
 ]
+
+# E-07: Clubs zum Start, aus ihnen wählt das Austeilen.
+START_CLUBS = ["club.techno_bunker", "club.senior_tea_dance", "club.space_lounge", "club.zoo_after_hours",
+               "club.secret_cellar"]
 
 # Geheimbund-Keller: Codewort und der Hinweis, der auf einer Rolle steckt.
 CODEWOERTER = [
@@ -44,7 +49,8 @@ CODEWOERTER = [
 
 def load(name: str) -> list[dict]:
     path = DATA / ("clubs/clubs.json" if name == "clubs" else f"decks/{name}.json")
-    return json.loads(path.read_text(encoding="utf-8"))["cards"]
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return data.get("cards") or data.get("clubs") or []
 
 
 def t(card: dict, field: str = "text") -> str:
@@ -72,16 +78,16 @@ body { font-family: "Segoe UI", system-ui, sans-serif; margin: 0; }
 
 def karte_html(card: dict, label: str, farbe: str, sicht: str) -> str:
     e = html.escape
-    kind = card.get("kind")
-    if kind:
-        label = f"{label} · {'Bann' if kind == 'ban' else 'Pflicht'}"
-    if card.get("chaos"):
-        label = "Chaos"
     teile = [f'<div class="karte"><div class="kopf" style="background:{farbe}">{e(label)}<small>{e(sicht)}</small></div>']
-    if t(card, "name"):
-        teile.append(f'<div class="name">{e(t(card, "name"))}</div>')
-    teile.append(f'<div class="text">{e(t(card))}</div>')
-    cues = (card.get("cues") or {}).get(LANG)
+    titel = t(card, "title") or t(card, "name")
+    if titel:
+        teile.append(f'<div class="name">{e(titel)}</div>')
+    if "ban" in card:
+        teile.append(f'<div class="text"><b>Bann:</b> {e(card["ban"]["text"][LANG])}<br><br>'
+                     f'<b>Pflicht:</b> {e(card["duty"]["text"][LANG])}</div>')
+    else:
+        teile.append(f'<div class="text">{e(t(card) or t(card, "rule"))}</div>')
+    cues = (card.get("emergency") or {}).get(LANG)
     if cues:
         teile.append('<ol class="cues">' + "".join(f"<li>{e(c)}</li>" for c in cues) + "</ol>")
     tags = " · ".join(card.get("tags") or [])
@@ -120,17 +126,20 @@ def plaedoyer(spieler: int) -> tuple[int, int]:
     return (45, 2) if spieler <= 6 else (35, 2)
 
 
-def vertraeglich(ban: dict, must: dict, club: str) -> bool:
-    ex_b, ex_m = set(ban.get("excludes") or []), set(must.get("excludes") or [])
-    return must["id"] not in ex_b and ban["id"] not in ex_m and club not in ex_b and club not in ex_m
+def erlaubt(order: dict, club: dict) -> bool:
+    return not set(order.get("tags") or []) & set(club.get("excludes_order_tags") or [])
+
+
+def auftrag(order: dict) -> str:
+    return f"Bann: {order['ban']['text'][LANG]} Pflicht: {order['duty']['text'][LANG]}"
 
 
 def partie(spieler: int, seed: int, namen: list[str] | None) -> Path:
     rng = random.Random(seed)
     namen = namen or [f"Spieler {i + 1}" for i in range(spieler)]
     rollen, ausreden, ziele = load("roles"), load("excuses"), load("secret_goals")
-    regeln, joker_deck, clubs = load("bouncer_rules"), load("jokers"), load("clubs")
-    chaos = [j for j in joker_deck if j.get("chaos")]
+    auftraege, joker_deck = load("bouncer_orders"), load("jokers")
+    clubs = [c for c in load("clubs") if c["id"] in START_CLUBS]
     runden = min(spieler, 5) if spieler >= 6 else spieler
     sek, rein = plaedoyer(spieler)
     tuer = rng.sample(namen, spieler)[:runden]
@@ -145,7 +154,7 @@ def partie(spieler: int, seed: int, namen: list[str] | None) -> Path:
         if not stapel:
             stapel = rng.sample(joker_deck, len(joker_deck))
         j = stapel.pop()
-        z.append(f"- **{n}:** {t(j, 'name')}. {t(j)}")
+        z.append(f"- **{n}:** {t(j, 'title')}. {t(j)}")
 
     for r in range(1, runden + 1):
         club = club_folge[(r - 1) % len(club_folge)]
@@ -153,16 +162,13 @@ def partie(spieler: int, seed: int, namen: list[str] | None) -> Path:
         tw = tuer[r - 1]
         gaeste = [n for n in namen if n != tw]
         rng.shuffle(gaeste)
-        paare = [(b, m) for b in regeln if b["kind"] == "ban" for m in regeln
-                 if m["kind"] == "must" and vertraeglich(b, m, club["id"])]
-        ban, must = rng.choice(paare)
-        andere = [p for p in paare if p != (ban, must)]
-        koeder = rng.sample(andere, 2)
-        tipps = [(ban, must)] + koeder
+        moeglich = [o for o in auftraege if erlaubt(o, club)]
+        order = rng.choice(moeglich)
+        tipps = [order] + rng.sample([o for o in moeglich if o is not order], 2)
         rng.shuffle(tipps)
         pool = rollen
         if club["id"] == "club.zoo_after_hours":
-            tiere = [c for c in rollen if "tier" in (c.get("tags") or [])]
+            tiere = [c for c in rollen if "animal" in (c.get("tags") or [])]
             pool = tiere if len(tiere) >= len(gaeste) else rollen
         r_rollen = rng.sample(pool, len(gaeste))
         r_ausreden = rng.sample(ausreden, 2 * len(gaeste))
@@ -171,9 +177,9 @@ def partie(spieler: int, seed: int, namen: list[str] | None) -> Path:
         code_gast = rng.randrange(len(gaeste)) if code else -1
 
         z += ["", f"## Runde {r} · {a} · Club: {t(club, 'name')}", "",
-              f"Neonschild: „{t(club)}“", "",
+              f"Neonschild: {t(club, 'rule')}", "",
               f"Reihenfolge in der Schlange: {', '.join(gaeste)}", "",
-              f"**An {tw} (Türsteher), geheim:** Bann: {t(ban)} Pflicht: {t(must)}"]
+              f"**An {tw} (Türsteher), geheim:** {auftrag(order)}"]
         if code:
             z.append(f"  Codewort für den Geheimbund-Keller: **{code[0]}**")
         if a.startswith("Peak"):
@@ -182,18 +188,18 @@ def partie(spieler: int, seed: int, namen: list[str] | None) -> Path:
         for i, g in enumerate(gaeste):
             e1, e2 = r_ausreden[2 * i], r_ausreden[2 * i + 1]
             zeile = (f"- **An {g}:** Rolle (offen): {t(r_rollen[i])}. Wähle eine Ausrede: "
-                     f"A) {t(e1)} [{' / '.join(e1['cues'][LANG])}] oder B) {t(e2)} [{' / '.join(e2['cues'][LANG])}]. "
+                     f"A) {t(e1)} [{' / '.join(e1['emergency'][LANG])}] oder B) {t(e2)} [{' / '.join(e2['emergency'][LANG])}]. "
                      f"Geheimziel (nur du): {t(r_ziele[i])}")
             if i == code_gast:
                 zeile += f" Hinweis aufs Codewort: „{code[1]}“."
             if a.startswith("Afterhour"):
-                c = rng.choice(chaos)
-                zeile += f" Chaos-Karte für diese Runde: {t(c, 'name')}. {t(c)}"
+                c = rng.choice(joker_deck)
+                zeile += f" Chaos-Karte für diese Runde: {t(c, 'title')}. {t(c)}"
             z.append(zeile)
         z += ["", "Auftrag raten (abgewiesene Gäste wählen eins davon):", ""]
-        for k, (b, m) in enumerate(tipps, 1):
-            z.append(f"{k}. {t(b)} + {t(m)}")
-        richtig = tipps.index((ban, must)) + 1
+        for k, o in enumerate(tipps, 1):
+            z.append(f"{k}. {auftrag(o)}")
+        richtig = tipps.index(order) + 1
         z += ["", f"<details><summary>Lösung</summary>Nummer {richtig}</details>"]
 
     OUT.mkdir(parents=True, exist_ok=True)

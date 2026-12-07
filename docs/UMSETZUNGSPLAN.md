@@ -137,8 +137,8 @@ you-are-not-allowed/
 ├─ game/
 │  ├─ project.godot, KommstHierNichtRein.csproj/.sln, export_presets.cfg, Directory.Build.targets
 │  ├─ addons/                  godot_ai, gdUnit4, AsepriteWizard
-│  ├─ data/decks/              rollen.json, ausreden.json, geheimziele.json, auftraege.json, joker.json (je mit de/en)
-│  ├─ data/clubs/              clubs.json
+│  ├─ data/decks/              roles.json, excuses.json, secret_goals.json, bouncer_orders.json, jokers.json, tags.json (je mit de/en)
+│  ├─ data/clubs/              clubs.json (Format: docs/cards/FORMAT.md)
 │  ├─ scenes/                  Game.tscn (eine 3D-Hauptszene: Clubstraße), Menü, Lobby
 │  ├─ src/
 │  │  ├─ Boot/                 Start, Testzugang (RunScript)
@@ -160,6 +160,8 @@ you-are-not-allowed/
 ├─ tools/
 │  ├─ setup-cloud.sh, install-tools.ps1/.sh, test.ps1/.sh, spieltests.ps1/.sh, godot-finden.*
 │  ├─ gltfpack.ps1/.sh
+│  ├─ karten_linter.py         Duplikate, Textlänge, Marken-/Promi-Warnung, Ausschluss-Tags (Konzept 13.7)
+│  ├─ karten_tabelle.py        Lesefassung und CSV der Karten
 │  ├─ karten_sprache.py        Sprachprüfung der Kartentexte (humanizer-de, Hunspell, /humanizer-Regeln)
 │  ├─ karten_druck.py          Druckfassung und ausgeteilte Partie für den Papier-Test
 │  └─ blockbench/              Skripte für Blockouts (Muster aus Two)
@@ -169,7 +171,7 @@ you-are-not-allowed/
    ├─ SETUP.md, WERKZEUGE.md, PROTOTYP.md
    ├─ ART-BIBLE.md, art/       Palette (32 Neonfarben), Avatar-Maße, Socket-Namen
    ├─ ASSETS.md, KI-OFFENLEGUNG.md, ki-protokoll.csv
-   ├─ karten/                  Papier-Test-Karten, Schreibrichtlinien
+   ├─ cards/                   FORMAT.md (Kartenformat), SCHREIBEN.md (Schreibregeln, Humanizer-Prüfung)
    ├─ playtests/               Ablauf, Fragebogen, Berichte
    └─ review/                  Arbeitspakete C-xx und S-xx
 ```
@@ -225,7 +227,13 @@ flowchart LR
 | 0.8 | **Repo-Sichtbarkeit klären:** Das Repo ist zurzeit **öffentlich**. Für Konzept und Karten vor dem Start eher privat stellen (wie die anderen Spiel-Repos) | **S** | GitHub-Einstellungen | sofort |
 | 0.9 | Steamworks-Partnerkonto beantragen (falls nicht schon für Two vorhanden; dann nur zweite App-Gebühr) | **S + E** | partner.steamgames.com, 100 $ je App | sofort |
 
-**Stand 07.12.2026:** 0.1, 0.2, 0.5 und 0.6 (Shader, ohne Palette) sind umgesetzt: Gerüst aus Vorlage und Two, CI, Cloud-Setup, Steamworks.NET, Smoke- und Godot-Test. 0.7 ist umgesetzt: Kartenformat in `core/Cards/`, der Linter läuft als xUnit-Test statt als `karten_linter.py` und damit schon in den Core-Tests; dazu die Sprachprüfung `tools/karten_sprache.py` als CI-Bericht. Offen: 0.3, 0.4 (Klon auf dem PC), 0.8, 0.9.
+**Stand 07.12.2026:** 0.1, 0.2, 0.5 und 0.6 (Shader, ohne Palette) sind umgesetzt: Gerüst aus Vorlage und Two, CI, Cloud-Setup, Steamworks.NET, Smoke- und Godot-Test. Offen: 0.3, 0.8, 0.9.
+
+**Stand 07.12.2026 (2):** 0.4 erledigt (Klon unter `projekte\you-are-not-allowed`, Addons im Repo). 0.7 umgesetzt:
+Kartenformat (`docs/cards/FORMAT.md`), Laden und Prüfen in `core/Cards`, automatische Tag-Prüfung der Aufträge in
+`core/Rules/OrderCheck.cs`, `tools/karten_linter.py` als erster Schritt im CI-Job „Core-Tests“, Spiel lädt die
+Karten aus `res://data/` (Smoke-Test prüft das auch im Export). Dazu die Sprachprüfung `tools/karten_sprache.py`
+(humanizer-de, Hunspell, /humanizer-Regeln) als nicht blockierender CI-Bericht.
 
 **Abnahme M0:** `main` baut grün in GitHub Actions (Windows + Linux), Claude kann in der Cloud `dotnet test` und headless Godot ausführen, Sebastian kann ein Build-Artefakt starten und sieht die leere Clubstraße.
 
@@ -243,7 +251,11 @@ flowchart LR
 | 0P.4 | 30-minütige Discord-Runde mit 4–5 Freunden; mitprüfen: Bann+Pflicht, Live-Wetten, Peak-Punkte (E-03), Beschwerde (E-04) | **S + E** | 4–5 Mitspieler, Discord | nach 0P.3 |
 | 0P.5 | Auswertung und Regel-Anpassungen in `docs/konzept.md` eintragen | **C + S** | Notizen von Sebastian | nach 0P.4 |
 
-**Stand 07.12.2026:** 0P.1 und 0P.3 sind umgesetzt: 42 Rollen, 40 Ausreden, 20 Geheimziele, 20 Türsteher-Regeln, 6 Joker/Chaos-Karten und 5 Clubs als Entwurf, sprachlich geprüft. Druckfassung und Austeilen mit `tools/karten_druck.py`, Spielleiter-Bogen in `docs/cards/PAPIERTEST.md`. Als Nächstes 0P.2 (Sebastian formuliert final).
+**Stand 07.12.2026:** 0P.1 als Entwurf fertig: 40 Rollen, 40 Ausreden mit je 3 Notfall-Stichworten, 20 Geheimziele,
+15 Aufträge, 6 Joker, 8 Clubs, alles DE/EN in `game/data/`, geprüft mit Karten-Linter, humanizer-de und dem
+englischen Humanizer (`docs/cards/SCHREIBEN.md`). 0P.3 umgesetzt: `tools/karten_tabelle.py` erzeugt Lesefassung und
+Tabelle, `tools/karten_druck.py` Druckkarten (A4, 3×3) und eine ausgeteilte Partie, Spielleiter-Bogen in
+`docs/cards/PAPIERTEST.md`. Als Nächstes 0P.2 (**S**).
 
 **Abnahme MP:** Die Gruppe will von sich aus eine zweite Partie, und auch Stille kommen ins Reden. E-03 und E-04 sind entschieden.
 

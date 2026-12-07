@@ -1,6 +1,6 @@
 name: CI
 
-# Aufbau aus Two behind the wheel (Spiele-Basis, 07.12.2026): Kern-Tests mit Abdeckung, Godot-Import und C#-Build,
+# Aufbau aus Two behind the wheel (Spiele-Basis, 07.12.2026): Karten-Linter, Kern-Tests mit Abdeckung, Godot-Import und C#-Build,
 # Godot-Tests, Headless-Spieltests, bei Push auf main Export Windows/Linux. Godot-Version steht in .godot-version.
 
 on:
@@ -41,6 +41,10 @@ jobs:
           path: ~/.nuget/packages
           key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'game/Directory.Build.targets') }}
           restore-keys: nuget-${{ runner.os }}-
+      - name: Karten-Linter (game/data, Umsetzungsplan 0.7)
+        run: |
+          python3 tools/karten_linter.py
+          python3 -m unittest discover -s tools -p "test_*.py"
       - name: Unit-Tests mit Abdeckung
         run: dotnet test tests/KommstHierNichtRein.Core.Tests --logger "console;verbosity=normal" --collect:"XPlat Code Coverage" --results-directory coverage
       - name: Abdeckung auswerten (Schwelle 85 %)

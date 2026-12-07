@@ -5,15 +5,16 @@ Umsetzungsplan 0P.3 und 0P.4. Ziel: in 30 Minuten mit 4 bis 5 Leuten herausfinde
 ## Vorbereitung
 
 1. Partie austeilen: `python3 tools/karten_druck.py --spieler 5 --seed 1 --namen "Anna,Ben,Cem,Dana,Eli"`. Das schreibt `build/papiertest/partie-5-1.md` (wer welche Karten bekommt, Runde für Runde) und `build/papiertest/karten.html` (alle Karten zum Ausdrucken, 3×3 pro A4-Seite, im Browser mit Strg+P).
-2. Die Spielleitung spielt am besten nicht mit, weil sie alle geheimen Karten sieht. Spielt sie doch mit, liest sie nur die eigene Zeile und lässt jemand anderen die Lösung prüfen.
-3. Vor jeder Runde die Zeilen „An …“ per Direktnachricht verschicken. Rolle und gewählte Ausrede sind offen, Geheimziel und Auftrag bleiben geheim.
-4. Einen Timer bereithalten (Handy reicht) und eine Punkteliste (Tabelle unten).
+2. Zum Lesen und Überarbeiten der Texte gibt es zusätzlich `tools/karten_tabelle.py` (Lesefassung oder CSV).
+3. Die Spielleitung spielt am besten nicht mit, weil sie alle geheimen Karten sieht. Spielt sie doch mit, liest sie nur die eigene Zeile und lässt jemand anderen die Lösung prüfen.
+4. Vor jeder Runde die Zeilen „An …“ per Direktnachricht verschicken. Rolle und gewählte Ausrede sind offen, Geheimziel und Auftrag bleiben geheim.
+5. Einen Timer bereithalten (Handy reicht) und eine Punkteliste (Tabelle unten).
 
 ## Eine Partie
 
 - So viele Runden wie Spieler, jeder ist einmal Türsteher. Ab 6 Spielern höchstens 5 Runden („Kurze Nacht“, E-01).
 - Akte: Die letzte Runde ist die Afterhour. Davor kommt die Peak-Time mit ⌊(N−1)/2⌋ Runden, der Rest ist Warm-up. Bei 5 Spielern also Warm-up, Warm-up, Peak, Peak, Afterhour.
-- Der Club wechselt jede Runde (E-05). Sein Neonschild gilt für alle.
+- Der Club wechselt jede Runde unter den 5 Start-Clubs (E-05, E-07). Sein Neonschild gilt für alle. Aufträge, die nicht zum Club passen, teilt das Skript dort nicht aus.
 - Jeder hat zu Beginn einen Joker und zündet ihn einmal pro Partie. In der Afterhour bekommt jeder Gast zusätzlich eine Chaos-Karte nur für diese Runde.
 
 ## Eine Runde
@@ -29,7 +30,7 @@ Umsetzungsplan 0P.3 und 0P.4. Ziel: in 30 Minuten mit 4 bis 5 Leuten herausfinde
 ## Der Auftrag des Türstehers
 
 - Er hat immer eine Bann-Regel und eine Pflicht-Regel.
-- Regeln über die Rolle (Tier, Hut, Brille, Uniform) prüft die Spielleitung anhand der Rollenkarten.
+- Regeln über die Rolle (Tier, Hut, Brille, Uniform und weitere Tags aus `game/data/decks/tags.json`) prüft die Spielleitung anhand der Rollenkarten. Die Tags stehen klein unten auf jeder Rollenkarte.
 - Regeln über Gesagtes („Niemand, der bitte sagt“) prüft die Gruppe nach dem Aufdecken.
 - Gab es keinen Gast, auf den die Pflicht-Regel passt, gilt sie als erfüllt.
 - Bricht der Türsteher eine Regel: „Gefeuert!“, 0 Türsteher-Punkte in dieser Runde.

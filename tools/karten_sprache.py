@@ -44,15 +44,18 @@ SONDERN = re.compile(r"\bnicht (nur |bloß |einfach )?[^.,;]{1,40},? sondern\b",
 
 
 def texte() -> list[tuple[str, str, str]]:
-    """(Karten-ID, Feld, Text) für alle deutschen Texte."""
+    """(Karten-ID, Feld, Text) für alle deutschen Texte (Format: docs/cards/FORMAT.md)."""
     out = []
     for f in sorted(list((DATA / "decks").glob("*.json")) + list((DATA / "clubs").glob("*.json"))):
         deck = json.loads(f.read_text(encoding="utf-8"))
-        for c in deck["cards"]:
-            if "name" in c:
-                out.append((c["id"], "Name", c["name"].get("de", "")))
-            out.append((c["id"], "Text", c["text"].get("de", "")))
-            for i, cue in enumerate(c.get("cues", {}).get("de", []), 1):
+        for c in deck.get("cards") or deck.get("clubs") or []:  # tags.json hat keine Karten
+            for feld, name in (("title", "Titel"), ("name", "Name"), ("text", "Text"), ("rule", "Regel")):
+                if isinstance(c.get(feld), dict):
+                    out.append((c["id"], name, c[feld].get("de", "")))
+            for teil, name in (("ban", "Bann"), ("duty", "Pflicht")):
+                if isinstance(c.get(teil), dict):
+                    out.append((c["id"], name, c[teil]["text"].get("de", "")))
+            for i, cue in enumerate((c.get("emergency") or {}).get("de", []), 1):
                 out.append((c["id"], f"Stichwort {i}", cue))
     return out
 

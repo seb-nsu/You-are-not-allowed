@@ -23,6 +23,11 @@ function Run([string]$exe, [string[]]$arguments) {
 }
 
 if ($what -in @('alle', 'komplett', 'core')) {
+    Write-Host '>> Karten-Linter'
+    # Python 3: Windows-Launcher py, sonst python3/python (der Store-Platzhalter python.exe startet nichts)
+    $py = if (Get-Command py -ErrorAction SilentlyContinue) { @('py', '-3') } elseif (Get-Command python3 -ErrorAction SilentlyContinue) { @('python3') } else { @('python') }
+    Run $py[0] (@($py | Select-Object -Skip 1) + @((Join-Path $root 'tools/karten_linter.py')))
+    Run $py[0] (@($py | Select-Object -Skip 1) + @('-m', 'unittest', 'discover', '-s', (Join-Path $root 'tools'), '-p', 'test_*.py'))
     Write-Host '>> Core-Tests'
     Run 'dotnet' @('test', (Join-Path $root 'tests/KommstHierNichtRein.Core.Tests'))
 }

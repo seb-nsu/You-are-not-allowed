@@ -1,51 +1,60 @@
 {
-  "deck": "clubs",
-  "version": 1,
-  "cards": [
+  "clubs": [
     {
       "id": "club.techno_bunker",
-      "name": {
-        "de": "Techno-Bunker"
-      },
-      "text": {
-        "de": "Der Türsteher sagt pro Gast höchstens drei Wörter."
-      }
+      "name": { "de": "Techno-Bunker", "en": "Techno Bunker" },
+      "rule": { "de": "Der Türsteher sagt pro Gast höchstens drei Wörter.", "en": "The bouncer says three words per guest, tops." },
+      "excludes_order_tags": ["bouncer_talks"],
+      "prototype": true
     },
     {
-      "id": "club.seniors_tea",
-      "name": {
-        "de": "Seniorentanztee"
-      },
-      "text": {
-        "de": "Hier wird gesiezt. Wer duzt, wird gemeldet."
-      }
+      "id": "club.senior_tea_dance",
+      "name": { "de": "Seniorentanztee", "en": "Senior Tea Dance" },
+      "rule": { "de": "Hier wird gesiezt. Wer duzt, wird verpetzt.", "en": "Sir or madam only. Get too familiar and you get reported." },
+      "excludes_order_tags": ["address_du"],
+      "prototype": true
     },
     {
       "id": "club.space_lounge",
-      "name": {
-        "de": "Raumstation-Lounge"
-      },
-      "text": {
-        "de": "Jeder Satz endet mit „Over“."
-      }
+      "name": { "de": "Raumstation-Lounge", "en": "Space Station Lounge" },
+      "rule": { "de": "Jeder Satz endet mit „Over“.", "en": "Every sentence ends with \"over\"." },
+      "excludes_order_tags": [],
+      "prototype": true
     },
     {
       "id": "club.zoo_after_hours",
-      "name": {
-        "de": "Zoo nach Feierabend"
-      },
-      "text": {
-        "de": "Alle Rollen kommen aus dem Tier-Deck. Tiergeräusche sind erwünscht."
-      }
+      "name": { "de": "Zoo nach Feierabend", "en": "Zoo After Hours" },
+      "rule": { "de": "Alle Gäste sind Tiere. Tiergeräusche sind ausdrücklich erwünscht.", "en": "Every guest is an animal. Animal noises strongly encouraged." },
+      "excludes_order_tags": ["bans_animals"],
+      "prototype": false
     },
     {
       "id": "club.secret_cellar",
-      "name": {
-        "de": "Geheimbund-Keller"
-      },
-      "text": {
-        "de": "Auf einer Rolle steckt ein Hinweis aufs Codewort. Wer es sagt, darf sofort rein."
-      }
+      "name": { "de": "Geheimbund-Keller", "en": "Secret Society Cellar" },
+      "rule": { "de": "Eine Rollenkarte verrät das Codewort. Wer es sagt, ist sofort drin.", "en": "One role card hides the password. Say it and you're in." },
+      "excludes_order_tags": [],
+      "prototype": false
+    },
+    {
+      "id": "club.wedding",
+      "name": { "de": "Hochzeitsfeier", "en": "Wedding Reception" },
+      "rule": { "de": "Jeder Gast behauptet, mit dem Brautpaar verwandt zu sein.", "en": "Every guest claims to be related to the happy couple." },
+      "excludes_order_tags": [],
+      "prototype": false
+    },
+    {
+      "id": "club.kids_party",
+      "name": { "de": "Kindergeburtstag", "en": "Kid's Birthday Party" },
+      "rule": { "de": "Keine Wörter mit mehr als drei Silben.", "en": "No words longer than three syllables." },
+      "excludes_order_tags": ["long_words"],
+      "prototype": false
+    },
+    {
+      "id": "club.superhero_bar",
+      "name": { "de": "Superheldenbar", "en": "Superhero Bar" },
+      "rule": { "de": "Jeder Gast hat eine nutzlose Superkraft und muss sie vorführen.", "en": "Every guest has a useless superpower and has to show it off." },
+      "excludes_order_tags": [],
+      "prototype": false
     }
   ]
 }

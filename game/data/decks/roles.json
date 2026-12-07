@@ -1,357 +1,46 @@
 {
   "deck": "roles",
-  "version": 1,
+  "status": "Entwurf 0P.1 (Claude), finale Texte von Sebastian",
   "cards": [
-    {
-      "id": "role.penguin_tux",
-      "text": {
-        "de": "Pinguin im Smoking"
-      },
-      "tags": [
-        "tier"
-      ]
-    },
-    {
-      "id": "role.tired_vampire",
-      "text": {
-        "de": "Übermüdeter Vampir"
-      },
-      "tags": []
-    },
-    {
-      "id": "role.grandma_walker",
-      "text": {
-        "de": "Deine eigene Oma mit Rollator"
-      },
-      "tags": []
-    },
-    {
-      "id": "role.builder_afterwork",
-      "text": {
-        "de": "Bauarbeiter im Feierabend"
-      },
-      "tags": [
-        "uniform",
-        "hut"
-      ]
-    },
-    {
-      "id": "role.astronaut_landed",
-      "text": {
-        "de": "Astronaut, gerade gelandet"
-      },
-      "tags": [
-        "uniform"
-      ]
-    },
-    {
-      "id": "role.rattling_knight",
-      "text": {
-        "de": "Ritter, der bei jedem Schritt scheppert"
-      },
-      "tags": []
-    },
-    {
-      "id": "role.pirate_parrot",
-      "text": {
-        "de": "Pirat mit Holzbein und Papagei"
-      },
-      "tags": [
-        "tier",
-        "hut"
-      ]
-    },
-    {
-      "id": "role.wrong_wedding",
-      "text": {
-        "de": "Hochzeitsgast auf der falschen Hochzeit"
-      },
-      "tags": []
-    },
-    {
-      "id": "role.pizza_courier",
-      "text": {
-        "de": "Pizzabote mit einer Pizza, die keiner wollte"
-      },
-      "tags": [
-        "uniform",
-        "hut"
-      ]
-    },
-    {
-      "id": "role.raccoon_coat",
-      "text": {
-        "de": "Waschbär im Trenchcoat"
-      },
-      "tags": [
-        "tier"
-      ]
-    },
-    {
-      "id": "role.dino_suit",
-      "text": {
-        "de": "Dinosaurier im Ganzkörperkostüm"
-      },
-      "tags": [
-        "tier"
-      ]
-    },
-    {
-      "id": "role.tooth_fairy",
-      "text": {
-        "de": "Zahnfee im Nebenjob"
-      },
-      "tags": []
-    },
-    {
-      "id": "role.caretaker_keys",
-      "text": {
-        "de": "Hausmeister mit riesigem Schlüsselbund"
-      },
-      "tags": [
-        "uniform"
-      ]
-    },
-    {
-      "id": "role.ring_light",
-      "text": {
-        "de": "Influencer mit Ringlicht"
-      },
-      "tags": []
-    },
-    {
-      "id": "role.librarian_first",
-      "text": {
-        "de": "Bibliothekarin auf ihrer ersten Party"
-      },
-      "tags": [
-        "brille"
-      ]
-    },
-    {
-      "id": "role.detective_magnifier",
-      "text": {
-        "de": "Detektiv mit Lupe"
-      },
-      "tags": [
-        "hut"
-      ]
-    },
-    {
-      "id": "role.chef_spatula",
-      "text": {
-        "de": "Koch mit Pfannenwender"
-      },
-      "tags": [
-        "uniform",
-        "hut"
-      ]
-    },
-    {
-      "id": "role.yoga_teacher",
-      "text": {
-        "de": "Tiefenentspannter Yogalehrer"
-      },
-      "tags": []
-    },
-    {
-      "id": "role.loose_mummy",
-      "text": {
-        "de": "Mumie, leicht ausgefranst"
-      },
-      "tags": []
-    },
-    {
-      "id": "role.clown_offduty",
-      "text": {
-        "de": "Clown nach Dienstschluss"
-      },
-      "tags": []
-    },
-    {
-      "id": "role.firefighter_helmet",
-      "text": {
-        "de": "Feuerwehrmann mit Helm"
-      },
-      "tags": [
-        "uniform",
-        "hut"
-      ]
-    },
-    {
-      "id": "role.runaway_chicken",
-      "text": {
-        "de": "Huhn auf der Flucht"
-      },
-      "tags": [
-        "tier"
-      ]
-    },
-    {
-      "id": "role.mayor_chain",
-      "text": {
-        "de": "Bürgermeister mit Amtskette"
-      },
-      "tags": []
-    },
-    {
-      "id": "role.chimney_sweep",
-      "text": {
-        "de": "Schornsteinfeger mit Zylinder"
-      },
-      "tags": [
-        "uniform",
-        "hut"
-      ]
-    },
-    {
-      "id": "role.socks_sandals",
-      "text": {
-        "de": "Tourist mit Sonnenbrille und Socken in Sandalen"
-      },
-      "tags": [
-        "brille"
-      ]
-    },
-    {
-      "id": "role.shrunk_hero",
-      "text": {
-        "de": "Superheld mit eingelaufenem Kostüm"
-      },
-      "tags": []
-    },
-    {
-      "id": "role.garden_gnome",
-      "text": {
-        "de": "Gartenzwerg in Lebensgröße"
-      },
-      "tags": [
-        "hut"
-      ]
-    },
-    {
-      "id": "role.double_shift",
-      "text": {
-        "de": "Krankenpfleger nach der Doppelschicht"
-      },
-      "tags": [
-        "uniform"
-      ]
-    },
-    {
-      "id": "role.opera_singer",
-      "text": {
-        "de": "Opernsänger, der nur singend sprechen kann"
-      },
-      "tags": []
-    },
-    {
-      "id": "role.shark_floaties",
-      "text": {
-        "de": "Hai mit Schwimmflügeln"
-      },
-      "tags": [
-        "tier"
-      ]
-    },
-    {
-      "id": "role.mail_carrier",
-      "text": {
-        "de": "Postbotin mit einem Paket für den Club"
-      },
-      "tags": [
-        "uniform",
-        "hut"
-      ]
-    },
-    {
-      "id": "role.ballerina_boots",
-      "text": {
-        "de": "Ballerina in Gummistiefeln"
-      },
-      "tags": []
-    },
-    {
-      "id": "role.magician_no_rabbit",
-      "text": {
-        "de": "Zauberer, dem der Hase abgehauen ist"
-      },
-      "tags": [
-        "hut"
-      ]
-    },
-    {
-      "id": "role.diver_full_gear",
-      "text": {
-        "de": "Taucher in voller Ausrüstung"
-      },
-      "tags": [
-        "brille"
-      ]
-    },
-    {
-      "id": "role.viking_horns",
-      "text": {
-        "de": "Wikinger mit Hörnerhelm"
-      },
-      "tags": [
-        "hut"
-      ]
-    },
-    {
-      "id": "role.three_glasses",
-      "text": {
-        "de": "Professorin mit drei Brillen auf der Stirn"
-      },
-      "tags": [
-        "brille"
-      ]
-    },
-    {
-      "id": "role.polar_bear_trunks",
-      "text": {
-        "de": "Eisbär in Badehose"
-      },
-      "tags": [
-        "tier"
-      ]
-    },
-    {
-      "id": "role.kids_in_coat",
-      "text": {
-        "de": "Zwei Kinder in einem langen Mantel"
-      },
-      "tags": [
-        "hut"
-      ]
-    },
-    {
-      "id": "role.loose_robot",
-      "text": {
-        "de": "Roboter mit Wackelkontakt"
-      },
-      "tags": []
-    },
-    {
-      "id": "role.hotdog_mascot",
-      "text": {
-        "de": "Verschwitztes Würstchen-Maskottchen"
-      },
-      "tags": []
-    },
-    {
-      "id": "role.silent_monk",
-      "text": {
-        "de": "Mönch mit Schweigegelübde"
-      },
-      "tags": []
-    },
-    {
-      "id": "role.fortune_teller",
-      "text": {
-        "de": "Wahrsagerin mit Glaskugel"
-      },
-      "tags": []
-    }
+    { "id": "role.penguin_tux", "text": { "de": "Pinguin im Smoking", "en": "Penguin in a tuxedo" }, "tags": ["animal", "fancy"], "props": { "body": "penguin", "accessory": "bow_tie" }, "stream_safe": true },
+    { "id": "role.tired_vampire", "text": { "de": "Übermüdeter Vampir", "en": "Exhausted vampire" }, "tags": ["supernatural"], "props": { "accessory": "cape" }, "stream_safe": true },
+    { "id": "role.grandma_walker", "text": { "de": "Deine eigene Oma mit Rollator", "en": "Your own grandma, with her walker" }, "tags": ["senior", "glasses"], "props": { "glasses": "reading_glasses", "accessory": "walker" }, "stream_safe": true },
+    { "id": "role.tax_auditor", "text": { "de": "Steuerprüfer nach Feierabend", "en": "Off-duty tax auditor" }, "tags": ["glasses", "fancy"], "props": { "glasses": "half_rims", "accessory": "briefcase" }, "stream_safe": true },
+    { "id": "role.lost_astronaut", "text": { "de": "Astronaut, der falsch abgebogen ist", "en": "Astronaut who took a wrong turn" }, "tags": ["uniform", "hat"], "props": { "hat": "space_helmet" }, "stream_safe": true },
+    { "id": "role.bedsheet_ghost", "text": { "de": "Gespenst im frisch gewaschenen Bettlaken", "en": "Ghost in a freshly washed bedsheet" }, "tags": ["supernatural", "mask"], "props": { "body": "bedsheet" }, "stream_safe": true },
+    { "id": "role.cucumber_suit", "text": { "de": "Gurke im Anzug", "en": "Cucumber in a business suit" }, "tags": ["food", "fancy"], "props": { "body": "cucumber", "accessory": "tie" }, "stream_safe": true },
+    { "id": "role.king_no_kingdom", "text": { "de": "König ohne Königreich", "en": "King without a kingdom" }, "tags": ["royal", "hat"], "props": { "hat": "crown" }, "stream_safe": true },
+    { "id": "role.raccoon_clutch", "text": { "de": "Waschbär mit Mülltüte als Handtasche", "en": "Raccoon using a trash bag as a clutch" }, "tags": ["animal"], "props": { "body": "raccoon", "accessory": "trash_bag" }, "stream_safe": true },
+    { "id": "role.dry_lifeguard", "text": { "de": "Rettungsschwimmer, weit und breit kein Wasser", "en": "Lifeguard, no water in sight" }, "tags": ["uniform", "sporty"], "props": { "accessory": "whistle" }, "stream_safe": true },
+    { "id": "role.squeaky_knight", "text": { "de": "Ritter in quietschender Rüstung", "en": "Knight in squeaky armor" }, "tags": ["mask"], "props": { "hat": "visor_helmet" }, "stream_safe": true },
+    { "id": "role.marathon_runner", "text": { "de": "Marathonläufer bei Kilometer 41", "en": "Marathon runner at mile 25" }, "tags": ["sporty"], "props": { "accessory": "start_number" }, "stream_safe": true },
+    { "id": "role.runaway_bride", "text": { "de": "Braut, die ihre eigene Hochzeit geschwänzt hat", "en": "Bride who skipped her own wedding" }, "tags": ["fancy"], "props": { "hat": "veil" }, "stream_safe": true },
+    { "id": "role.pizza_courier", "text": { "de": "Pizzabote mit kalter Pizza", "en": "Pizza guy with a cold pizza" }, "tags": ["uniform", "hat"], "props": { "hat": "cap", "accessory": "pizza_box" }, "stream_safe": true },
+    { "id": "role.hamster_ball", "text": { "de": "Hamster im Laufball", "en": "Hamster in an exercise ball" }, "tags": ["animal", "sporty"], "props": { "body": "hamster", "accessory": "exercise_ball" }, "stream_safe": true },
+    { "id": "role.broken_broom_witch", "text": { "de": "Hexe mit kaputtem Besen", "en": "Witch with a broken broom" }, "tags": ["supernatural", "hat"], "props": { "hat": "witch_hat", "accessory": "broken_broom" }, "stream_safe": true },
+    { "id": "role.retired_superhero", "text": { "de": "Superheld in Rente", "en": "Retired superhero" }, "tags": ["senior", "mask"], "props": { "glasses": "eye_mask", "accessory": "cape" }, "stream_safe": true },
+    { "id": "role.boxed_mime", "text": { "de": "Pantomime, gefangen in einer unsichtbaren Kiste", "en": "Mime trapped in an invisible box" }, "tags": ["mask"], "props": { "hat": "beret" }, "stream_safe": true },
+    { "id": "role.sleepwalker", "text": { "de": "Schlafwandler im Schlafanzug", "en": "Sleepwalker in pajamas" }, "tags": ["hat"], "props": { "hat": "nightcap" }, "stream_safe": true },
+    { "id": "role.one_leg_flamingo", "text": { "de": "Flamingo, der seit Stunden auf einem Bein steht", "en": "Flamingo who's been standing on one leg for hours" }, "tags": ["animal"], "props": { "body": "flamingo" }, "stream_safe": true },
+    { "id": "role.baguette_baker", "text": { "de": "Bäcker mit Baguette unterm Arm", "en": "Baker with a baguette under one arm" }, "tags": ["uniform", "hat"], "props": { "hat": "chef_hat", "accessory": "baguette" }, "stream_safe": true },
+    { "id": "role.masked_dentist", "text": { "de": "Zahnärztin mit Mundschutz", "en": "Dentist in a surgical mask" }, "tags": ["uniform", "mask"], "props": { "accessory": "mouth_mirror" }, "stream_safe": true },
+    { "id": "role.seasick_pirate", "text": { "de": "Seekranker Pirat", "en": "Seasick pirate" }, "tags": ["hat"], "props": { "hat": "tricorn", "glasses": "eye_patch" }, "stream_safe": true },
+    { "id": "role.yeti_on_vacation", "text": { "de": "Yeti im Urlaub", "en": "Yeti on vacation" }, "tags": ["supernatural", "glasses"], "props": { "body": "yeti", "glasses": "sunglasses" }, "stream_safe": true },
+    { "id": "role.bus_driver", "text": { "de": "Der Busfahrer, der euch alle hergebracht hat", "en": "The bus driver who drove you all here" }, "tags": ["uniform", "hat"], "props": { "hat": "driver_cap" }, "stream_safe": true },
+    { "id": "role.goggles_goldfish", "text": { "de": "Goldfisch mit Taucherbrille", "en": "Goldfish in swim goggles" }, "tags": ["animal", "glasses"], "props": { "body": "goldfish", "glasses": "goggles" }, "stream_safe": true },
+    { "id": "role.banned_duchess", "text": { "de": "Herzogin mit Perlenkette und Hausverbot", "en": "Duchess with pearls and a lifetime ban" }, "tags": ["royal", "fancy"], "props": { "accessory": "pearls" }, "stream_safe": true },
+    { "id": "role.rollerblade_grandpa", "text": { "de": "Opa auf Inlinern", "en": "Grandpa on rollerblades" }, "tags": ["senior", "sporty"], "props": { "hat": "helmet" }, "stream_safe": true },
+    { "id": "role.nervous_banana", "text": { "de": "Banane, die Angst vorm Braunwerden hat", "en": "Banana terrified of turning brown" }, "tags": ["food"], "props": { "body": "banana" }, "stream_safe": true },
+    { "id": "role.updating_robot", "text": { "de": "Roboter mitten im Update", "en": "Robot halfway through an update" }, "tags": [], "props": { "body": "robot" }, "stream_safe": true },
+    { "id": "role.unraveling_mummy", "text": { "de": "Mumie, die sich langsam abwickelt", "en": "Mummy slowly coming unwrapped" }, "tags": ["supernatural", "mask"], "props": { "body": "mummy" }, "stream_safe": true },
+    { "id": "role.onion_chef", "text": { "de": "Koch, der seit Tagen Zwiebeln schneidet", "en": "Chef who's been chopping onions for days" }, "tags": ["uniform", "hat"], "props": { "hat": "chef_hat", "accessory": "onion" }, "stream_safe": true },
+    { "id": "role.insomniac_sheep", "text": { "de": "Schaf, das selbst nicht einschlafen kann", "en": "Sheep with insomnia" }, "tags": ["animal"], "props": { "body": "sheep" }, "stream_safe": true },
+    { "id": "role.rabbitless_magician", "text": { "de": "Zauberer, dem das Kaninchen abgehauen ist", "en": "Magician whose rabbit ran off" }, "tags": ["hat", "fancy"], "props": { "hat": "top_hat", "accessory": "wand" }, "stream_safe": true },
+    { "id": "role.yoga_back_pain", "text": { "de": "Yogalehrerin mit Rückenschmerzen", "en": "Yoga teacher with a bad back" }, "tags": ["sporty"], "props": { "accessory": "yoga_mat" }, "stream_safe": true },
+    { "id": "role.clueless_detective", "text": { "de": "Detektiv mit Lupe und null Hinweisen", "en": "Detective with a magnifying glass and zero clues" }, "tags": ["hat"], "props": { "hat": "deerstalker", "accessory": "magnifier" }, "stream_safe": true },
+    { "id": "role.taxi_sloth", "text": { "de": "Faultier, das ein Taxi bestellt hat", "en": "Sloth who called a cab" }, "tags": ["animal"], "props": { "body": "sloth" }, "stream_safe": true },
+    { "id": "role.frog_prince", "text": { "de": "Frosch, der behauptet, ein Prinz zu sein", "en": "Frog who swears he's a prince" }, "tags": ["animal", "royal", "hat"], "props": { "body": "frog", "hat": "crown" }, "stream_safe": true },
+    { "id": "role.cat_firefighter", "text": { "de": "Feuerwehrfrau, die eigentlich nur eine Katze sucht", "en": "Firefighter who's really just looking for a cat" }, "tags": ["uniform", "hat"], "props": { "hat": "fire_helmet" }, "stream_safe": true },
+    { "id": "role.vegan_zombie", "text": { "de": "Veganer Zombie", "en": "Vegan zombie" }, "tags": ["supernatural"], "props": { "accessory": "carrot" }, "stream_safe": true }
   ]
 }

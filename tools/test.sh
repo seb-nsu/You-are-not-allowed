@@ -18,6 +18,9 @@ case "$what" in
 esac
 
 if [[ "$what" =~ ^(alle|komplett|core)$ ]]; then
+  echo ">> Karten-Linter"
+  python3 "$root/tools/karten_linter.py"
+  python3 -m unittest discover -s "$root/tools" -p "test_*.py"
   echo ">> Core-Tests"
   dotnet test "$root/tests/KommstHierNichtRein.Core.Tests"
 fi

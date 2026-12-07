@@ -7,6 +7,7 @@ Online-Partyspiel für 3 bis 8 Spieler mit Steam-Voice (Godot 4.7.2 mit C#, Jolt
 - `docs/konzept.md`: Gesamtstand des Designs. **Abschnitt 17 sind offene Entscheidungen (E-01 bis E-16)** mit Empfehlung als Arbeitsannahme; Entscheidungen dort nachtragen. Vor Vorschlägen prüfen, ob etwas schon festgelegt ist.
 - `docs/UMSETZUNGSPLAN.md`: Phasen, Aufgaben mit Nummern, wer macht was (C/S/E), Werkzeuge und Zugänge.
 - `docs/ASSETS.md`: Herkunft jedes Assets, vor dem Einbinden eintragen.
+- `docs/cards/FORMAT.md` (Kartenformat) und `docs/cards/SCHREIBEN.md` (Schreibregeln, Sprachprüfung mit humanizer-de und `/humanizer`). Kartenänderungen immer durch `python3 tools/karten_linter.py`.
 - Code: `core/` ist enginefrei (Partie, Runde, Karten, Punkte, Netz) und mit xUnit getestet, `game/src/` verbindet es mit Godot. Hauptszene ist `game/scenes/Game.tscn`. Kartendaten als JSON in `game/data/decks/`, Clubs in `game/data/clubs/`.
 
 ## Bauen und testen
@@ -25,7 +26,7 @@ Godot laut `.godot-version`, unter Windows in `E:\Claude\Spiele-Basis\werkzeuge\
 - Zeilenenden LF (`.gitattributes`), Dateien UTF-8, PowerShell-Skripte mit BOM und CRLF.
 - Neue Ordner englisch benennen, Aufbau wie in Two behind the wheel und der Vorlage der Spiele-Basis halten.
 - Neue Spieltexte in `game/locale/texts.csv` (DE und EN), nicht fest im Code.
-- Kartentexte nach jeder Änderung mit `python3 tools/karten_sprache.py` prüfen (Regeln des /humanizer-Skills, humanizer-de, Hunspell). Karten duzen, keine Gedankenstriche, deutsche Anführungszeichen „…“, keine echten Marken, Figuren oder Personen (`game/data/blocklist.txt`). Format und Werkzeuge: `docs/WERKZEUGE.md`, Abschnitt Karten.
+- Kartentexte nach jeder Änderung mit `python3 tools/karten_sprache.py` prüfen (Regeln des /humanizer-Skills, humanizer-de, Hunspell). Karten duzen, keine Gedankenstriche, deutsche Anführungszeichen „…“, keine echten Marken, Figuren oder Personen (`tools/karten_sperrliste.txt`). Format: `docs/cards/FORMAT.md`, Werkzeuge: `docs/WERKZEUGE.md`.
 - Kern-Logik mit xUnit-Tests absichern; die CI verlangt mindestens 85 % Abdeckung des Kerns.
 - Ins Repo kommt nur, was das Spiel lädt. Arbeitsdateien (Kopien der `.bbmodel`, `.aseprite`, Referenzen) liegen in `E:\Claude\Spiele-Basis\assets\you-are-not-allowed\` (`quelle\`, `generiert\`, `referenzen\`).
 - Die Spiele-Basis ist kein Git-Repo; zentrale Werkzeug-Dateien dort nicht ändern, ohne Sebastian zu fragen.
