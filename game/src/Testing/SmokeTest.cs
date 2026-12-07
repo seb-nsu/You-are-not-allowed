@@ -16,6 +16,7 @@ public partial class SmokeTest : Node
     private const int Frames = 60;
     private readonly List<string> _errors = new();
     private int _frame;
+    private bool _doorOpened;
 
     public override void _Ready()
     {
@@ -40,6 +41,17 @@ public partial class SmokeTest : Node
             _errors.Add("Kartendaten: " + e.Message);
         }
 
+        // Clubstraße mit Tür, Bass und Schlange (1.5)
+        var street = Boot.Game.Current?.Street;
+        if (street is null || street.Door is null) _errors.Add("Clubstraße fehlt");
+        else
+        {
+            if (street.QueueSpots.Count != NightPlan.MaxPlayers - 1) _errors.Add("Clubstraße: Schlange hat nicht 7 Plätze");
+            if (street.Bass.CutoffHz != Audio.ClubBass.ClosedHz) _errors.Add("Club-Bass: Tür-Filter nicht zu");
+            street.Door.SetOpen(true);
+            _doorOpened = true;
+        }
+
         // Texte DE und EN
         foreach (var (locale, expected) in new[] { ("de", "KOMMST HIER NICHT REIN"), ("en", "YOU ARE NOT ALLOWED") })
         {
@@ -52,6 +64,9 @@ public partial class SmokeTest : Node
     public override void _Process(double delta)
     {
         if (++_frame < Frames) return;
+        var street = Boot.Game.Current?.Street;
+        if (_doorOpened && street is not null && street.Bass.CutoffHz < Audio.ClubBass.OpenHz * 0.99f)
+            _errors.Add($"Club-Bass: Filter nach Türöffnung bei {street.Bass.CutoffHz:0} Hz");
         if (_errors.Count == 0)
         {
             GD.Print($"SMOKE-TEST OK ({Frames} Bilder)");

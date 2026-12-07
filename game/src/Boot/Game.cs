@@ -17,9 +17,14 @@ public partial class Game : Node
         if (Current == this) Current = null;
     }
 
+    /// <summary>Die Clubstraße (Greybox, Umsetzungsplan 1.5).</summary>
+    public World.ClubStreet Street { get; private set; } = null!;
+
     public override void _Ready()
     {
         GD.Print($"Kommst hier nicht rein startet. Godot {Engine.GetVersionInfo()["string"]}");
+        Street = new World.ClubStreet { Name = "ClubStreet" };
+        AddChild(Street);
 #if TESTSKRIPTE
         Testing.TestScripts.Start(this, OS.GetCmdlineUserArgs());
 #endif
