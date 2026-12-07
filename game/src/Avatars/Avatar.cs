@@ -27,6 +27,8 @@ public partial class Avatar : Node3D
     private Node3D? _glasses;
     private string? _hatId;
     private string? _glassesId;
+    private Node3D? _accessory;
+    private string? _accessoryId;
     private bool _bouncer;
 
     public Avatar(Color color) => _color = color;
@@ -71,33 +73,44 @@ public partial class Avatar : Node3D
     }
 
     /// <summary>
-    /// Setzt Hut und Brille aus den <c>props</c> einer Rollenkarte (Konzept 4.2); <c>null</c> nimmt beides ab.
-    /// Körper und Accessoires kommen später.
+    /// Setzt Hut, Brille und Accessoire aus den <c>props</c> einer Rollenkarte (Konzept 4.2); <c>null</c> nimmt alles ab.
+    /// Der Körper (<c>body</c>) kommt später.
     /// </summary>
     public void SetProps(IReadOnlyDictionary<string, string>? props)
     {
         SetHat(props?.GetValueOrDefault("hat"));
         SetGlasses(props?.GetValueOrDefault("glasses"));
+        SetAccessory(props?.GetValueOrDefault("accessory"));
     }
 
     /// <summary>Setzt den Hut <c>hat_&lt;id&gt;.glb</c> auf den Hut-Socket; <c>null</c> oder eine fehlende Datei: kein Hut.</summary>
-    public void SetHat(string? id) => _hat = Attach(_hat, ref _hatId, id, "hat_", "hat_socket");
+    public void SetHat(string? id) => _hat = Attach(_hat, ref _hatId, id, "hat");
 
     /// <summary>Setzt die Brille <c>glasses_&lt;id&gt;.glb</c> auf den Brillen-Socket; <c>null</c> oder eine fehlende Datei: keine Brille.</summary>
-    public void SetGlasses(string? id) => _glasses = Attach(_glasses, ref _glassesId, id, "glasses_", "glasses_socket");
+    public void SetGlasses(string? id) => _glasses = Attach(_glasses, ref _glassesId, id, "glasses");
 
-    /// <summary>ID des aktuellen Huts bzw. der Brille (<c>null</c>, wenn keiner sitzt).</summary>
+    /// <summary>
+    /// Setzt das Accessoire <c>accessory_&lt;id&gt;.glb</c>: Handprops an den Hand-Socket, getragene Accessoires
+    /// (Slot <c>body</c> in <c>props.json</c>) an die Wurzel des Gast-Modells; <c>null</c> oder eine fehlende Datei: keins.
+    /// </summary>
+    public void SetAccessory(string? id) => _accessory = Attach(_accessory, ref _accessoryId, id, "accessory");
+
+    /// <summary>ID des aktuellen Huts, der Brille bzw. des Accessoires (<c>null</c>, wenn keins sitzt).</summary>
     public string? HatId => _hat is null ? null : _hatId;
     public string? GlassesId => _glasses is null ? null : _glassesId;
+    public string? AccessoryId => _accessory is null ? null : _accessoryId;
 
-    private Node3D? Attach(Node3D? current, ref string? currentId, string? id, string prefix, string socketName)
+    private Node3D? Attach(Node3D? current, ref string? currentId, string? id, string kind)
     {
         if (id == currentId && (current is not null || id is null)) return current;
         current?.QueueFree();
         currentId = id;
-        if (id is null || _guest?.FindChild(socketName, true, false) is not Node3D socket) return null;
-        var prop = Ps1Model.Load(prefix + id);
-        if (prop is not null) socket.AddChild(prop);
+        if (id is null || _guest is null) return null;
+        string slot = PropCatalog.SlotOf(kind, id);
+        var parent = slot == PropCatalog.BodySlot ? _guest : _guest.FindChild(slot, true, false) as Node3D;
+        if (parent is null) return null;
+        var prop = Ps1Model.Load(PropCatalog.ModelName(kind, id));
+        if (prop is not null) parent.AddChild(prop);
         return prop;
     }
 

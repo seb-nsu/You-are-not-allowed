@@ -1,0 +1,824 @@
+{
+  "_comment": "Figuren-Props (Umsetzungsplan 3.2). Datei: <kind>_<id>.glb in game/assets/models/ (hat_, glasses_, accessory_). slot: Socket im Gast-Grundkörper; body = an der Wurzel des Gast-Modells (Ursprung am Fußpunkt).",
+  "props": [
+    {
+      "id": "beanie",
+      "kind": "hat",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Strickmütze",
+        "en": "Beanie"
+      }
+    },
+    {
+      "id": "beret",
+      "kind": "hat",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Baskenmütze",
+        "en": "Beret"
+      }
+    },
+    {
+      "id": "bicorne",
+      "kind": "hat",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Zweispitz",
+        "en": "Bicorne"
+      }
+    },
+    {
+      "id": "bowler",
+      "kind": "hat",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Melone",
+        "en": "Bowler hat"
+      }
+    },
+    {
+      "id": "bucket_hat",
+      "kind": "hat",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Fischerhut",
+        "en": "Bucket hat"
+      }
+    },
+    {
+      "id": "bunny_ears",
+      "kind": "hat",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Hasenohren",
+        "en": "Bunny ears"
+      }
+    },
+    {
+      "id": "cap",
+      "kind": "hat",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Kappe",
+        "en": "Cap"
+      }
+    },
+    {
+      "id": "cat_ears",
+      "kind": "hat",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Katzenohren",
+        "en": "Cat ears"
+      }
+    },
+    {
+      "id": "chef_hat",
+      "kind": "hat",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Kochmütze",
+        "en": "Chef's hat"
+      }
+    },
+    {
+      "id": "cowboy_hat",
+      "kind": "hat",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Cowboyhut",
+        "en": "Cowboy hat"
+      }
+    },
+    {
+      "id": "crown",
+      "kind": "hat",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Krone",
+        "en": "Crown"
+      }
+    },
+    {
+      "id": "deerstalker",
+      "kind": "hat",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Jagdmütze",
+        "en": "Deerstalker"
+      }
+    },
+    {
+      "id": "devil_horns",
+      "kind": "hat",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Teufelshörner",
+        "en": "Devil horns"
+      }
+    },
+    {
+      "id": "driver_cap",
+      "kind": "hat",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Chauffeursmütze",
+        "en": "Driver's cap"
+      }
+    },
+    {
+      "id": "fedora",
+      "kind": "hat",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Fedora",
+        "en": "Fedora"
+      }
+    },
+    {
+      "id": "fire_helmet",
+      "kind": "hat",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Feuerwehrhelm",
+        "en": "Fire helmet"
+      }
+    },
+    {
+      "id": "flower_crown",
+      "kind": "hat",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Blumenkranz",
+        "en": "Flower crown"
+      }
+    },
+    {
+      "id": "halo",
+      "kind": "hat",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Heiligenschein",
+        "en": "Halo"
+      }
+    },
+    {
+      "id": "hard_hat",
+      "kind": "hat",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Bauhelm",
+        "en": "Hard hat"
+      }
+    },
+    {
+      "id": "headphones",
+      "kind": "hat",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Kopfhörer",
+        "en": "Headphones"
+      }
+    },
+    {
+      "id": "helmet",
+      "kind": "hat",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Helm",
+        "en": "Helmet"
+      }
+    },
+    {
+      "id": "jester_hat",
+      "kind": "hat",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Narrenkappe",
+        "en": "Jester hat"
+      }
+    },
+    {
+      "id": "lampshade",
+      "kind": "hat",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Lampenschirm",
+        "en": "Lampshade"
+      }
+    },
+    {
+      "id": "mortarboard",
+      "kind": "hat",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Doktorhut",
+        "en": "Mortarboard"
+      }
+    },
+    {
+      "id": "nightcap",
+      "kind": "hat",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Schlafmütze",
+        "en": "Nightcap"
+      }
+    },
+    {
+      "id": "party",
+      "kind": "hat",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Partyhut",
+        "en": "Party hat"
+      }
+    },
+    {
+      "id": "police_cap",
+      "kind": "hat",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Polizeimütze",
+        "en": "Police cap"
+      }
+    },
+    {
+      "id": "propeller_cap",
+      "kind": "hat",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Propellermütze",
+        "en": "Propeller cap"
+      }
+    },
+    {
+      "id": "sailor_cap",
+      "kind": "hat",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Matrosenmütze",
+        "en": "Sailor cap"
+      }
+    },
+    {
+      "id": "santa_hat",
+      "kind": "hat",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Weihnachtsmütze",
+        "en": "Santa hat"
+      }
+    },
+    {
+      "id": "space_helmet",
+      "kind": "hat",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Raumhelm",
+        "en": "Space helmet"
+      }
+    },
+    {
+      "id": "straw_hat",
+      "kind": "hat",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Strohhut",
+        "en": "Straw hat"
+      }
+    },
+    {
+      "id": "sweatband",
+      "kind": "hat",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Stirnband",
+        "en": "Sweatband"
+      }
+    },
+    {
+      "id": "tiara",
+      "kind": "hat",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Diadem",
+        "en": "Tiara"
+      }
+    },
+    {
+      "id": "top_hat",
+      "kind": "hat",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Zylinder",
+        "en": "Top hat"
+      }
+    },
+    {
+      "id": "traffic_cone",
+      "kind": "hat",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Leitkegel",
+        "en": "Traffic cone"
+      }
+    },
+    {
+      "id": "tricorn",
+      "kind": "hat",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Dreispitz",
+        "en": "Tricorn"
+      }
+    },
+    {
+      "id": "veil",
+      "kind": "hat",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Schleier",
+        "en": "Veil"
+      }
+    },
+    {
+      "id": "viking_helmet",
+      "kind": "hat",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Wikingerhelm",
+        "en": "Viking helmet"
+      }
+    },
+    {
+      "id": "visor_helmet",
+      "kind": "hat",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Visierhelm",
+        "en": "Visor helmet"
+      }
+    },
+    {
+      "id": "witch_hat",
+      "kind": "hat",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Hexenhut",
+        "en": "Witch hat"
+      }
+    },
+    {
+      "id": "anaglyph_glasses",
+      "kind": "glasses",
+      "slot": "glasses_socket",
+      "name": {
+        "de": "3D-Brille",
+        "en": "3D glasses"
+      }
+    },
+    {
+      "id": "aviators",
+      "kind": "glasses",
+      "slot": "glasses_socket",
+      "name": {
+        "de": "Pilotenbrille",
+        "en": "Aviators"
+      }
+    },
+    {
+      "id": "cat_eye_glasses",
+      "kind": "glasses",
+      "slot": "glasses_socket",
+      "name": {
+        "de": "Katzenaugenbrille",
+        "en": "Cat-eye glasses"
+      }
+    },
+    {
+      "id": "disguise_glasses",
+      "kind": "glasses",
+      "slot": "glasses_socket",
+      "name": {
+        "de": "Scherzbrille mit Nase und Bart",
+        "en": "Disguise glasses"
+      }
+    },
+    {
+      "id": "eye_mask",
+      "kind": "glasses",
+      "slot": "glasses_socket",
+      "name": {
+        "de": "Augenmaske",
+        "en": "Eye mask"
+      }
+    },
+    {
+      "id": "eye_patch",
+      "kind": "glasses",
+      "slot": "glasses_socket",
+      "name": {
+        "de": "Augenklappe",
+        "en": "Eye patch"
+      }
+    },
+    {
+      "id": "goggles",
+      "kind": "glasses",
+      "slot": "glasses_socket",
+      "name": {
+        "de": "Schutzbrille",
+        "en": "Goggles"
+      }
+    },
+    {
+      "id": "half_rims",
+      "kind": "glasses",
+      "slot": "glasses_socket",
+      "name": {
+        "de": "Halbrandbrille",
+        "en": "Half-rim glasses"
+      }
+    },
+    {
+      "id": "heart_glasses",
+      "kind": "glasses",
+      "slot": "glasses_socket",
+      "name": {
+        "de": "Herzbrille",
+        "en": "Heart glasses"
+      }
+    },
+    {
+      "id": "monocle",
+      "kind": "glasses",
+      "slot": "glasses_socket",
+      "name": {
+        "de": "Monokel",
+        "en": "Monocle"
+      }
+    },
+    {
+      "id": "reading_glasses",
+      "kind": "glasses",
+      "slot": "glasses_socket",
+      "name": {
+        "de": "Lesebrille",
+        "en": "Reading glasses"
+      }
+    },
+    {
+      "id": "round_rims",
+      "kind": "glasses",
+      "slot": "glasses_socket",
+      "name": {
+        "de": "Nickelbrille",
+        "en": "Round glasses"
+      }
+    },
+    {
+      "id": "safety_glasses",
+      "kind": "glasses",
+      "slot": "glasses_socket",
+      "name": {
+        "de": "Arbeitsschutzbrille",
+        "en": "Safety glasses"
+      }
+    },
+    {
+      "id": "shutter_shades",
+      "kind": "glasses",
+      "slot": "glasses_socket",
+      "name": {
+        "de": "Schlitzbrille",
+        "en": "Shutter shades"
+      }
+    },
+    {
+      "id": "ski_goggles",
+      "kind": "glasses",
+      "slot": "glasses_socket",
+      "name": {
+        "de": "Skibrille",
+        "en": "Ski goggles"
+      }
+    },
+    {
+      "id": "star_glasses",
+      "kind": "glasses",
+      "slot": "glasses_socket",
+      "name": {
+        "de": "Sternbrille",
+        "en": "Star glasses"
+      }
+    },
+    {
+      "id": "sunglasses",
+      "kind": "glasses",
+      "slot": "glasses_socket",
+      "name": {
+        "de": "Sonnenbrille",
+        "en": "Sunglasses"
+      }
+    },
+    {
+      "id": "swim_goggles",
+      "kind": "glasses",
+      "slot": "glasses_socket",
+      "name": {
+        "de": "Schwimmbrille",
+        "en": "Swim goggles"
+      }
+    },
+    {
+      "id": "thick_rims",
+      "kind": "glasses",
+      "slot": "glasses_socket",
+      "name": {
+        "de": "Hornbrille",
+        "en": "Thick-rimmed glasses"
+      }
+    },
+    {
+      "id": "vr_headset",
+      "kind": "glasses",
+      "slot": "glasses_socket",
+      "name": {
+        "de": "VR-Brille",
+        "en": "VR headset"
+      }
+    },
+    {
+      "id": "baguette",
+      "kind": "accessory",
+      "slot": "hand_socket",
+      "name": {
+        "de": "Baguette",
+        "en": "Baguette"
+      }
+    },
+    {
+      "id": "balloon",
+      "kind": "accessory",
+      "slot": "hand_socket",
+      "name": {
+        "de": "Luftballon",
+        "en": "Balloon"
+      }
+    },
+    {
+      "id": "bow_tie",
+      "kind": "accessory",
+      "slot": "body",
+      "name": {
+        "de": "Fliege",
+        "en": "Bow tie"
+      }
+    },
+    {
+      "id": "briefcase",
+      "kind": "accessory",
+      "slot": "hand_socket",
+      "name": {
+        "de": "Aktenkoffer",
+        "en": "Briefcase"
+      }
+    },
+    {
+      "id": "broken_broom",
+      "kind": "accessory",
+      "slot": "hand_socket",
+      "name": {
+        "de": "Kaputter Besen",
+        "en": "Broken broom"
+      }
+    },
+    {
+      "id": "cape",
+      "kind": "accessory",
+      "slot": "body",
+      "name": {
+        "de": "Umhang",
+        "en": "Cape"
+      }
+    },
+    {
+      "id": "carrot",
+      "kind": "accessory",
+      "slot": "hand_socket",
+      "name": {
+        "de": "Möhre",
+        "en": "Carrot"
+      }
+    },
+    {
+      "id": "clipboard",
+      "kind": "accessory",
+      "slot": "hand_socket",
+      "name": {
+        "de": "Klemmbrett",
+        "en": "Clipboard"
+      }
+    },
+    {
+      "id": "exercise_ball",
+      "kind": "accessory",
+      "slot": "hand_socket",
+      "name": {
+        "de": "Gymnastikball",
+        "en": "Exercise ball"
+      }
+    },
+    {
+      "id": "flowers",
+      "kind": "accessory",
+      "slot": "hand_socket",
+      "name": {
+        "de": "Blumenstrauß",
+        "en": "Bouquet"
+      }
+    },
+    {
+      "id": "gold_chain",
+      "kind": "accessory",
+      "slot": "body",
+      "name": {
+        "de": "Goldkette",
+        "en": "Gold chain"
+      }
+    },
+    {
+      "id": "lantern",
+      "kind": "accessory",
+      "slot": "hand_socket",
+      "name": {
+        "de": "Laterne",
+        "en": "Lantern"
+      }
+    },
+    {
+      "id": "lollipop",
+      "kind": "accessory",
+      "slot": "hand_socket",
+      "name": {
+        "de": "Lutscher",
+        "en": "Lollipop"
+      }
+    },
+    {
+      "id": "magnifier",
+      "kind": "accessory",
+      "slot": "hand_socket",
+      "name": {
+        "de": "Lupe",
+        "en": "Magnifying glass"
+      }
+    },
+    {
+      "id": "microphone",
+      "kind": "accessory",
+      "slot": "hand_socket",
+      "name": {
+        "de": "Mikrofon",
+        "en": "Microphone"
+      }
+    },
+    {
+      "id": "mouth_mirror",
+      "kind": "accessory",
+      "slot": "hand_socket",
+      "name": {
+        "de": "Zahnarztspiegel",
+        "en": "Mouth mirror"
+      }
+    },
+    {
+      "id": "onion",
+      "kind": "accessory",
+      "slot": "hand_socket",
+      "name": {
+        "de": "Zwiebel",
+        "en": "Onion"
+      }
+    },
+    {
+      "id": "pearls",
+      "kind": "accessory",
+      "slot": "body",
+      "name": {
+        "de": "Perlenkette",
+        "en": "Pearl necklace"
+      }
+    },
+    {
+      "id": "phone",
+      "kind": "accessory",
+      "slot": "hand_socket",
+      "name": {
+        "de": "Handy",
+        "en": "Phone"
+      }
+    },
+    {
+      "id": "pizza_box",
+      "kind": "accessory",
+      "slot": "hand_socket",
+      "name": {
+        "de": "Pizzakarton",
+        "en": "Pizza box"
+      }
+    },
+    {
+      "id": "rubber_duck",
+      "kind": "accessory",
+      "slot": "hand_socket",
+      "name": {
+        "de": "Quietscheente",
+        "en": "Rubber duck"
+      }
+    },
+    {
+      "id": "scarf",
+      "kind": "accessory",
+      "slot": "body",
+      "name": {
+        "de": "Schal",
+        "en": "Scarf"
+      }
+    },
+    {
+      "id": "start_number",
+      "kind": "accessory",
+      "slot": "body",
+      "name": {
+        "de": "Startnummer",
+        "en": "Race bib"
+      }
+    },
+    {
+      "id": "tie",
+      "kind": "accessory",
+      "slot": "body",
+      "name": {
+        "de": "Krawatte",
+        "en": "Tie"
+      }
+    },
+    {
+      "id": "trash_bag",
+      "kind": "accessory",
+      "slot": "hand_socket",
+      "name": {
+        "de": "Müllsack",
+        "en": "Trash bag"
+      }
+    },
+    {
+      "id": "umbrella",
+      "kind": "accessory",
+      "slot": "hand_socket",
+      "name": {
+        "de": "Regenschirm",
+        "en": "Umbrella"
+      }
+    },
+    {
+      "id": "walker",
+      "kind": "accessory",
+      "slot": "body",
+      "name": {
+        "de": "Rollator",
+        "en": "Walking frame"
+      }
+    },
+    {
+      "id": "wand",
+      "kind": "accessory",
+      "slot": "hand_socket",
+      "name": {
+        "de": "Zauberstab",
+        "en": "Magic wand"
+      }
+    },
+    {
+      "id": "whistle",
+      "kind": "accessory",
+      "slot": "body",
+      "name": {
+        "de": "Trillerpfeife",
+        "en": "Whistle"
+      }
+    },
+    {
+      "id": "yoga_mat",
+      "kind": "accessory",
+      "slot": "hand_socket",
+      "name": {
+        "de": "Yogamatte",
+        "en": "Yoga mat"
+      }
+    }
+  ]
+}

@@ -90,9 +90,9 @@ Diese Punkte regelt das Konzept nicht genau. Ich habe sie so umgesetzt, damit ni
 10. **Türsteher weg (E-14 a):** Runde ohne Punkte, am Ende der Nacht einmal nachgeholt. Kommt er vorher zurück, spielt er die nachgeholte Runde; sonst fällt sie weg. Bots laufen auf dem Rechner des Hosts und stehen nach einem Host-Wechsel als „Auf Toilette“ da.
 11. **Schreischutz:** Schwellen (−6 dBFS, 60 % von 1,5 s, 15 s Drossel) sind geschätzt, nicht gemessen.
 
-## Figuren-Props (3.2, Hüte und Brillen)
+## Figuren-Props (3.2, Hüte, Brillen, Accessoires)
 
-Jeder Gast trägt Hut und Brille aus den `props` seiner Rollenkarte (`hat`, `glasses` in `game/data/decks/roles.json`). Die Dateien heißen `hat_<id>.glb` und `glasses_<id>.glb` in `game/assets/models/`; alle 15 Hüte und 6 Brillen der Rollenkarten sind gebaut. Fehlt eine Datei, steht der Gast ohne dieses Prop da. Weil Identitätsdiebstahl die Rolle tauscht, wechseln Hut und Brille mit. Der Türsteher trägt keine Props. Körper (`body`) und Accessoires (`accessory`) fehlen noch.
+Jeder Gast trägt Hut, Brille und Accessoire aus den `props` seiner Rollenkarte (`hat`, `glasses`, `accessory` in `game/data/decks/roles.json`). Die Dateien heißen `hat_<id>.glb`, `glasses_<id>.glb` und `accessory_<id>.glb` in `game/assets/models/`. Die Bibliothek hat 41 Hüte, 20 Brillen und 30 Accessoires; die Liste mit Slot und Namen DE/EN steht in `game/data/props/props.json` (`PropCatalog`). Hüte hängen am `hat_socket`, Brillen am `glasses_socket`, Handprops am `hand_socket` (Ursprung am Griff). Getragene Accessoires (Slot `body`: bow_tie, cape, gold_chain, pearls, scarf, start_number, tie, whistle, walker) sind in Körperkoordinaten gebaut (Ursprung am Fußpunkt, Blick nach +Z) und hängen an der Wurzel des Gast-Modells. Fehlt eine Datei, steht der Gast ohne dieses Prop da. Weil Identitätsdiebstahl die Rolle tauscht, wechseln die Props mit. Der Türsteher trägt keine Props. Der Körper (`body` der Rollenkarte) fehlt noch.
 
 ## Nicht im Prototyp
 
