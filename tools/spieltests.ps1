@@ -31,6 +31,9 @@ if ($Exe) {
     . (Join-Path $PSScriptRoot 'godot-finden.ps1')
     $prog = Find-Godot -Konsole
     $basis = @('--headless', '--path', (Join-Path $root 'game'))
+    # Übersetzungen (*.translation) und Importe sind nicht eingecheckt: nach einem Pull neu erzeugen,
+    # sonst zeigen neue Texte ihren Schlüssel (z. B. VOICE_PTT_TOGGLE).
+    & $prog --headless --path (Join-Path $root 'game') --import *> $null
 }
 
 $logs = if ($env:SPIELTEST_LOGS) { $env:SPIELTEST_LOGS } else { 'spieltest-logs' }

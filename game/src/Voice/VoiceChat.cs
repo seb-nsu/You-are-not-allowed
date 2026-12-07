@@ -198,7 +198,13 @@ public partial class VoiceChat : Node
         // Rückstau (Netz-Jitter, Fenster im Hintergrund) verwerfen statt Verzögerung aufzubauen.
         int capacity = (int)(_sampleRate * BufferSeconds);
         int queued = capacity - s.Playback!.GetFramesAvailable();
-        if (queued + frames.Length > _sampleRate * MaxQueueSeconds || s.Playback.GetFramesAvailable() < frames.Length) s.Playback.ClearBuffer();
+        // ClearBuffer geht in Godot 4.7 nur bei gestopptem Player („Condition active is true“); Neustart leert den Puffer.
+        if (queued + frames.Length > _sampleRate * MaxQueueSeconds || s.Playback.GetFramesAvailable() < frames.Length)
+        {
+            s.Player.Stop();
+            s.Player.Play();
+            s.Playback = (AudioStreamGeneratorPlayback)s.Player.GetStreamPlayback();
+        }
         s.Playback.PushBuffer(frames);
     }
 

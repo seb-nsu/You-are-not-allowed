@@ -35,6 +35,9 @@ else
   source "$root/tools/godot-finden.sh"
   GODOT_BIN="$(godot_finden)" || exit 1
   run=("$GODOT_BIN" --headless --path "$root/game")
+  # Übersetzungen (*.translation) und Importe sind nicht eingecheckt: nach einem Pull neu erzeugen,
+  # sonst zeigen neue Texte ihren Schlüssel (z. B. VOICE_PTT_TOGGLE).
+  timeout 300 "$GODOT_BIN" --headless --path "$root/game" --import > /dev/null 2>&1 || true
 fi
 
 logs="${SPIELTEST_LOGS:-spieltest-logs}"

@@ -68,6 +68,9 @@ public partial class SmokeTest : Node
             TranslationServer.SetLocale(locale);
             var text = Tr("VERDICT_OUT");
             if (text != expected) _errors.Add($"Text VERDICT_OUT ({locale}) ist „{text}“");
+            // Neue Schlüssel ohne Import zeigen sich selbst (Steam-Prüfung 07.12.: „VOICE_PTT_TOGGLE“ in der Lobby).
+            foreach (var key in new[] { "VOICE_PTT_TOGGLE", "CLUB_SNITCHED", "TIMELINE_VERDICT" })
+                if (Tr(key) == key) _errors.Add($"Text {key} ({locale}) fehlt, Übersetzung neu importieren");
         }
     }
 
