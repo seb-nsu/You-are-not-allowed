@@ -6,7 +6,7 @@ namespace KommstHierNichtRein.Avatars;
 
 /// <summary>
 /// Liste der Figuren-Props aus <c>res://data/props/props.json</c> (Umsetzungsplan 3.2): je Prop Art (<c>hat</c>,
-/// <c>glasses</c>, <c>accessory</c>), Slot und Namen DE/EN. Der Slot sagt, wo das Modell hängt: an einem Socket
+/// <c>glasses</c>, <c>accessory</c>, <c>body</c>), Slot und Namen DE/EN. Der Slot sagt, wo das Modell hängt: an einem Socket
 /// des Gast-Grundkörpers (<c>hat_socket</c>, <c>glasses_socket</c>, <c>hand_socket</c>) oder bei <c>body</c> an der
 /// Wurzel des Gast-Modells. Fehlt die Datei oder ein Eintrag, gilt der Standard-Slot der Art.
 /// </summary>
@@ -14,6 +14,8 @@ public static class PropCatalog
 {
     public const string Path = "res://data/props/props.json";
     public const string BodySlot = "body";
+    /// <summary>Slot der Grundkörper (Art <c>body</c>): Sie ersetzen den Gast an der Wurzel der Figur.</summary>
+    public const string RootSlot = "root";
 
     public sealed record Entry(string Id, string Kind, string Slot, string NameDe, string NameEn);
 
@@ -30,6 +32,7 @@ public static class PropCatalog
     {
         "hat" => "hat_socket",
         "glasses" => "glasses_socket",
+        "body" => RootSlot,
         _ => "hand_socket",
     };
 
