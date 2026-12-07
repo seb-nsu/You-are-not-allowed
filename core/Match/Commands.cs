@@ -18,6 +18,7 @@ namespace KommstHierNichtRein.Core.Match;
 [JsonDerivedType(typeof(VoteGoal), "vote_goal")]
 [JsonDerivedType(typeof(VoteComplaint), "vote_complaint")]
 [JsonDerivedType(typeof(VoteFavorite), "vote_favorite")]
+[JsonDerivedType(typeof(ChatFavoriteTally), "chat_favorite_tally")]
 [JsonDerivedType(typeof(ReportClubRule), "report_club_rule")]
 [JsonDerivedType(typeof(Advance), "advance")]
 public abstract record GameCommand
@@ -55,6 +56,9 @@ public sealed record VoteComplaint(bool Complain) : GameCommand;
 
 /// <summary>Publikumsliebling wählen (alle außer Türsteher, nicht sich selbst).</summary>
 public sealed record VoteFavorite(string GuestId) : GameCommand;
+
+/// <summary>Streamer-Modus (5.4): Zwischenstand der Chat-Abstimmung, nur vom Host. Gast → Stimmen.</summary>
+public sealed record ChatFavoriteTally(IReadOnlyDictionary<string, int> Votes) : GameCommand;
 
 /// <summary>Petz-Button: <paramref name="TargetId"/> hat die Club-Regel gebrochen.</summary>
 public sealed record ReportClubRule(string TargetId) : GameCommand;

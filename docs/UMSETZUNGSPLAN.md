@@ -352,6 +352,8 @@ Host-Migration, Reconnect und der eigene Clip-Exporter sind laut Konzept bewusst
 
 **Stand 07.12.2026 (6):** E-10 (b), E-15 (allein, Testgruppe liefert Ideen) und E-16 (frech, ab 16) sind entschieden. 3.1: [ART-BIBLE.md](ART-BIBLE.md) mit Palette `art/palette-32.hex` (von Sebastian bestätigt; alle Modelle danach auf die Palette gezogen). 3.4: Lighting-Presets und Neonschilder für alle 8 Clubs. 3.5: 200 Kartenentwürfe; die finalen Texte schreibt Sebastian. 3.2 (Prop-Bibliothek) läuft auf Sebastians PC in einem eigenen Pull Request.
 
+**Stand 07.12.2026 (7):** 3.2 Grundkörper: 14 Körper für die Tier- und Essensrollen (`body_<id>.glb`) mit denselben Sockets wie der Gast; `Avatar.SetBody` setzt sie aus den `props` der Rollenkarte (Details in [PROTOTYP.md](PROTOTYP.md)).
+
 **Abnahme M3:** finaler Look, drei Clubs, 200 Karten, Host-Migration und Reconnect laufen, Steam-Seite online.
 
 ---
@@ -376,7 +378,7 @@ Host-Migration, Reconnect und der eigene Clip-Exporter sind laut Konzept bewusst
 | 5.1 | Fünf Clubs (E-07), Zoo mit Pitch-Shift, Geheimbund-Keller (E-06) | **C** | – | nach M3 · **umgesetzt 07.12.2026** mit E-06 a und E-07 als Arbeitsannahme, siehe PROTOTYP.md |
 | 5.2 | Voller Kartenumfang (~300/200/80/60/20), DE und EN, Stream-Safe-Deck | **S** Text, **C** Daten und Linter | ggf. Co-Autoren, Muttersprachler EN | nach M3 · Linter 07.12.2026: Props, Mindestmengen für 8 Spieler (auch Stream-Safe und Zoo), `--umfang` |
 | 5.3 | Workshop: In-Game-Deck-Editor, Upload über `SteamUGC`, Host überträgt Decks an die Lobby | **C** | eigene App-ID | nach M3 |
-| 5.4 | Streamer-Modus mit Twitch-IRC-Abstimmung | **C** | – | nach M3 |
+| 5.4 | Streamer-Modus mit Twitch-IRC-Abstimmung | **C** | – | nach M3 · **umgesetzt 07.12.2026** (`--twitch=KANAL`), siehe PROTOTYP.md; echte Twitch-Verbindung noch ungetestet |
 | 5.5 | Öffentliche Lobbys mit Filter Sprache/Alter | **C** | – | nach 3.8 · **umgesetzt 07.12.2026** (`--steam-browse`, `--steam-host --public`), siehe PROTOTYP.md |
 | 5.6 | Progression (Karrierelevel, Stempel, Kordeln), Ergebniskarte als Bild | **C** | – | nach M3 · **umgesetzt 07.12.2026**, siehe PROTOTYP.md; freischaltbare Hüte und Brillen offen |
 | 5.7 | Gästelisten-Pass bzw. Demo und Vierer-Paket nach E-02; bei Valve klären | **S**, **C** Demo-Build | Valve-Support | vor M5 |

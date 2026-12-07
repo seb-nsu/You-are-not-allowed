@@ -1,5 +1,5 @@
 {
-  "_comment": "Figuren-Props (Umsetzungsplan 3.2). Datei: <kind>_<id>.glb in game/assets/models/ (hat_, glasses_, accessory_). slot: Socket im Gast-Grundkörper; body = an der Wurzel des Gast-Modells (Ursprung am Fußpunkt).",
+  "_comment": "Figuren-Props (Umsetzungsplan 3.2). Datei: <kind>_<id>.glb in game/assets/models/ (hat_, glasses_, accessory_). slot: Socket im Gast-Grundkörper; body = an der Wurzel des Gast-Modells (Ursprung am Fußpunkt). kind body: Grundkörper body_<id>.glb, ersetzt den Gast (slot root), hat dieselben Sockets.",
   "props": [
     {
       "id": "beanie",
@@ -818,6 +818,132 @@
       "name": {
         "de": "Yogamatte",
         "en": "Yoga mat"
+      }
+    },
+    {
+      "id": "banana",
+      "kind": "body",
+      "slot": "root",
+      "name": {
+        "de": "Banane",
+        "en": "Banana"
+      }
+    },
+    {
+      "id": "bedsheet",
+      "kind": "body",
+      "slot": "root",
+      "name": {
+        "de": "Bettlaken-Gespenst",
+        "en": "Bedsheet ghost"
+      }
+    },
+    {
+      "id": "cucumber",
+      "kind": "body",
+      "slot": "root",
+      "name": {
+        "de": "Gurke",
+        "en": "Cucumber"
+      }
+    },
+    {
+      "id": "flamingo",
+      "kind": "body",
+      "slot": "root",
+      "name": {
+        "de": "Flamingo",
+        "en": "Flamingo"
+      }
+    },
+    {
+      "id": "frog",
+      "kind": "body",
+      "slot": "root",
+      "name": {
+        "de": "Frosch",
+        "en": "Frog"
+      }
+    },
+    {
+      "id": "goldfish",
+      "kind": "body",
+      "slot": "root",
+      "name": {
+        "de": "Goldfisch",
+        "en": "Goldfish"
+      }
+    },
+    {
+      "id": "hamster",
+      "kind": "body",
+      "slot": "root",
+      "name": {
+        "de": "Hamster",
+        "en": "Hamster"
+      }
+    },
+    {
+      "id": "mummy",
+      "kind": "body",
+      "slot": "root",
+      "name": {
+        "de": "Mumie",
+        "en": "Mummy"
+      }
+    },
+    {
+      "id": "penguin",
+      "kind": "body",
+      "slot": "root",
+      "name": {
+        "de": "Pinguin",
+        "en": "Penguin"
+      }
+    },
+    {
+      "id": "raccoon",
+      "kind": "body",
+      "slot": "root",
+      "name": {
+        "de": "Waschbär",
+        "en": "Raccoon"
+      }
+    },
+    {
+      "id": "robot",
+      "kind": "body",
+      "slot": "root",
+      "name": {
+        "de": "Roboter",
+        "en": "Robot"
+      }
+    },
+    {
+      "id": "sheep",
+      "kind": "body",
+      "slot": "root",
+      "name": {
+        "de": "Schaf",
+        "en": "Sheep"
+      }
+    },
+    {
+      "id": "sloth",
+      "kind": "body",
+      "slot": "root",
+      "name": {
+        "de": "Faultier",
+        "en": "Sloth"
+      }
+    },
+    {
+      "id": "yeti",
+      "kind": "body",
+      "slot": "root",
+      "name": {
+        "de": "Yeti",
+        "en": "Yeti"
       }
     }
   ]

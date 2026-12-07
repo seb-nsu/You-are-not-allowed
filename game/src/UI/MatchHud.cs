@@ -322,7 +322,7 @@ public partial class MatchHud : CanvasLayer
             no.Disabled = mine is { Fulfilled: false };
             row.AddChild(yes);
             row.AddChild(no);
-            if (!bouncer)
+            if (!bouncer && !r.ChatVotes)
             {
                 var fav = Action("favorite_" + g.PlayerId, Tr("HUD_FAVORITE"), () => _match.Send(new VoteFavorite(g.PlayerId)));
                 fav.Disabled = r.FavoriteVotes.GetValueOrDefault(_match.MyId) == g.PlayerId;
@@ -330,6 +330,7 @@ public partial class MatchHud : CanvasLayer
             }
             _center.AddChild(row);
         }
+        if (r.ChatVotes) _center.AddChild(Text(ChatTally(v), 15, bold: true));
         if (me is { Admitted: false })
         {
             var complain = Action("complaint", Tr("HUD_COMPLAIN"), () => _match.Send(new VoteComplaint(!r.Complaints.GetValueOrDefault(_match.MyId))));
@@ -337,6 +338,14 @@ public partial class MatchHud : CanvasLayer
             _center.AddChild(complain);
         }
         _center.AddChild(Action("next", Tr("HUD_NEXT"), () => _match.Send(new Advance())));
+    }
+
+    /// <summary>Streamer-Modus (5.4): „Chat wählt: !1 Anna 4 · !2 Ben 1 …“ in Schlangenreihenfolge.</summary>
+    private string ChatTally(MatchState v)
+    {
+        var r = v.Round;
+        var parts = r.Queue.Select((id, i) => $"!{i + 1} {NameOf(v, id)} {r.ChatTally.GetValueOrDefault(id)}");
+        return Tr("HUD_CHAT_VOTES") + " " + string.Join(" · ", parts);
     }
 
     private void Scores(MatchState v)

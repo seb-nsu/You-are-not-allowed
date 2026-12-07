@@ -110,4 +110,134 @@ public class AvatarPropsTest
         AssertThat(avatar.GlassesId).IsEqual("monocle");
         AssertThat(avatar.AccessoryId).IsEqual("briefcase");
     }
+
+    [TestCase]
+    public void SlotOf_Koerper_LiefertRoot()
+    {
+        // Ausführen und Prüfen
+        AssertThat(PropCatalog.SlotOf("body", "penguin")).IsEqual(PropCatalog.RootSlot);
+        AssertThat(PropCatalog.SlotOf("body", "gibt_es_nicht")).IsEqual(PropCatalog.RootSlot);
+    }
+
+    [TestCase]
+    public void SetBody_Pinguin_ErsetztGastUndHatSockets()
+    {
+        // Vorbereiten
+        var avatar = NewAvatar();
+        // Ausführen
+        avatar.SetBody("penguin");
+        // Prüfen
+        AssertThat(avatar.BodyId).IsEqual("penguin");
+        var body = avatar.FindChild("body_penguin", true, false) as Node3D;
+        AssertThat(body).IsNotNull();
+        AssertThat(body!.Visible).IsTrue();
+        AssertThat((avatar.FindChild("gast_grundkoerper", true, false) as Node3D)!.Visible).IsFalse();
+        foreach (var socket in new[] { "head", "jaw_pivot", "hat_socket", "glasses_socket", "hand_socket" })
+            AssertThat(body.FindChild(socket, true, false)).IsNotNull();
+    }
+
+    [TestCase]
+    public void SetBody_JederKoerperAusDenRollen_HatAlleSockets()
+    {
+        // Vorbereiten
+        var avatar = NewAvatar();
+        foreach (var entry in PropCatalog.All)
+        {
+            if (entry.Kind != "body") continue;
+            // Ausführen
+            avatar.SetBody(entry.Id);
+            // Prüfen
+            AssertThat(avatar.BodyId).IsEqual(entry.Id);
+            var body = avatar.FindChild("body_" + entry.Id, true, false) as Node3D;
+            AssertThat(body).IsNotNull();
+            foreach (var socket in new[] { "head", "jaw_pivot", "hat_socket", "glasses_socket", "hand_socket" })
+                AssertThat(body!.FindChild(socket, true, false)).IsNotNull();
+        }
+    }
+
+    [TestCase]
+    public void SetProps_FroschMitKrone_HutSitztAmSocketDesKoerpers()
+    {
+        // Vorbereiten
+        var avatar = NewAvatar();
+        // Ausführen
+        avatar.SetProps(new Dictionary<string, string> { ["body"] = "frog", ["hat"] = "crown" });
+        // Prüfen
+        var hat = avatar.FindChild("hat_crown", true, false);
+        AssertThat(hat).IsNotNull();
+        AssertThat(hat!.GetParent().Name.ToString()).IsEqual("hat_socket");
+        AssertThat(avatar.FindChild("body_frog", true, false)!.IsAncestorOf(hat)).IsTrue();
+    }
+
+    [TestCase]
+    public void SetBody_NachHut_HutWandertMit()
+    {
+        // Vorbereiten
+        var avatar = NewAvatar();
+        avatar.SetGlasses("sunglasses");
+        // Ausführen
+        avatar.SetBody("yeti");
+        // Prüfen
+        AssertThat(avatar.GlassesId).IsEqual("sunglasses");
+        var glasses = avatar.FindChild("glasses_sunglasses", true, false);
+        AssertThat(glasses).IsNotNull();
+        AssertThat(avatar.FindChild("body_yeti", true, false)!.IsAncestorOf(glasses)).IsTrue();
+    }
+
+    [TestCase]
+    public void SetBody_FehlendeDatei_BleibtGrundkoerper()
+    {
+        // Vorbereiten
+        var avatar = NewAvatar();
+        avatar.SetHat("cap");
+        // Ausführen
+        avatar.SetBody("gibt_es_nicht");
+        // Prüfen
+        AssertThat(avatar.BodyId).IsNull();
+        AssertThat((avatar.FindChild("gast_grundkoerper", true, false) as Node3D)!.Visible).IsTrue();
+        AssertThat(avatar.FindChild("hat_cap", true, false)!.GetParent().Name.ToString()).IsEqual("hat_socket");
+    }
+
+    [TestCase]
+    public void SetBody_Null_ZurueckZumGast()
+    {
+        // Vorbereiten
+        var avatar = NewAvatar();
+        avatar.SetBody("robot");
+        // Ausführen
+        avatar.SetBody(null);
+        // Prüfen
+        AssertThat(avatar.BodyId).IsNull();
+        AssertThat((avatar.FindChild("gast_grundkoerper", true, false) as Node3D)!.Visible).IsTrue();
+    }
+
+    [TestCase]
+    public void SetProps_KoerperWechselMitBrille_BrilleSitztAmNeuenKoerper()
+    {
+        // Vorbereiten: Rollenkarte mit Körper und Brille, wie die Straße sie Runde für Runde setzt
+        var avatar = NewAvatar();
+        avatar.SetProps(new Dictionary<string, string> { ["body"] = "frog", ["glasses"] = "sunglasses" });
+        // Ausführen: nächste Runde, anderer Körper, Brille hing am alten Körper
+        avatar.SetProps(new Dictionary<string, string> { ["body"] = "yeti", ["glasses"] = "sunglasses" });
+        // Prüfen
+        AssertThat(avatar.BodyId).IsEqual("yeti");
+        AssertThat(avatar.FindChild("body_frog", true, false)).IsNull();
+        var glasses = avatar.FindChild("glasses_sunglasses", true, false);
+        AssertThat(glasses).IsNotNull();
+        AssertThat(avatar.FindChild("body_yeti", true, false)!.IsAncestorOf(glasses)).IsTrue();
+    }
+
+    [TestCase]
+    public void SetProps_KoerperAbMitHut_HutSitztWiederAmGast()
+    {
+        // Vorbereiten
+        var avatar = NewAvatar();
+        avatar.SetProps(new Dictionary<string, string> { ["body"] = "frog", ["hat"] = "crown" });
+        // Ausführen
+        avatar.SetProps(new Dictionary<string, string> { ["hat"] = "crown" });
+        // Prüfen
+        var hat = avatar.FindChild("hat_crown", true, false);
+        AssertThat(hat).IsNotNull();
+        AssertThat(avatar.FindChild("gast_grundkoerper", true, false)!.IsAncestorOf(hat)).IsTrue();
+    }
 }

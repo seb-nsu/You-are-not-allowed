@@ -267,6 +267,32 @@ public class MatchEngineTests
 
     // ---------- Joker ----------
 
+    [Fact]
+    public void ChatFavoriteTally_StreamerModus_NurHostInDerReview()
+    {
+        var e = Engine(4, new MatchSettings { Seed = 42, StreamerMode = true });
+        Assert.True(e.Round.ChatVotes);
+        var queue = e.Round.Queue.ToList();
+        var votes = new Dictionary<string, int> { [queue[0]] = 3, [queue[1]] = 0 };
+        Assert.False(e.Apply(Cmd(new ChatFavoriteTally(votes), e.HostId)).Ok);
+        AdvanceTo(e, RoundPhase.Review);
+
+        string notHost = e.State.Players.First(p => p.Id != e.HostId).Id;
+        Assert.False(e.Apply(Cmd(new ChatFavoriteTally(votes), notHost)).Ok);
+        Assert.False(e.Apply(Cmd(new ChatFavoriteTally(new Dictionary<string, int> { ["zz"] = 1 }), e.HostId)).Ok);
+        Assert.False(e.Apply(Cmd(new VoteFavorite(queue[0]), queue[1])).Ok);
+        Assert.True(e.Apply(Cmd(new ChatFavoriteTally(votes), e.HostId)).Ok);
+        Assert.Equal(new Dictionary<string, int> { [queue[0]] = 3 }, e.Round.ChatTally);
+    }
+
+    [Fact]
+    public void ChatFavoriteTally_OhneStreamerModus_Abgelehnt()
+    {
+        var e = Engine(4);
+        AdvanceTo(e, RoundPhase.Review);
+        Assert.False(e.Apply(Cmd(new ChatFavoriteTally(new Dictionary<string, int>()), e.HostId)).Ok);
+    }
+
     private static MatchEngine WithJoker(JokerEffect effect, int players = 5)
     {
         var e = Engine(players);

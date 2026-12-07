@@ -79,8 +79,10 @@ public partial class LocalMatch : Node
         var clubs = ExtraClubs.Count == 0
             ? new List<string>()
             : Decks.Clubs.Where(c => c.Prototype).Select(c => c.Id).Concat(ExtraClubs.Where(id => Decks.Clubs.Any(c => c.Id == id))).Distinct().ToList();
-        return new MatchSettings { Seed = Seed, StreamSafe = StreamSafe, Rope = Rope, ClubIds = clubs };
+        return new MatchSettings { Seed = Seed, StreamSafe = StreamSafe, StreamerMode = StreamerMode, Rope = Rope, ClubIds = clubs };
     }
+    /// <summary>Streamer-Modus (5.4): Der Twitch-Chat wählt den Publikumsliebling (<see cref="Streaming.StreamerMode"/>).</summary>
+    public bool StreamerMode { get; set; }
     /// <summary>Zeitraffer für Tests.</summary>
     public double TimeScale { get; set; } = 1;
     /// <summary>So lange warten Bots, bevor sie in einer neuen Phase handeln (Plädoyer eines Bots: doppelt).</summary>

@@ -44,7 +44,7 @@ public static class SimpleBot
             case RoundPhase.Review:
                 foreach (var g in r.Guests.Where(g => g.PlayerId != me && r.GoalVotes.All(v => v.GuestId != g.PlayerId)))
                     yield return new VoteGoal(g.PlayerId, g.PlayerId.Length % 2 == 0);
-                if (!bouncer && !r.FavoriteVotes.ContainsKey(me))
+                if (!bouncer && !r.ChatVotes && !r.FavoriteVotes.ContainsKey(me))
                     yield return new VoteFavorite(r.Guests.First(g => g.PlayerId != me).PlayerId);
                 if (self is { Admitted: false } && !r.Complaints.ContainsKey(me))
                     yield return new VoteComplaint(false);

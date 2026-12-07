@@ -100,6 +100,10 @@ public sealed class RoundState
     public List<GoalVote> GoalVotes { get; set; } = new();
     /// <summary>Publikumsliebling: Wähler → Gast.</summary>
     public Dictionary<string, string> FavoriteVotes { get; set; } = new();
+    /// <summary>Streamer-Modus (5.4): Der Twitch-Chat wählt den Publikumsliebling, nicht die Spieler.</summary>
+    public bool ChatVotes { get; set; }
+    /// <summary>Stimmen aus dem Chat je Gast, vom Host gezählt (<see cref="ChatFavoriteTally"/>).</summary>
+    public Dictionary<string, int> ChatTally { get; set; } = new();
     public List<ClubReport> Reports { get; set; } = new();
     public List<PlayedCard> PlayedCards { get; set; } = new();
     /// <summary>Von der Razzia laut vorgelesene Regel.</summary>
