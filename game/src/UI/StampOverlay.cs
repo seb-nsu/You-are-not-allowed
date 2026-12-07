@@ -27,12 +27,24 @@ public partial class StampOverlay : Control
         Visible = false;
     }
 
-    public void Slam(string text, bool admitted)
+    /// <summary>Stempel des Türstehers (5.6): <c>stamp.classic</c>, <c>stamp.laser</c>, <c>stamp.slime</c>, <c>stamp.flames</c>.</summary>
+    public string StampId { get; private set; } = Core.Progress.Career.DefaultStamp;
+
+    /// <summary>
+    /// Schriftfarbe zeigt das Urteil (grün rein, rot raus), der Rahmen den Stempel des Türstehers: Laser dünn und
+    /// doppelt, Schleim dick und weich, Flammen mit Zittern.
+    /// </summary>
+    public void Slam(string text, bool admitted, string? stampId = null, Color? stampColor = null)
     {
         var color = admitted ? new Color(0.2f, 1f, 0.4f) : new Color(1f, 0.15f, 0.2f);
+        StampId = stampId ?? Core.Progress.Career.DefaultStamp;
         _label.Text = text;
         _label.AddThemeColorOverride("font_color", color);
-        _style.BorderColor = color;
+        _style.BorderColor = StampId == Core.Progress.Career.DefaultStamp || stampColor is null ? color : stampColor.Value;
+        _style.SetBorderWidthAll(StampId switch { "stamp.laser" => 3, "stamp.slime" => 14, _ => 8 });
+        _style.SetCornerRadiusAll(StampId == "stamp.slime" ? 28 : 0);
+        _style.ShadowColor = StampId == "stamp.laser" ? _style.BorderColor : new Color(0, 0, 0, 0);
+        _style.ShadowSize = StampId == "stamp.laser" ? 10 : 0;
         Visible = true;
         Modulate = Colors.White;
         // Pivot erst nach dem Layout bekannt
@@ -46,6 +58,9 @@ public partial class StampOverlay : Control
             _stamp.Scale = Vector2.One * 3.5f;
             var tween = CreateTween();
             tween.TweenProperty(_stamp, "scale", Vector2.One, SlamSeconds).SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
+            if (StampId == "stamp.flames")
+                foreach (var deg in new[] { -9f, -15f, -10f, -13f, -12f })
+                    tween.TweenProperty(_stamp, "rotation", Mathf.DegToRad(deg), 0.05f);
         }).CallDeferred();
     }
 

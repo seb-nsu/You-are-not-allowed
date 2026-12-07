@@ -108,3 +108,30 @@ TIMELINE_CARD,{0} zündet eine Karte,{0} plays a card
 TIMELINE_SNITCH,{0} wurde gepetzt,{0} got snitched on
 TIMELINE_VIP,VIP: {0},VIP: {0}
 TIMELINE_PLAYERS,Spieler,Players
+NICK_VIP,VIP der Nacht,VIP of the night
+NICK_CHARMER,Charmebolzen,Smooth talker
+NICK_DOORSTOP,Stammgast vor der Tür,Doorstep regular
+NICK_REGULAR,Gern gesehener Gast,Welcome guest
+NICK_NIGHTOWL,Nachtschwärmer,Night owl
+RESULT_TITLE,Ergebniskarte,Result card
+RESULT_ROLE,Rolle: {0},Role: {0}
+RESULT_EXCUSE,Beste Ausrede: „{0}“,Best excuse: “{0}”
+RESULT_SCORE,{0} Punkte · Platz {1} · {2} von {3} Mal drin,{0} points · rank {1} · got in {2} of {3} times
+RESULT_SAVE,Ergebniskarte speichern,Save result card
+RESULT_SAVED,Ergebniskarte gespeichert: {0},Result card saved: {0}
+RESULT_SAVE_FAILED,Das Bild ließ sich nicht speichern.,Could not save the image.
+CAREER_LINE,Karrierelevel {0} (+{1} EP),Nightlife level {0} (+{1} XP)
+CAREER_UNLOCKED,Neu frei: {0},Unlocked: {0}
+CAREER_STAMP,Dein Türsteher-Stempel,Your bouncer stamp
+CAREER_ROPE,"Deine VIP-Kordel (sichtbar, wenn du hostest)",Your VIP rope (shown when you host)
+UNLOCK_STAMP_CLASSIC,Klassischer Stempel,Classic stamp
+UNLOCK_STAMP_LASER,Laser-Stempel,Laser stamp
+UNLOCK_STAMP_SLIME,Schleim-Stempel,Slime stamp
+UNLOCK_STAMP_FLAMES,Flammen-Stempel,Flame stamp
+UNLOCK_ROPE_RED,Rote Kordel,Red rope
+UNLOCK_ROPE_GOLD,Goldene Kordel,Golden rope
+UNLOCK_ROPE_NEON,Neon-Kordel,Neon rope
+UNLOCK_ROPE_VELVET,Samtkordel,Velvet rope
+UNLOCK_CLUB_WEDDING,Club „Hochzeitsfeier“,Club “Wedding Reception”
+UNLOCK_CLUB_KIDS_PARTY,Club „Kindergeburtstag“,Club “Kid's Birthday Party”
+UNLOCK_CLUB_SUPERHERO_BAR,Club „Superheldenbar“,Club “Superhero Bar”

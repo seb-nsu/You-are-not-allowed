@@ -148,6 +148,7 @@ public partial class StreetPresenter : Node
         var v = _match.View;
         var r = v.Round;
         _street.ApplyClub(r.ClubId, _texts.ClubName(r.ClubId).ToUpperInvariant());
+        _street.SetRope(Settings.CareerStore.ColorOf(v.Rope, Core.Progress.Career.DefaultRope));
         if (r.Reports.Count < _reportCount) _reportCount = 0;
         for (; _reportCount < r.Reports.Count; _reportCount++) Snitched(r.Reports[_reportCount].TargetId);
 

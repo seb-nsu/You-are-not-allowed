@@ -49,6 +49,7 @@ public sealed class MatchEngine
         {
             Players = players.Select(p => new PlayerState { Id = p.Id, Name = p.Name, JokerId = _jokers.Draw().Id }).ToList(),
             Successors = players.Select(p => p.Id).ToList(),
+            Rope = _settings.Rope,
         };
         int rounds = MatchSettings.RoundsFor(players.Count, _settings.ShortNight);
         State.Bouncers = Shuffled(players.Select(p => p.Id)).Take(rounds).ToList();
@@ -410,6 +411,8 @@ public sealed class MatchEngine
         var result = RoundScoring.Score(Round, Order, State.Players.Select(p => p.Id));
         foreach (var p in State.Players) p.Score += result.Points[p.Id];
         State.Results.Add(new Dictionary<string, int>(result.Points));
+        foreach (var g in Round.Guests)
+            Player(g.PlayerId).Record(new Appearance(g.RoleId, g.ExcuseId, g.Admitted, result.Points[g.PlayerId]));
         Round.Fired = result.Fired;
         if (result.Fired) Player(Round.BouncerId).VestRound = Round.Index + 1;
         NextRound();

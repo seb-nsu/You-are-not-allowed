@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Text.Json.Serialization;
 using KommstHierNichtRein.Core.Cards;
 using KommstHierNichtRein.Core.Round;
 using KommstHierNichtRein.Core.Rules;
@@ -37,6 +38,8 @@ public sealed class MatchState
     public int Migrations { get; set; }
     /// <summary>Vom Host Rausgeworfene (3.8). Sie kommen in dieser Lobby nicht wieder rein, auch nach einem Host-Wechsel.</summary>
     public List<string> Banned { get; set; } = new();
+    /// <summary>VIP-Kordel an der Tür, die der Host freigeschaltet hat (5.6); null = rote Kordel.</summary>
+    public string? Rope { get; set; }
 }
 
 public sealed class PlayerState
@@ -51,6 +54,25 @@ public sealed class PlayerState
     public int? VestRound { get; set; }
     /// <summary>Verbindung weg: steht als „Auf Toilette“-Pappaufsteller in der Schlange, sein Plädoyer wird übersprungen.</summary>
     public bool Away { get; set; }
+    /// <summary>Türsteher-Stempel des Spielers (5.6); null = klassisch.</summary>
+    public string? Stamp { get; set; }
+    /// <summary>Bester Auftritt als Gast für die Ergebniskarte (5.6): meiste Punkte, dann reingekommen, dann der spätere.</summary>
+    public Appearance? Best { get; set; }
+    /// <summary>Auftritte als Gast in abgerechneten Runden.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int Appearances { get; set; }
+    /// <summary>Davon reingekommen.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int Admitted { get; set; }
+
+    /// <summary>Auftritt verbuchen (Host, nach der Abrechnung).</summary>
+    public void Record(Appearance a)
+    {
+        Appearances++;
+        if (a.Admitted) Admitted++;
+        if (Best is null || a.Points > Best.Points || (a.Points == Best.Points && a.Admitted && !Best.Admitted)
+            || (a.Points == Best.Points && a.Admitted == Best.Admitted)) Best = a;
+    }
 }
 
 public sealed class RoundState
@@ -113,6 +135,14 @@ public sealed class GuestState
     /// <summary>Getippter Auftrag (Index in <see cref="RoundState.GuessOptions"/>).</summary>
     public int? Guess { get; set; }
 }
+
+/// <summary>Ein Auftritt als Gast in einer abgerechneten Runde.</summary>
+/// <remarks>Kurze JSON-Namen, weil jeder Spieler einen im Snapshot trägt (Grenze 8 KB).</remarks>
+public sealed record Appearance(
+    [property: JsonPropertyName("r")] string RoleId,
+    [property: JsonPropertyName("e")] string? ExcuseId,
+    [property: JsonPropertyName("in")] bool Admitted,
+    [property: JsonPropertyName("p")] int Points);
 
 public sealed record Bet(string BettorId, string TargetId, bool SaysIn);
 

@@ -21,6 +21,9 @@ public sealed record MatchSettings
     /// <summary>Startclub, den der VIP der letzten Partie gewählt hat.</summary>
     public string? StartClubId { get; init; }
 
+    /// <summary>VIP-Kordel des Hosts an der Tür (5.6).</summary>
+    public string? Rope { get; init; }
+
     /// <summary>Streamer-Modus (5.4, Konzept 13.6): Der Twitch-Chat wählt den Publikumsliebling.</summary>
     public bool StreamerMode { get; init; }
 

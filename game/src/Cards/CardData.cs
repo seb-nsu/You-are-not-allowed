@@ -33,7 +33,7 @@ public static class CardData
         }
     }
 
-    private static string Read(string relativePath)
+    internal static string Read(string relativePath)
     {
         var path = Root + relativePath;
         using var file = FileAccess.Open(path, FileAccess.ModeFlags.Read);

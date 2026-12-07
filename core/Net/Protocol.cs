@@ -17,12 +17,13 @@ namespace KommstHierNichtRein.Core.Net;
 public abstract record NetMessage;
 
 /// <summary>Client meldet sich beim Host an.</summary>
-public sealed record HelloMessage(string Name, int Protocol) : NetMessage;
+/// <param name="Stamp">Eigener Türsteher-Stempel aus dem Karrierelevel (5.6); fehlt bei älteren Clients.</param>
+public sealed record HelloMessage(string Name, int Protocol, string? Stamp = null) : NetMessage;
 
 /// <summary>Wer in der Lobby ist (Host zuerst).</summary>
 public sealed record LobbyMessage(IReadOnlyList<LobbyPlayer> Players) : NetMessage;
 
-public sealed record LobbyPlayer(string Id, string Name);
+public sealed record LobbyPlayer(string Id, string Name, string? Stamp = null);
 
 public sealed record CommandMessage(GameCommand Command) : NetMessage;
 

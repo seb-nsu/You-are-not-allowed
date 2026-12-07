@@ -67,6 +67,20 @@ public partial class LocalMatch : Node
     public int Seed { get; }
     /// <summary>Nur das Stream-Safe-Deck (öffentliche Lobby „Stream-Safe“, 5.5).</summary>
     public bool StreamSafe { get; set; }
+    /// <summary>Eigener Türsteher-Stempel aus dem Karrierelevel (5.6).</summary>
+    public string? Stamp { get; set; }
+    /// <summary>VIP-Kordel an der Tür, wenn dieser Rechner Host ist (5.6).</summary>
+    public string? Rope { get; set; }
+    /// <summary>Über das Karrierelevel freigeschaltete Clubs, die zu den Startclubs in die Rotation kommen (5.6).</summary>
+    public IReadOnlyList<string> ExtraClubs { get; set; } = Array.Empty<string>();
+
+    private MatchSettings Settings()
+    {
+        var clubs = ExtraClubs.Count == 0
+            ? new List<string>()
+            : Decks.Clubs.Where(c => c.Prototype).Select(c => c.Id).Concat(ExtraClubs.Where(id => Decks.Clubs.Any(c => c.Id == id))).Distinct().ToList();
+        return new MatchSettings { Seed = Seed, StreamSafe = StreamSafe, StreamerMode = StreamerMode, Rope = Rope, ClubIds = clubs };
+    }
     /// <summary>Streamer-Modus (5.4): Der Twitch-Chat wählt den Publikumsliebling (<see cref="Streaming.StreamerMode"/>).</summary>
     public bool StreamerMode { get; set; }
     /// <summary>Zeitraffer für Tests.</summary>
@@ -106,22 +120,22 @@ public partial class LocalMatch : Node
         if (_remote is null)
         {
             _hostTransport = _network.Join(LocalId);
-            _host = new HostSession(_hostTransport, Decks, name);
+            _host = new HostSession(_hostTransport, Decks, name, Stamp);
             for (int i = 1; i < Players; i++) AddBot();
             _network.PollAll();
-            _host.Start(new MatchSettings { Seed = Seed, StreamSafe = StreamSafe, StreamerMode = StreamerMode });
+            _host.Start(Settings());
             _network.PollAll();
             Refresh();
         }
         else if (IsHost)
         {
             _hostTransport = new MuxTransport(_remote, _network.Join(MyId));
-            _host = new HostSession(_hostTransport, Decks, name);
+            _host = new HostSession(_hostTransport, Decks, name, Stamp);
             for (int i = 0; i < _startBots; i++) AddBot();
         }
         else
         {
-            _client = new ClientSession(_remote, _remoteHostId!, name);
+            _client = new ClientSession(_remote, _remoteHostId!, name, Stamp);
             _client.StateChanged += state =>
             {
                 _clientRemaining = state.Round.Remaining;
@@ -134,7 +148,7 @@ public partial class LocalMatch : Node
                 NetLog.Add(ConnectionEvent.HostMigration, oldHost, $"ich übernehme (Nacht {mirror.Night}, Version {mirror.Version})");
                 _client = null;
                 _hostTransport = _remote;
-                _host = HostSession.Resume(_remote, Decks, mirror, oldHost, new MatchSettings { Seed = Seed, StreamSafe = StreamSafe, StreamerMode = StreamerMode });
+                _host = HostSession.Resume(_remote, Decks, mirror, oldHost, Settings());
                 Refresh();
                 BecameHost?.Invoke();
             };
@@ -206,7 +220,7 @@ public partial class LocalMatch : Node
             EmitSignal(SignalName.LobbyChanged);
             return false;
         }
-        _host.Start(new MatchSettings { Seed = Seed, StreamSafe = StreamSafe, StreamerMode = StreamerMode });
+        _host.Start(Settings());
         PollNetwork();
         Refresh();
         return true;

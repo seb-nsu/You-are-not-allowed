@@ -18,11 +18,11 @@ public sealed class HostSession
     private readonly List<LobbyPlayer> _lobby = new();
     private readonly HashSet<string> _banned = new();
 
-    public HostSession(INetTransport transport, DeckSet decks, string hostName)
+    public HostSession(INetTransport transport, DeckSet decks, string hostName, string? hostStamp = null)
     {
         _transport = transport;
         _decks = decks;
-        _lobby.Add(new LobbyPlayer(transport.LocalPeerId, hostName));
+        _lobby.Add(new LobbyPlayer(transport.LocalPeerId, hostName, hostStamp));
         transport.Received += OnReceived;
         transport.PeerLeft += OnPeerLeft;
     }
@@ -44,9 +44,9 @@ public sealed class HostSession
     public static HostSession Resume(INetTransport transport, DeckSet decks, MatchState mirror, string oldHostId, MatchSettings? settings = null)
     {
         var me = mirror.Players.First(p => p.Id == transport.LocalPeerId);
-        var host = new HostSession(transport, decks, me.Name);
+        var host = new HostSession(transport, decks, me.Name, me.Stamp);
         host._banned.UnionWith(mirror.Banned);
-        foreach (var p in mirror.Players.Where(p => p.Id != me.Id && !host._banned.Contains(p.Id))) host._lobby.Add(new LobbyPlayer(p.Id, p.Name));
+        foreach (var p in mirror.Players.Where(p => p.Id != me.Id && !host._banned.Contains(p.Id))) host._lobby.Add(new LobbyPlayer(p.Id, p.Name, p.Stamp));
         host.Nights = mirror.Night;
         host._settings = settings;
         host.Engine = MatchEngine.Resume(decks, mirror, settings);
@@ -65,6 +65,7 @@ public sealed class HostSession
         if (Engine is { State.Finished: false }) throw new InvalidOperationException("Die Partie läuft schon.");
         Engine = new MatchEngine(_decks, _lobby.Select(p => (p.Id, p.Name)).ToList(), settings);
         Engine.State.Night = ++Nights;
+        foreach (var p in Engine.State.Players) p.Stamp = _lobby.First(l => l.Id == p.Id).Stamp;
         Engine.State.Banned.AddRange(_banned);
         Engine.Changed += _ => Broadcast();
         Broadcast();
@@ -115,8 +116,8 @@ public sealed class HostSession
                 else
                 {
                     int known = _lobby.FindIndex(p => p.Id == peer);
-                    if (known >= 0) _lobby[known] = new LobbyPlayer(peer, hello.Name);
-                    else _lobby.Add(new LobbyPlayer(peer, hello.Name));
+                    if (known >= 0) _lobby[known] = new LobbyPlayer(peer, hello.Name, hello.Stamp);
+                    else _lobby.Add(new LobbyPlayer(peer, hello.Name, hello.Stamp));
                     SendLobby();
                     // Wer nach dem Ende einer Nacht zurückkommt, sieht noch deren Ergebnis.
                     if (Engine is { State.Finished: true } done && done.State.Players.Any(p => p.Id == peer))
