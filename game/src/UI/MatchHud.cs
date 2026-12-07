@@ -21,7 +21,7 @@ namespace KommstHierNichtRein.UI;
 public partial class MatchHud : CanvasLayer
 {
     private readonly LocalMatch _match;
-    private CardTexts _texts = null!;
+    private CardTexts _texts => _match.Texts;
     private Label _top = null!;
     private Label _timer = null!;
     private Label _mic = null!;
@@ -41,7 +41,6 @@ public partial class MatchHud : CanvasLayer
 
     public override void _Ready()
     {
-        _texts = new CardTexts(_match.Decks);
         var root = new MarginContainer { Name = "Root" };
         root.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         foreach (var side in new[] { "left", "right", "top", "bottom" }) root.AddThemeConstantOverride("margin_" + side, 16);

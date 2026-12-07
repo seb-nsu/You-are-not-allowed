@@ -14,6 +14,7 @@ namespace KommstHierNichtRein.Core.Net;
 [JsonDerivedType(typeof(ErrorMessage), "error")]
 [JsonDerivedType(typeof(MirrorMessage), "mirror")]
 [JsonDerivedType(typeof(KickedMessage), "kicked")]
+[JsonDerivedType(typeof(PacksMessage), "packs")]
 public abstract record NetMessage;
 
 /// <summary>Client meldet sich beim Host an.</summary>
@@ -35,13 +36,16 @@ public sealed record ErrorMessage(string Reason) : NetMessage;
 /// <summary>Ungeschwärzter Zustand für den nächsten in der Nachfolge-Liste, damit er bei Host-Ausfall übernehmen kann (3.6).</summary>
 public sealed record MirrorMessage(MatchState State) : NetMessage;
 
+/// <summary>Eigene Kartenpakete des Hosts (Workshop 5.3) als JSON, kommen vor dem ersten Zustand an.</summary>
+public sealed record PacksMessage(IReadOnlyList<string> Packs) : NetMessage;
+
 /// <summary>Der Host hat den Empfänger rausgeworfen (3.8).</summary>
 public sealed record KickedMessage : NetMessage;
 
 public static class Protocol
 {
     /// <summary>Erhöhen, sobald sich Nachrichten oder Zustand inkompatibel ändern.</summary>
-    public const int Version = 5;
+    public const int Version = 6;
 
     public static byte[] Encode(NetMessage message) => JsonSerializer.SerializeToUtf8Bytes(message, StateJson.Options);
 

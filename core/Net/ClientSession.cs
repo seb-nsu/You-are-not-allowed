@@ -96,6 +96,9 @@ public sealed class ClientSession
     public event Action<MatchState>? StateChanged;
     /// <summary>Der Host hat diesen Spieler rausgeworfen (3.8); der Client ist danach abgemeldet.</summary>
     public event Action? KickedOut;
+    /// <summary>Kartenpakete des Hosts (5.3); kommen vor dem Zustand der Nacht, für die sie gelten.</summary>
+    public event Action<IReadOnlyList<string>>? PacksReceived;
+    public IReadOnlyList<string> Packs { get; private set; } = Array.Empty<string>();
     public bool Kicked { get; private set; }
 
     public void Send(GameCommand command) => Send(new CommandMessage(command));
@@ -121,6 +124,10 @@ public sealed class ClientSession
                 LastError = "Du wurdest rausgeworfen.";
                 Detach();
                 KickedOut?.Invoke();
+                break;
+            case PacksMessage packs:
+                Packs = packs.Packs;
+                PacksReceived?.Invoke(Packs);
                 break;
             case ErrorMessage error:
                 LastError = error.Reason;

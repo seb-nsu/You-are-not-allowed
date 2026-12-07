@@ -23,7 +23,7 @@ public partial class RecordingAids : Node
     private readonly ClubStreet _street;
     private readonly LocalMatch _match;
     private readonly bool _portrait;
-    private CardTexts _texts = null!;
+    private CardTexts _texts => _match.Texts;
     private CanvasLayer _overlay = null!;
     private Label _role = null!;
     private Label _excuse = null!;
@@ -57,7 +57,6 @@ public partial class RecordingAids : Node
 
     public override void _Ready()
     {
-        _texts = new CardTexts(_match.Decks);
         if (_portrait && !DisplayServer.GetName().Equals("headless", System.StringComparison.OrdinalIgnoreCase))
             ApplyPortrait(GetWindow(), _street.Camera);
         else if (_portrait) { _street.Camera.KeepAspect = Camera3D.KeepAspectEnum.Width; _street.Camera.Fov = 78; }

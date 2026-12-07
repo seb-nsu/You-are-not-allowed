@@ -8,6 +8,7 @@ using KommstHierNichtRein.Core.Diagnostics;
 using KommstHierNichtRein.Diagnostics;
 using KommstHierNichtRein.Core.Match;
 using KommstHierNichtRein.Core.Net;
+using KommstHierNichtRein.Core.Workshop;
 using KommstHierNichtRein.Core.Round;
 
 namespace KommstHierNichtRein.Match;
@@ -101,7 +102,39 @@ public partial class LocalMatch : Node
     public bool Started => View is not null;
     public IReadOnlyList<LobbyPlayer> Lobby => _host?.Lobby ?? _client?.Lobby ?? (IReadOnlyList<LobbyPlayer>)Array.Empty<LobbyPlayer>();
 
-    public DeckSet Decks { get; private set; } = null!;
+    public DeckSet Decks
+    {
+        get => _decks;
+        private set { _decks = value; _texts = null; }
+    }
+    private DeckSet _decks = null!;
+    private DeckSet? _baseDecks;
+    private Cards.CardTexts? _texts;
+
+    /// <summary>Kartentexte zu <see cref="Decks"/> (mit Workshop-Paketen), neu, sobald Pakete ankommen.</summary>
+    public Cards.CardTexts Texts => _texts ??= new Cards.CardTexts(Decks);
+
+    /// <summary>Aktive eigene Kartenpakete als JSON (Workshop 5.3); nur als Host wirksam.</summary>
+    public IReadOnlyList<string> Packs { get; set; } = Array.Empty<string>();
+    /// <summary>Fehler beim Laden der Pakete (kaputte fallen weg).</summary>
+    public IReadOnlyList<string> PackErrors { get; private set; } = Array.Empty<string>();
+
+    private void UsePacks()
+    {
+        if (Packs.Count == 0 || _host is null) return;
+        PackErrors = _host.SetPacks(Packs);
+        foreach (var e in PackErrors) GD.PushWarning("Kartenpaket: " + e);
+        Decks = _host.Decks;
+    }
+
+    /// <summary>Client: Pakete vom Host in die eigenen Karten mischen.</summary>
+    private void OnPacks(IReadOnlyList<string> packs)
+    {
+        _baseDecks ??= Decks;
+        var (read, errors) = Core.Workshop.DeckPacks.Read(packs, _baseDecks.Tags.RoleTags);
+        PackErrors = errors;
+        Decks = _baseDecks.WithPacks(read);
+    }
     /// <summary>Eigene geschwärzte Sicht; <c>null</c>, solange die Partie noch nicht läuft (Lobby).</summary>
     public MatchState View { get; private set; } = null!;
     public string? LastError { get; private set; }
@@ -121,6 +154,7 @@ public partial class LocalMatch : Node
         {
             _hostTransport = _network.Join(LocalId);
             _host = new HostSession(_hostTransport, Decks, name, Stamp);
+            UsePacks();
             for (int i = 1; i < Players; i++) AddBot();
             _network.PollAll();
             _host.Start(Settings());
@@ -131,11 +165,13 @@ public partial class LocalMatch : Node
         {
             _hostTransport = new MuxTransport(_remote, _network.Join(MyId));
             _host = new HostSession(_hostTransport, Decks, name, Stamp);
+            UsePacks();
             for (int i = 0; i < _startBots; i++) AddBot();
         }
         else
         {
             _client = new ClientSession(_remote, _remoteHostId!, name, Stamp);
+            _client.PacksReceived += OnPacks;
             _client.StateChanged += state =>
             {
                 _clientRemaining = state.Round.Remaining;
@@ -146,9 +182,10 @@ public partial class LocalMatch : Node
             {
                 GD.Print($"HOST-MIGRATION: übernehme von {oldHost} (Nacht {mirror.Night}, Version {mirror.Version})");
                 NetLog.Add(ConnectionEvent.HostMigration, oldHost, $"ich übernehme (Nacht {mirror.Night}, Version {mirror.Version})");
+                var packs = _client.Packs;
                 _client = null;
                 _hostTransport = _remote;
-                _host = HostSession.Resume(_remote, Decks, mirror, oldHost, Settings());
+                _host = HostSession.Resume(_remote, Decks, mirror, oldHost, Settings(), packs);
                 Refresh();
                 BecameHost?.Invoke();
             };

@@ -135,3 +135,32 @@ UNLOCK_ROPE_VELVET,Samtkordel,Velvet rope
 UNLOCK_CLUB_WEDDING,Club „Hochzeitsfeier“,Club “Wedding Reception”
 UNLOCK_CLUB_KIDS_PARTY,Club „Kindergeburtstag“,Club “Kid's Birthday Party”
 UNLOCK_CLUB_SUPERHERO_BAR,Club „Superheldenbar“,Club “Superhero Bar”
+EDITOR_TITLE,Deck-Editor,Deck editor
+EDITOR_NEW,Neues Paket,New pack
+EDITOR_SAVE,Prüfen und speichern,Check and save
+EDITOR_DELETE,Paket löschen,Delete pack
+EDITOR_PACK_TITLE,Titel des Pakets,Pack title
+EDITOR_PACK_AUTHOR,Dein Name,Your name
+EDITOR_ACTIVE,In meiner Lobby verwenden,Use in my lobby
+EDITOR_UPLOAD,In den Workshop hochladen,Upload to Workshop
+EDITOR_ROLES,Rollen,Roles
+EDITOR_EXCUSES,Ausreden,Excuses
+EDITOR_GOALS,Geheimziele,Secret goals
+EDITOR_TEXT_DE,Text Deutsch,Text German
+EDITOR_TEXT_EN,Text Englisch,Text English
+EDITOR_CUES,"Drei Notfall-Stichworte je Sprache, falls dem Gast nichts einfällt","Three emergency cues per language, in case the guest runs dry"
+EDITOR_STREAM_SAFE,Stream-Safe,Stream-safe
+EDITOR_ADD,Karte hinzufügen,Add card
+EDITOR_REMOVE,Entfernen,Remove
+EDITOR_DEFAULT_TITLE,Mein Kartenpaket,My card pack
+EDITOR_NEW_HINT,Neues Paket angelegt. Gib ihm einen Titel und füge Karten hinzu.,New pack created. Give it a title and add cards.
+EDITOR_NEED_BOTH,Bitte den Text auf Deutsch und Englisch eintragen.,Please enter the text in German and English.
+EDITOR_NEED_CUES,Eine Ausrede braucht drei Notfall-Stichworte je Sprache.,An excuse needs three emergency cues per language.
+EDITOR_ERRORS,"{0} Fehler, nicht gespeichert:","{0} problems, not saved:"
+EDITOR_SAVED,Gespeichert ({0} Karten).,Saved ({0} cards).
+EDITOR_EMPTY,Noch kein Paket. Leg mit „Neues Paket“ eins an.,No pack yet. Create one with “New pack”.
+EDITOR_UPLOADING,Lade in den Workshop hoch …,Uploading to the Workshop …
+EDITOR_UPLOADED,Im Workshop veröffentlicht.,Published to the Workshop.
+EDITOR_UPLOAD_FAILED,Upload fehlgeschlagen: {0},Upload failed: {0}
+WORKSHOP_NEEDS_APPID,Der Workshop kommt mit der eigenen Steam-App-ID.,The Workshop arrives with the game's own Steam App ID.
+WORKSHOP_ACCEPT_LEGAL,Bitte stimme im Steam-Overlay der Workshop-Vereinbarung zu.,Please accept the Workshop agreement in the Steam overlay.
