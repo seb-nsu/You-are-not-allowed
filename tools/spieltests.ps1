@@ -77,7 +77,7 @@ function Einzeln([string]$name, [int]$limit, [string]$muster, [string[]]$argumen
 foreach ($t in $Tests) {
     switch ($t) {
         'smoke'        { Einzeln 'smoke' 300 'SMOKE-TEST OK' @('--smoke-test') }
-        'ui'           { Einzeln 'ui-3' 300 'UI-TEST OK' @('--ui-test', '--players=3', '--seed=3'); Einzeln 'ui-8' 300 'UI-TEST OK' @('--ui-test', '--players=8', '--seed=3') }
+        'ui'           { Einzeln 'ui-3' 300 'UI-TEST OK' @('--ui-test', '--players=3', '--seed=3'); Einzeln 'ui-8' 300 'UI-TEST OK' @('--ui-test', '--players=8', '--seed=3'); Einzeln 'ui-aufnahme' 300 'AUFNAHME OK' @('--ui-test', '--players=4', '--seed=5', '--aufnahme', '--hochformat') }
         'steam'        { Einzeln 'steam' 60 'STEAM-TEST OK' @('--steam-test') }
         'chaos'        { Einzeln 'chaos' 300 'CHAOS-TEST OK' @('--test-lobby=6') }
         'netz'         { Einzeln 'netz-3' 300 'NETZ-TEST OK' @('--net-test=3'); Einzeln 'netz-8' 300 'NETZ-TEST OK' @('--net-test=8') }

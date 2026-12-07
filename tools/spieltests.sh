@@ -71,7 +71,8 @@ for t in "${tests[@]}"; do
                   einzeln netz-8 300 "NETZ-TEST OK" --net-test=8 ;;
     chaos)        einzeln chaos 300 "CHAOS-TEST OK" --test-lobby=6 ;;
     ui)           einzeln ui-3 300 "UI-TEST OK" --ui-test --players=3 --seed=3
-                  einzeln ui-8 300 "UI-TEST OK" --ui-test --players=8 --seed=3 ;;
+                  einzeln ui-8 300 "UI-TEST OK" --ui-test --players=8 --seed=3
+                  einzeln ui-aufnahme 300 "AUFNAHME OK" --ui-test --players=4 --seed=5 --aufnahme --hochformat ;;
     *) echo "Unbekannter Test: $t" >&2; fehler+=("$t") ;;
   esac
 done

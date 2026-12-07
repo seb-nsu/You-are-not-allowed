@@ -324,7 +324,7 @@ Host-Migration, Reconnect und der eigene Clip-Exporter sind laut Konzept bewusst
 | # | Aufgabe | Wer | Was genau wird benötigt | Ab wann |
 | :--- | :--- | :--- | :--- | :--- |
 | 2.1 | Hauptsprache für Clips festlegen (E-11) | **S** | – | vor 2.3 |
-| 2.2 | Aufnahme-Hilfen im Build: Overlay mit Rollen- und Ausredekarte, Kamerafahrt aufs Urteil, Hochformat-Kamera als Testmodus | **C** | – | nach M1 |
+| 2.2 | Aufnahme-Hilfen im Build: Overlay mit Rollen- und Ausredekarte, Kamerafahrt aufs Urteil, Hochformat-Kamera als Testmodus | **C** | – | nach M1 · **umgesetzt 07.12.2026**, siehe PROTOTYP.md |
 | 2.3 | Fünf echte Rundenausschnitte aufnehmen, schneiden, auf TikTok, X, YouTube Shorts posten | **S + E** | OBS oder Steam-Aufnahme, Schnittprogramm, Konten; Einverständnis der Mitspieler (Voice-Opt-In) | nach 2.2 |
 | 2.4 | Auswertung der Zahlen | **C + S** | Statistiken der Plattformen | eine Woche nach 2.3 |
 

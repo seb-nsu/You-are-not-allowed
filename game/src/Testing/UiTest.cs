@@ -24,6 +24,8 @@ public partial class UiTest : Node
     private readonly string? _shots;
     private readonly Dictionary<string, int> _pressed = new();
     private readonly HashSet<string> _shotPhases = new();
+    private readonly HashSet<string> _cameraShots = new();
+    private bool _overlayShown;
     private double _elapsed, _sincePress;
     private string _shotKey = "";
     private int _shotDelay;
@@ -49,6 +51,13 @@ public partial class UiTest : Node
         _sincePress += delta;
         if (_elapsed > TimeoutSeconds) { Finish($"Zeitlimit in Runde {match.View.Round.Index + 1}, Phase {match.View.Round.Phase}"); return; }
 
+        // Aufnahme-Hilfen (2.2): welche Kameraeinstellungen und ob das Karten-Overlay beim Plädoyer etwas zeigt.
+        if (game.Recording is { } rec)
+        {
+            _cameraShots.Add(rec.Shot);
+            if (rec.OverlayText.Length > 0) _overlayShown = true;
+        }
+
         if (_shots is not null)
         {
             // Bild erst ein paar Bilder nach dem Phasenwechsel, damit Oberfläche und Straße nachgezogen haben.
@@ -69,6 +78,13 @@ public partial class UiTest : Node
             if (match.View.Bouncers.Contains(Match.LocalMatch.LocalId)) required.Add("verdict");
             var missing = required.Where(a => !_pressed.Keys.Any(k => k.StartsWith(a))).ToList();
             if (missing.Count > 0) { Finish("nie gedrückt: " + string.Join(", ", missing)); return; }
+            if (game.Recording is not null)
+            {
+                var shots = new[] { "weit", "plädoyer", "urteil" }.Where(x => !_cameraShots.Contains(x)).ToList();
+                if (shots.Count > 0) { Finish("Kamera nie in: " + string.Join(", ", shots)); return; }
+                if (!_overlayShown) { Finish("Karten-Overlay nie gezeigt"); return; }
+                GD.Print($"AUFNAHME OK (Kamera {string.Join("/", _cameraShots)}, Overlay gezeigt)");
+            }
             if (match.LastError is { } err) GD.Print("Letzte Meldung: " + err);
             GD.Print($"UI-TEST OK ({match.Players} Spieler, {match.View.Bouncers.Count} Runden, {_pressed.Values.Sum()} Klicks, VIP {string.Join(", ", match.View.Vips)})");
             GetTree().Quit(0);
