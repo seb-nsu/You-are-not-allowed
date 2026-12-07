@@ -1,0 +1,54 @@
+using System.Collections.Generic;
+using Godot;
+using KommstHierNichtRein.Core.Match;
+using KommstHierNichtRein.Core.Round;
+
+namespace KommstHierNichtRein.Testing;
+
+/// <summary>
+/// Smoke-Test: prüft, dass Kern, Shader und Texte im Build ankommen, lässt 60 Bilder laufen und beendet mit
+/// „SMOKE-TEST OK“ (Exit 0) oder „SMOKE-TEST FEHLER“ (Exit 1). Läuft in der CI gegen Editor und Export.
+/// </summary>
+public partial class SmokeTest : Node
+{
+    private const int Frames = 60;
+    private readonly List<string> _errors = new();
+    private int _frame;
+
+    public override void _Ready()
+    {
+        // Kern erreichbar (core/ ist als Projekt eingebunden)
+        if (NightPlan.ActOf(4, 5) != Act.Afterhour) _errors.Add("NightPlan: letzte Runde ist nicht Afterhour");
+        if (PleaTiming.PleaSeconds(5) != 45) _errors.Add("PleaTiming: 5 Spieler nicht 45 s");
+
+        // PS1-Shader kompilieren und laden
+        foreach (var path in new[] { "res://shaders/ps1_lit.gdshader", "res://shaders/ps1_unshaded.gdshader", "res://shaders/ps1_post.gdshader" })
+        {
+            if (GD.Load<Shader>(path) is null) _errors.Add($"Shader fehlt: {path}");
+        }
+
+        // Texte DE und EN
+        foreach (var (locale, expected) in new[] { ("de", "KOMMST HIER NICHT REIN"), ("en", "YOU ARE NOT ALLOWED") })
+        {
+            TranslationServer.SetLocale(locale);
+            var text = Tr("VERDICT_OUT");
+            if (text != expected) _errors.Add($"Text VERDICT_OUT ({locale}) ist „{text}“");
+        }
+    }
+
+    public override void _Process(double delta)
+    {
+        if (++_frame < Frames) return;
+        if (_errors.Count == 0)
+        {
+            GD.Print($"SMOKE-TEST OK ({Frames} Bilder)");
+            GetTree().Quit(0);
+        }
+        else
+        {
+            foreach (var e in _errors) GD.PrintErr(e);
+            GD.Print($"SMOKE-TEST FEHLER ({_errors.Count})");
+            GetTree().Quit(1);
+        }
+    }
+}

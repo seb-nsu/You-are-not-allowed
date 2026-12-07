@@ -1,0 +1,214 @@
+name: CI
+
+# Aufbau aus Two behind the wheel (Spiele-Basis, 07.12.2026): Kern-Tests mit Abdeckung, Godot-Import und C#-Build,
+# Godot-Tests, Headless-Spieltests, bei Push auf main Export Windows/Linux. Godot-Version steht in .godot-version.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    # Montags 05:00 UTC: Windows-Lauf (Muster aus Two behind the wheel)
+    - cron: "0 5 * * 1"
+  workflow_dispatch:
+    inputs:
+      export:
+        description: "Windows- und Linux-Build exportieren und als Artefakt hochladen"
+        type: boolean
+        default: true
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Core-Tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: NuGet-Pakete aus dem Cache
+        uses: actions/cache@v4
+        with:
+          # NuGet-Pakete aller Projekte (Kern, Tests, Spiel) zwischen Läufen behalten
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'game/Directory.Build.targets') }}
+          restore-keys: nuget-${{ runner.os }}-
+      - name: Unit-Tests mit Abdeckung
+        run: dotnet test tests/KommstHierNichtRein.Core.Tests --logger "console;verbosity=normal" --collect:"XPlat Code Coverage" --results-directory coverage
+      - name: Abdeckung auswerten (Schwelle 85 %)
+        run: |
+          f=$(find coverage -name coverage.cobertura.xml | head -1)
+          { echo "## Testabdeckung Kern"; echo; python3 tools/ci/coverage.py "$f" --min=85; } >> "$GITHUB_STEP_SUMMARY"
+
+  godot:
+    name: Godot-Build und Smoke-Test
+    runs-on: ubuntu-24.04
+    if: github.event_name != 'schedule'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: NuGet-Pakete aus dem Cache
+        uses: actions/cache@v4
+        with:
+          # NuGet-Pakete aller Projekte (Kern, Tests, Spiel) zwischen Läufen behalten
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'game/Directory.Build.targets') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Godot-Version aus .godot-version
+        run: |
+          kennung="$(tr -d '[:space:]' < .godot-version)"
+          echo "GODOT_VERSION=${kennung%%-*}" >> "$GITHUB_ENV"
+
+      - name: Godot aus dem Cache
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-mono-linux
+
+      - name: Godot herunterladen
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot
+          curl -sSL -o /tmp/godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_mono_linux_x86_64.zip"
+          unzip -q /tmp/godot.zip -d ~/godot
+
+      - name: Godot-Pfad setzen
+        run: echo "GODOT=$HOME/godot/Godot_v${GODOT_VERSION}-stable_mono_linux_x86_64/Godot_v${GODOT_VERSION}-stable_mono_linux.x86_64" >> "$GITHUB_ENV"
+
+      - name: Import und C#-Build
+        run: |
+          "$GODOT" --headless --path game --import
+          dotnet build game/KommstHierNichtRein.sln -c Debug -warnaserror
+
+      - name: Godot-Tests (gdUnit4Net, game/test)
+        run: |
+          GODOT_BIN="$GODOT" dotnet test game/KommstHierNichtRein.csproj --no-build --settings game/.runsettings
+          # Vom Test-Adapter erzeugter Ordner gehört nicht in den Export
+          rm -rf game/gdunit4_testadapter*
+
+      - name: Spieltests headless (tools/spieltests.sh)
+        # Läuft der Export unten, prüft er dieselben Tests am exportierten Build; dann hier nicht doppelt.
+        if: ${{ !(github.event_name == 'push' || inputs.export) }}
+        run: SPIELTEST_LOGS=spieltest-logs bash tools/spieltests.sh
+
+      - name: Export-Vorlagen aus dem Cache
+        if: github.event_name == 'push' || inputs.export
+        id: cache-templates
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/godot/export_templates/${{ env.GODOT_VERSION }}.stable.mono
+          key: godot-templates-${{ env.GODOT_VERSION }}-mono
+
+      - name: Export-Vorlagen herunterladen
+        if: (github.event_name == 'push' || inputs.export) && steps.cache-templates.outputs.cache-hit != 'true'
+        run: |
+          curl -sSL -o /tmp/tpl.tpz "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_mono_export_templates.tpz"
+          unzip -q /tmp/tpl.tpz -d /tmp/tpl
+          dest="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable.mono"
+          mkdir -p "$dest"
+          # Nur Desktop-Vorlagen behalten, spart Cache-Platz
+          mv /tmp/tpl/templates/version.txt /tmp/tpl/templates/linux_*x86_64 /tmp/tpl/templates/windows_*x86_64*.exe "$dest/"
+
+      - name: Export Windows und Linux
+        if: github.event_name == 'push' || inputs.export
+        run: |
+          mkdir -p build/windows build/linux
+          "$GODOT" --headless --path game --export-release "Windows" ../build/windows/KommstHierNichtRein.exe
+          "$GODOT" --headless --path game --export-release "Linux" ../build/linux/KommstHierNichtRein.x86_64
+          test -f build/windows/KommstHierNichtRein.exe
+          # Steam-Bibliothek neben die ausführbare Datei (lädt der C#-Build nach game/native/)
+          cp game/native/win-x64/steam_api64.dll build/windows/
+          cp game/native/linux-x64/libsteam_api.so build/linux/
+          # Spieltests gegen den exportierten Build. Das Skript prüft auch, ob ein Autoload im Export fehlt.
+          SPIELTEST_LOGS=export-logs bash tools/spieltests.sh --exe build/linux/KommstHierNichtRein.x86_64
+
+      - name: Windows-Build hochladen
+        if: github.event_name == 'push' || inputs.export
+        uses: actions/upload-artifact@v4
+        with:
+          name: KommstHierNichtRein-windows-${{ github.sha }}
+          path: build/windows
+          retention-days: 5
+
+      - name: Linux-Build hochladen
+        if: github.event_name == 'push' || inputs.export
+        uses: actions/upload-artifact@v4
+        with:
+          name: KommstHierNichtRein-linux-${{ github.sha }}
+          path: build/linux
+          retention-days: 5
+
+      - name: Spieltest-Logs bei Fehler hochladen
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: spieltest-logs-${{ github.sha }}
+          path: |
+            spieltest-logs
+            export-logs
+          retention-days: 7
+          if-no-files-found: ignore
+
+  windows:
+    name: Windows-Export und Smoke-Test
+    # Wöchentlich und auf Knopfdruck: die Fassung, die fast alle Käufer spielen.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: NuGet-Pakete aus dem Cache
+        uses: actions/cache@v4
+        with:
+          # NuGet-Pakete aller Projekte (Kern, Tests, Spiel) zwischen Läufen behalten
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'game/Directory.Build.targets') }}
+          restore-keys: nuget-${{ runner.os }}-
+      - name: Godot und Export-Vorlagen laden
+        run: |
+          kennung="$(tr -d '[:space:]' < .godot-version)"
+          v="${kennung%%-*}"
+          curl -sSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${v}-stable/Godot_v${v}-stable_mono_win64.zip"
+          unzip -q godot.zip -d "$HOME/godot"
+          echo "GODOT=$HOME/godot/Godot_v${v}-stable_mono_win64/Godot_v${v}-stable_mono_win64_console.exe" >> "$GITHUB_ENV"
+          curl -sSL -o tpl.tpz "https://github.com/godotengine/godot/releases/download/${v}-stable/Godot_v${v}-stable_mono_export_templates.tpz"
+          unzip -q tpl.tpz -d tpl
+          dest="$APPDATA/Godot/export_templates/${v}.stable.mono"
+          mkdir -p "$dest"
+          mv tpl/templates/version.txt tpl/templates/windows_*x86_64*.exe "$dest/"
+      - name: Import, Build, Export
+        run: |
+          "$GODOT" --headless --path game --import || true
+          dotnet build game/KommstHierNichtRein.sln -c Debug -warnaserror
+          mkdir -p build/windows
+          "$GODOT" --headless --path game --export-release "Windows" ../build/windows/KommstHierNichtRein.exe
+          cp game/native/win-x64/steam_api64.dll build/windows/
+      - name: Spieltests gegen die EXE (tools/spieltests.sh)
+        run: |
+          exe=build/windows/KommstHierNichtRein.console.exe
+          [ -f "$exe" ] || exe=build/windows/KommstHierNichtRein.exe
+          SPIELTEST_LOGS=spieltest-logs bash tools/spieltests.sh --exe "$exe"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KommstHierNichtRein-windows-wochenlauf-${{ github.sha }}
+          path: build/windows
+          retention-days: 5
