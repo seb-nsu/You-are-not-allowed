@@ -11,8 +11,9 @@ public sealed class ClientSession
     private readonly INetTransport _transport;
     private string _hostId;
 
-    public ClientSession(INetTransport transport, string hostId, string name)
+    public ClientSession(INetTransport transport, string hostId, string name, string? stamp = null)
     {
+        _stamp = stamp;
         _transport = transport;
         _hostId = hostId;
         _name = name;
@@ -24,13 +25,14 @@ public sealed class ClientSession
     }
 
     private readonly string _name;
+    private readonly string? _stamp;
     private bool _helloSent;
 
     private void SendHello()
     {
         if (_helloSent) return;
         _helloSent = true;
-        Send(new HelloMessage(_name, Protocol.Version));
+        Send(new HelloMessage(_name, Protocol.Version, _stamp));
     }
 
     public string Id => _transport.LocalPeerId;

@@ -96,6 +96,14 @@ Diese Punkte regelt das Konzept nicht genau. Ich habe sie so umgesetzt, damit ni
 
 Jeder Gast trägt Hut, Brille und Accessoire aus den `props` seiner Rollenkarte (`hat`, `glasses`, `accessory` in `game/data/decks/roles.json`). Die Dateien heißen `hat_<id>.glb`, `glasses_<id>.glb` und `accessory_<id>.glb` in `game/assets/models/`. Die Bibliothek hat 41 Hüte, 20 Brillen und 30 Accessoires; die Liste mit Slot und Namen DE/EN steht in `game/data/props/props.json` (`PropCatalog`). Hüte hängen am `hat_socket`, Brillen am `glasses_socket`, Handprops am `hand_socket` (Ursprung am Griff). Getragene Accessoires (Slot `body`: bow_tie, cape, gold_chain, pearls, scarf, start_number, tie, whistle, walker) sind in Körperkoordinaten gebaut (Ursprung am Fußpunkt, Blick nach +Z) und hängen an der Wurzel des Gast-Modells. Fehlt eine Datei, steht der Gast ohne dieses Prop da. Weil Identitätsdiebstahl die Rolle tauscht, wechseln die Props mit. Der Türsteher trägt keine Props. Der Körper (`body` der Rollenkarte) fehlt noch.
 
+## Karrierelevel und Ergebniskarte (5.6)
+
+- **Erfahrung pro Partie:** 20 fürs Mitspielen, 3 je Punkt, 15 für den VIP-Titel. Stufe 1 → 2 kostet 100 EP, jede weitere 25 mehr (`core/Progress/Career.cs`). Gespeichert in `user://career.json`; `--career-xp=N` setzt die Erfahrung für einen Start, ohne die Datei zu ändern.
+- **Freischaltungen** in `game/data/progress/unlocks.json` (Farben aus der Palette): Stempel Laser (2), Schleim (4), Flammen (6); Kordeln Gold (3), Neon (5), Samt (8); Clubs Hochzeitsfeier (3), Kindergeburtstag (5), Superheldenbar (7). Freigeschaltete Clubs kommen beim Host zu den fünf Startclubs in die Rotation.
+- **Stempel:** Jeder schickt seinen Stempel im Hello mit; beim Urteil zeigt der Rahmen den Stempel des Türstehers, die Schrift weiter grün (rein) oder rot (raus). **Kordel:** die des Hosts, an der Schlange.
+- **Ergebniskarte** am Partie-Ende: Spitzname (VIP der Nacht, Charmebolzen, Stammgast vor der Tür, Gern gesehener Gast, Nachtschwärmer), Name, Rolle und Ausrede des besten Auftritts (meiste Punkte, dann reingekommen, dann der spätere), Punkte und Platz. „Ergebniskarte speichern“ legt ein PNG (1080 × 1080) unter `user://ergebniskarten/` ab. Fremde beste Auftritte sieht man erst am Ende (Snapshot-Grenze 8 KB).
+- **Arbeitsannahmen:** Erfahrungswerte, Stufenkosten und Spitznamen sind geschätzt. Hüte und Brillen zum Freischalten (Konzept 10) fehlen noch, weil Props bisher von der Rollenkarte kommen und Spieler keine eigenen wählen.
+
 ## Nicht im Prototyp
 
 Laut Konzept bewusst später: eigener Clip-Exporter. Host-Wechsel und Wiederverbinden (E-14) sind seit 3.6 drin.

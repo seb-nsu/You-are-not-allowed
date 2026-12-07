@@ -49,6 +49,8 @@ public static class StateJson
         }
 
         foreach (var p in view.Players.Where(p => p.Id != viewerId && !p.JokerUsed)) p.JokerId = null;
+        // Ergebniskarte (5.6): fremde beste Auftritte erst am Ende, das hält die Snapshots klein.
+        if (!view.Finished) foreach (var p in view.Players.Where(p => p.Id != viewerId)) p.Best = null;
         foreach (var g in r.Guests.Where(g => g.PlayerId != viewerId))
         {
             g.ExcuseOptions.Clear();

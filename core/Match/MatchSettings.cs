@@ -21,6 +21,9 @@ public sealed record MatchSettings
     /// <summary>Startclub, den der VIP der letzten Partie gewählt hat.</summary>
     public string? StartClubId { get; init; }
 
+    /// <summary>VIP-Kordel des Hosts an der Tür (5.6).</summary>
+    public string? Rope { get; init; }
+
     /// <summary>Nur Karten aus dem Stream-Safe-Deck (Konzept 9).</summary>
     public bool StreamSafe { get; init; }
 

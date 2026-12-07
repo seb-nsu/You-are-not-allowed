@@ -205,8 +205,19 @@ public partial class ClubStreet : Node3D
         // VIP-Kordel entlang der Schlange
         for (int i = 0; i < 6; i++)
             Box($"Post{i}", new Vector3(0.1f, 1f, 0.1f), new Vector3(1.0f + i * 1.6f, 0.5f, 2.1f), new Color(0.8f, 0.7f, 0.2f));
-        var rope = new CsgBox3D { Name = "Rope", Size = new Vector3(8f, 0.05f, 0.05f), Position = new Vector3(5f, 0.85f, 2.1f), Material = Greybox.Neon(new Color(0.8f, 0.05f, 0.1f)) };
-        AddChild(rope);
+        _rope = new CsgBox3D { Name = "Rope", Size = new Vector3(8f, 0.05f, 0.05f), Position = new Vector3(5f, 0.85f, 2.1f), Material = Greybox.Neon(new Color(0.8f, 0.05f, 0.1f)) };
+        AddChild(_rope);
+    }
+
+    private CsgBox3D _rope = null!;
+
+    /// <summary>Farbe der VIP-Kordel, die der Host über sein Karrierelevel gewählt hat (5.6).</summary>
+    public Color RopeColor => ((StandardMaterial3D)_rope.Material).AlbedoColor;
+
+    public void SetRope(Color color)
+    {
+        if (RopeColor.IsEqualApprox(color)) return;
+        _rope.Material = Greybox.Neon(color);
     }
 
     private void Box(string name, Vector3 size, Vector3 position, Color color) =>

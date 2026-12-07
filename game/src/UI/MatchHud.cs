@@ -142,7 +142,8 @@ public partial class MatchHud : CanvasLayer
         var me = Me(v);
         if (r.Phase == RoundPhase.Draft && me is not null)
             _wheel.Spin(_match.Decks.Roles.Select(x => CardTexts.Of(x.Text)), _texts.Role(me.RoleId));
-        if (r.Phase == RoundPhase.Stamp && me is not null) _stamp.Slam(Tr(me.Admitted ? "VERDICT_IN" : "VERDICT_OUT"), me.Admitted);
+        if (r.Phase == RoundPhase.Stamp && me is not null) _stamp.Slam(Tr(me.Admitted ? "VERDICT_IN" : "VERDICT_OUT"), me.Admitted, BouncerStamp(v),
+            Settings.CareerStore.ColorOf(BouncerStamp(v), Core.Progress.Career.DefaultStamp));
         else _stamp.Fade();
     }
 
@@ -215,6 +216,7 @@ public partial class MatchHud : CanvasLayer
         {
             var vips = string.Join(", ", v.Vips.Select(id => NameOf(v, id)));
             _center.AddChild(Text(string.Format(Tr("HUD_VIP"), vips), 26, bold: true));
+            End(v);
             // Verbindungs-Log (4.2) nur, wenn es eine Netzpartie war; gegen Bots gibt es keine Verbindungen.
             if (_match.Networked)
                 _center.AddChild(Action("export_netlog", Tr("NETLOG_EXPORT"),
@@ -379,6 +381,63 @@ public partial class MatchHud : CanvasLayer
     // ---------- Hilfen ----------
 
     private GuestState? Me(MatchState v) => v.Round.Guests.FirstOrDefault(g => g.PlayerId == _match.MyId);
+
+    private static string? BouncerStamp(MatchState v) => v.Players.FirstOrDefault(p => p.Id == v.Round.BouncerId)?.Stamp;
+
+    private int _careerNight = -1;
+    private string _careerLine = "";
+
+    /// <summary>
+    /// Partie-Ende (5.6): Karrierelevel einmal pro Nacht verbuchen, eigene Ergebniskarte zeigen und als Bild speichern,
+    /// Stempel und Kordel aus den Freischaltungen wählen.
+    /// </summary>
+    private void End(MatchState v)
+    {
+        if (_careerNight != v.Night)
+        {
+            _careerNight = v.Night;
+            int xp = Core.Progress.Career.MatchXp(v, _match.MyId);
+            var (_, after, unlocked) = Settings.CareerStore.AddMatch(v, _match.MyId);
+            _careerLine = string.Format(Tr("CAREER_LINE"), after, xp);
+            if (unlocked.Count > 0)
+                _careerLine += "\n" + string.Format(Tr("CAREER_UNLOCKED"), string.Join(", ", unlocked.Select(u => Tr(UnlockKey(u.Id)))));
+        }
+        if (Core.Progress.ResultCard.For(v, _match.MyId) is { } card)
+        {
+            _center.AddChild(new ResultCardView(card, _texts) { Name = "ResultCard" });
+            _center.AddChild(Action("save_result_card", Tr("RESULT_SAVE"), () => SaveCard(card)));
+        }
+        _center.AddChild(Text(_careerLine, 15, bold: true));
+        var row = new HBoxContainer();
+        row.AddChild(Choice("choose_stamp", Core.Progress.UnlockKind.Stamp, Settings.CareerStore.Profile.Stamp));
+        row.AddChild(Choice("choose_rope", Core.Progress.UnlockKind.Rope, Settings.CareerStore.Profile.Rope));
+        _center.AddChild(row);
+    }
+
+    /// <summary>Textschlüssel einer Freischaltung: <c>stamp.laser</c> → <c>UNLOCK_STAMP_LASER</c>, Clubs über ihren Namen.</summary>
+    private string UnlockKey(string id) => "UNLOCK_" + id.Replace('.', '_').ToUpperInvariant();
+
+    private OptionButton Choice(string action, Core.Progress.UnlockKind kind, string current)
+    {
+        var options = Core.Progress.Career.UnlockedAt(Settings.CareerStore.Unlocks, Settings.CareerStore.Profile.Level)
+            .Where(u => u.Kind == kind).ToList();
+        var button = new OptionButton { TooltipText = Tr(kind == Core.Progress.UnlockKind.Stamp ? "CAREER_STAMP" : "CAREER_ROPE") };
+        foreach (var u in options) button.AddItem(Tr(UnlockKey(u.Id)));
+        button.Selected = Math.Max(0, options.FindIndex(u => u.Id == current));
+        button.SetMeta("action", action);
+        button.ItemSelected += i => Settings.CareerStore.Choose(options[(int)i].Id);
+        return button;
+    }
+
+    private async void SaveCard(Core.Progress.ResultCard card)
+    {
+        string stamp = Time.GetDatetimeStringFromSystem().Replace(":", "").Replace("-", "").Replace("T", "_");
+        string path = "user://ergebniskarten/" + card.FileName(stamp);
+        bool ok = await ResultCardView.SaveAsync(this, card, _texts, path);
+        string full = ProjectSettings.GlobalizePath(path);
+        _error.Text = ok ? string.Format(Tr("RESULT_SAVED"), full) : Tr("RESULT_SAVE_FAILED");
+        if (ok && DisplayServer.GetName() != "headless") OS.ShellShowInFileManager(full);
+    }
 
     private static string NameOf(MatchState v, string id) => v.Players.FirstOrDefault(p => p.Id == id)?.Name ?? id;
 

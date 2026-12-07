@@ -1,0 +1,15 @@
+{
+  "unlocks": [
+    { "level": 1, "kind": "stamp", "id": "stamp.classic", "color": "c8203a" },
+    { "level": 1, "kind": "rope", "id": "rope.red", "color": "8a1428" },
+    { "level": 2, "kind": "stamp", "id": "stamp.laser", "color": "1ee6ff" },
+    { "level": 3, "kind": "club", "id": "club.wedding" },
+    { "level": 3, "kind": "rope", "id": "rope.gold", "color": "e0b030" },
+    { "level": 4, "kind": "stamp", "id": "stamp.slime", "color": "3dff8a" },
+    { "level": 5, "kind": "club", "id": "club.kids_party" },
+    { "level": 5, "kind": "rope", "id": "rope.neon", "color": "ff2e88" },
+    { "level": 6, "kind": "stamp", "id": "stamp.flames", "color": "ff7a1e" },
+    { "level": 7, "kind": "club", "id": "club.superhero_bar" },
+    { "level": 8, "kind": "rope", "id": "rope.velvet", "color": "7a4ab0" }
+  ]
+}

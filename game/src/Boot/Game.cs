@@ -47,6 +47,11 @@ public partial class Game : Node
     private void AttachMatch(Match.LocalMatch match)
     {
         LocalMatch = match;
+        // Karrierelevel (5.6): eigener Stempel, als Host auch Kordel und freigeschaltete Clubs
+        var career = Settings.CareerStore.Profile;
+        match.Stamp = career.Stamp;
+        match.Rope = career.Rope;
+        match.ExtraClubs = Settings.CareerStore.UnlockedClubs();
         AddChild(match);
         if (match.Started) ShowMatch(match);
         else
