@@ -1,0 +1,108 @@
+# Art-Bible „Kommst hier nicht rein“
+
+**Stand:** 7. Dezember 2026 · **Plan:** 3.1, 3.2, 3.4 · **Status:** Entwurf von Claude. E-10 ist entschieden (b, siehe unten); Palette und Einzelregeln bestätigt Sebastian.
+
+Diese Datei legt fest, wie alles aussieht, was im Spiel zu sehen ist. Sie gilt für Figuren, Props, Clubstraße, Neonschilder und Licht. Wer ein neues Modell baut oder eine Farbe wählt, prüft es hier. Was hier nicht steht, entscheidet der Blick auf die Clubstraße im Spiel, nicht das Einzelbild in Blockbench.
+
+## 1. Entscheidung E-10
+
+Entscheidung Sebastians (07.12.2026): **b.** Claude baut Figuren und Props final in Blockbench über den Blockbench-MCP. Der KI-Einsatz wird auf Steam offengelegt (Fassung B in [KI-OFFENLEGUNG.md](KI-OFFENLEGUNG.md)). Jedes Modell steht vor dem Einbinden in [ASSETS.md](ASSETS.md) mit „KI beteiligt: ja“. Sebastian darf jedes Modell nacharbeiten; das ändert die Angabe nicht.
+
+## 2. Schlüsselbild
+
+Die Clubtür bei Nacht, eine Schlange verkleideter Figuren, ein riesiger Türsteher davor, Bass, der durch die Tür drückt. Jede Regel unten dient diesem Bild: Es muss in einem kleinen Stream-Fenster und auf einer Steam-Kapsel in 460 × 215 sofort lesbar sein.
+
+## 3. Formsprache
+
+**Kantig, aber mit runden Proportionen.** Alles besteht aus achsparallelen Quadern, wie es Blockbench nahelegt. Weich wirkt es durch die Verhältnisse, nicht durch Rundungen:
+
+- Großer Kopf, kurze Beine. Der Gast ist 27,5 Einheiten (1,72 m) hoch, davon 4,5 Kopf: etwa ein Sechstel. Nicht auf realistische Achtel gehen.
+- Kanten stufen statt runden: Eine „runde“ Form ist ein Quader mit zwei bis drei kleineren Quadern davor (Kuppel des Helms, Bauch der Banane).
+- Keine gedrehten Würfel außer in 22,5°-Schritten, und nur, wo die Silhouette es braucht (Hexenhut-Spitze, Zauberstab).
+- Wenige, große Teile: Ein Hut hat höchstens 20 Würfel, eine Brille höchstens 12, ein Handprop höchstens 16, ein Grundkörper höchstens 40.
+- Keine Details unter 0,5 Einheiten (3 cm). Was kleiner ist, sieht man in 720p aus der Straßenkamera nicht.
+
+**Silhouette vor Farbe.** Eine Rolle muss als schwarzer Umriss erkennbar sein. Das wichtigste Prop jeder Rolle ragt aus dem Körperumriss heraus: Hüte nach oben, Handprops seitlich, getragene Accessoires vorne über die Brust.
+
+**Übertreiben.** Props sind etwa 1,3-mal so groß wie in echt. Eine Krone, die man erst suchen muss, hilft niemandem beim Plädoyer.
+
+## 4. Maße und Sockets
+
+16 Blockbench-Einheiten sind 1 m. Modelle blicken nach +Z (zur Straße), Fußpunkt im Ursprung.
+
+| Figur | Höhe | Kopf | Hand-Socket |
+| :--- | :--- | :--- | :--- |
+| Gast (`gast_grundkoerper`) | 27,5 (1,72 m) | 6 × 4,5 × 6 | rechte Hand, (−5, 9,5, 0,5) |
+| Türsteher (`tuersteher`, in der Straße ×2 skaliert) | 58 (3,6 m) | 12 × 9 × 12 | (−12, 18, 1) |
+
+Sockets in jedem Körper: `head`, `jaw_pivot`, `hat_socket` (Scheitel), `glasses_socket` (Augenhöhe vor dem Gesicht), `hand_socket`. Props werden um ihren Socket herum gebaut:
+
+- **Hut** (`hat_<id>`): Ursprung = Scheitelmitte; die Krempe sitzt bei y = −0,6 bis 0, damit der Hut nicht schwebt. Innenmaß wie der Kopf, 6 × 6.
+- **Brille** (`glasses_<id>`): Ursprung = Mitte zwischen den Augen auf der Gesichtsfläche; Bügel laufen bis z = −3.
+- **Handprop** (`accessory_<id>`, Slot `hand_socket`): Ursprung = Griffpunkt.
+- **Getragenes Accessoire** (`accessory_<id>`, Slot `body`): im Raum des Gast-Grundkörpers gebaut, Ursprung am Fußpunkt.
+
+Welcher Slot gilt, steht in `game/data/props/props.json`. Grundkörper der Tier- und Essensrollen (`body_<id>`) ersetzen den Gast-Körper und haben dieselben Sockets an den passenden Stellen.
+
+## 5. Farbe und Textur
+
+**Palette:** 32 Farben in [art/palette-32.hex](art/palette-32.hex) (Aseprite lädt `.hex` direkt). Entwurf, Sebastian bestätigt (Plan 0.6).
+
+| Gruppe | Farben | Wofür |
+| :--- | :--- | :--- |
+| Nacht und Grau (8) | `0a0a0e` bis `f6f2ea` | Asphalt, Wände, Anzüge, Metall, Weiß |
+| Haut (4) | `f0c8a0`, `d6a07a`, `a8724e`, `6a4430` | Gesicht und Hände; jeder Gast-Körper gibt es in allen vier |
+| Neon (8) | `ff2e88`, `ff5ad2`, `b44cff`, `4a5cff`, `1ee6ff`, `3dff8a`, `f6ff3a`, `ff7a1e` | **nur** für Leuchtendes: Neonschilder, Röhren, Lichtfarben, leuchtende Props (Zauberstab-Spitze, Lichtschwert) |
+| Kostüm (12) | Rot, Weinrot, Gold, Gelb, Blau, Marine, Grün, Hellgrün, Lila, Rosa, Tweed, Braun | Kleidung, Hüte, Props |
+
+Regeln:
+
+- Neonfarben nie für Kleidung. Sonst konkurriert ein Hut mit dem Clubschild.
+- Ein Prop hat zwei bis drei Farben, eine davon dunkel (Kante, Schatten, Band).
+- Texturen: Props 16 × 16, Grundkörper 64 × 64, `Nearest`, keine Verläufe. Schattierung nur über eine dunklere Palettenfarbe auf der Unterseite.
+- Die Kleidung des Gast-Körpers trägt die Spielerfarbe (aus dem Code). Props bleiben in ihren Farben, damit eine Krone gold ist, egal wer sie trägt.
+- Die vorhandenen Props aus PR 3 nutzen noch freie Farben. Sie werden auf die Palette gezogen, sobald Sebastian sie bestätigt hat (Skript über die `.bbmodel`-Texturen, nicht von Hand).
+
+## 6. Licht und Clubstraße
+
+Die Straße ist dunkel; Licht kommt von genau drei Stellen:
+
+1. **Türspot** von oben auf den Platz vor der Tür, warmweiß. Wer vorspricht, steht dort und ist die hellste Figur im Bild.
+2. **Neonschild** über der Tür in der Clubfarbe; es färbt Wand und Türsteher von oben.
+3. **Spalt hinter der Tür** in der Clubfarbe, sichtbar nur, wenn die Tür aufgeht.
+
+Dazu ein schwaches Umgebungslicht in der Nebenfarbe des Clubs, damit die Schlange nicht im Schwarz verschwindet. Kein Sonnenlicht, kein Mond als Lichtquelle.
+
+**Lighting-Presets** je Club stehen in `game/data/clubs/looks.json`: Schild- und Röhrenfarbe, Glow im Türspalt, Umgebungs- und Nebelfarbe, Türspot-Farbe und -Stärke, Flackern. Dazu kommen Urteils-Akzente, die für alle Clubs gleich sind: grüner Blitz im Türspalt bei „rein“, rotes Nachglühen bei „nein“.
+
+| Club | Grundfarbe | Nebenfarbe | Stimmung |
+| :--- | :--- | :--- | :--- |
+| Techno-Bunker | Cyan | Violett | kalt, harter Spot, Nebel dicht |
+| Seniorentanztee | Gold | Rosa | warm, weicher Spot, kaum Nebel |
+| Raumstation-Lounge | Blau | Cyan | kühl, leicht flackernd |
+| Zoo nach Feierabend | Grün | Gelb | grünlich, Nebel mittel |
+| Geheimbund-Keller | Rot | Weinrot | fast dunkel, Schild flackert |
+| Hochzeit | Rosa | Weiß warm | hell, festlich |
+| Kindergeburtstag | Gelb | Orange | bunt, hell |
+| Superhelden-Bar | Orange | Blau | Comic-Kontrast |
+
+## 7. Neonschilder
+
+- Schrift in Großbuchstaben, eine Zeile, höchstens 16 Zeichen. Ist der Clubname länger, steht die Kurzform aus `looks.json` (`sign`) auf dem Schild.
+- Aufbau: dunkle Trägerplatte, Schrift als leuchtende Röhre mit dunklem Rand, Röhrenrahmen in der Nebenfarbe, ein einfaches Symbol aus Röhrenstücken (Blitz, Tasse, Planet, Pfote, Schlüsselloch, Herz, Ballon, Stern).
+- Symbole sind Linienzüge aus geraden Stücken, keine Kurven, keine Logos echter Marken.
+- Flackern sparsam: höchstens ein Club flackert dauerhaft (Geheimbund-Keller), sonst nur kurz beim Clubwechsel.
+
+## 8. Kamera und Bild
+
+- Straßenkamera schräg von vorn rechts, Tür links im Drittel, Schlange läuft nach rechts aus dem Bild.
+- Interne Auflösung 1280 × 720, PS1-Nachbearbeitung (15 Bit mit Dithering) liegt unter dem HUD.
+- Das HUD nutzt nur Palettenfarben, Schrift ohne Neon-Glow, damit Texte lesbar bleiben.
+
+## 9. Prüfliste für ein neues Modell
+
+1. Silhouette an der Figur in der Straßenkamera erkennbar?
+2. Würfelzahl im Rahmen (Abschnitt 3)?
+3. Nur Palettenfarben, Neon nur für Leuchtendes?
+4. Ursprung und Socket richtig (Abschnitt 4), Prop sitzt am Gast und am Türsteher?
+5. Quelle in `art/blockbench/`, Export mit `gltfpack -noq` nach `game/assets/models/`, Eintrag in `props.json` und `ASSETS.md`?

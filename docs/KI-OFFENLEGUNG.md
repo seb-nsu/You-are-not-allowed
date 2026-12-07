@@ -1,6 +1,6 @@
 # KI-Offenlegung für Steam (Entwurf)
 
-**Stand:** 7. Dezember 2026 · **Plan:** 3.10 · **Status:** Entwurf von Claude, final entscheidet Sebastian (zusammen mit E-10)
+**Stand:** 7. Dezember 2026 · **Plan:** 3.10 · **Status:** Entwurf von Claude, final entscheidet Sebastian. E-10 ist entschieden (b, 07.12.2026): Es gilt Fassung B
 
 Dieses Dokument hält fest, wo im Projekt KI im Spiel steckt, und schlägt den Text für das Steam-Formular vor. Es wird vor dem Einreichen der Store-Seite (3.9) und noch einmal vor dem Release gegen die dann gültigen Valve-Regeln geprüft.
 
@@ -48,6 +48,6 @@ Damit die Angabe später stimmt, kommt jede neue KI-Nutzung, die im Spiel oder a
 
 ## Offen
 
-- E-10: finale Figuren von Hand (a) oder von Claude mit Offenlegung (b).
+- ~~E-10~~ entschieden: b, Modelle von Claude mit Offenlegung (07.12.2026).
 - 0P.2: werden die Kartentexte vollständig von Sebastian neu geschrieben?
 - Wer übersetzt final ins Englische?

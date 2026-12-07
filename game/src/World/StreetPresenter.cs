@@ -147,7 +147,7 @@ public partial class StreetPresenter : Node
     {
         var v = _match.View;
         var r = v.Round;
-        _street.Sign.Text = _texts.ClubName(r.ClubId).ToUpperInvariant();
+        _street.ApplyClub(r.ClubId, _texts.ClubName(r.ClubId).ToUpperInvariant());
         if (r.Reports.Count < _reportCount) _reportCount = 0;
         for (; _reportCount < r.Reports.Count; _reportCount++) Snitched(r.Reports[_reportCount].TargetId);
 
@@ -193,7 +193,11 @@ public partial class StreetPresenter : Node
         if (key == _lastRoundPhase) return;
         _lastRoundPhase = key;
         _street.Door.SetOpen(r.Phase == RoundPhase.Stamp);
-        if (r.Phase == RoundPhase.Stamp) Shake();
+        if (r.Phase == RoundPhase.Stamp)
+        {
+            Shake();
+            _street.Verdict(r.Guests.Any(g => g.Admitted));
+        }
 
         // Megafon in der Peak-Time (1.16): Trichter am Türsteher
         foreach (var (id, avatar) in _avatars)

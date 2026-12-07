@@ -19,8 +19,9 @@ Spielstände, Statistiken und Workshop-Decks verweisen auf sie.
 ## Gemeinsame Felder
 
 - `text` (bzw. `title`, `name`, `rule`): Objekt mit `de` und `en`. Beide Sprachen sind Pflicht.
-- `stream_safe`: `true`, wenn die Karte ins Stream-Safe-Deck darf (Konzept 9). Bis E-16 (Altersfreigabe) entschieden
-  ist, sind nur Karten mit Alkohol-Bezug `false`.
+- `stream_safe`: `true`, wenn die Karte ins Stream-Safe-Deck darf (Konzept 9). Das Grunddeck ist frech, ab 16
+  (E-16, 07.12.2026). `false` bekommen Karten mit Alkohol, Rausch, derben Anspielungen auf Sex oder Flirt mit dem
+  Türsteher; der Stream-Safe-Schalter filtert sie heraus.
 - Jede Datei hat oben `deck` (Name des Stapels) und `cards`; `status` ist ein freier Vermerk für Menschen.
 
 ## Je Kartentyp
@@ -32,7 +33,7 @@ Spielstände, Statistiken und Workshop-Decks verweisen auf sie.
 
 Rollen: `tags` aus `tags.json` → `role_tags` (Merkmale, die Bann- und Pflicht-Regeln automatisch prüfen). `props`
 verweist je Avatar-Socket (`body`, `hat`, `glasses`, `accessory`) auf ein Prop der Bibliothek (Konzept 4,
-Kostüm-Props). Die Prop-IDs sind vorläufig, bis die Bibliothek in Phase 3 steht.
+Kostüm-Props). Die Prop-IDs stehen in der Bibliothek (3.2, `game/data/props/props.json`); fehlt ein Modell, steht der Gast ohne dieses Prop da.
 
 ```json
 { "id": "excuse.head_dj", "text": { "de": "Ich bin der Haupt-DJ.", "en": "I'm the headlining DJ." },

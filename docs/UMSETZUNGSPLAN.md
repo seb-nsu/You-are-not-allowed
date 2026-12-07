@@ -350,6 +350,8 @@ Host-Migration, Reconnect und der eigene Clip-Exporter sind laut Konzept bewusst
 
 **Stand 07.12.2026 (5):** 3.6, 3.7 und 3.8 sind umgesetzt und getestet (Details in [PROTOTYP.md](PROTOTYP.md)). E-14 läuft mit Empfehlung a als Arbeitsannahme. Mit echten Menschen über Steam noch ungeprüft.
 
+**Stand 07.12.2026 (6):** E-10 (b), E-15 (allein, Testgruppe liefert Ideen) und E-16 (frech, ab 16) sind entschieden. 3.1: [ART-BIBLE.md](ART-BIBLE.md) mit Palette-Entwurf `art/palette-32.hex` (Palette bestätigt Sebastian). 3.4: Lighting-Presets und Neonschilder für alle 8 Clubs. 3.5: 200 Kartenentwürfe; die finalen Texte schreibt Sebastian. 3.2 (Prop-Bibliothek) läuft auf Sebastians PC in einem eigenen Pull Request.
+
 **Abnahme M3:** finaler Look, drei Clubs, 200 Karten, Host-Migration und Reconnect laufen, Steam-Seite online.
 
 ---
