@@ -93,6 +93,15 @@ public partial class SteamMatchSetup : Node
             lobby.SetJoinable(false);
             if (Match.HostId != Match.MyId && ulong.TryParse(Match.HostId, out var host)) lobby.HandOver(new CSteamID(host));
         };
+        Match.Kicked += () =>
+        {
+            // Rausgeworfen (3.8): Steam-Lobby und Sprachkanal verlassen, die Meldung bleibt im Lobby-Fenster stehen.
+            _status = Tr("SAFETY_KICKED");
+            Voice?.QueueFree();
+            Voice = null;
+            _lobby?.Dispose();
+            _lobby = null;
+        };
         _onMatch(Match);
         _panel.Attach(Match);
         AddChild(new Clips.SteamTimelineRecorder(Match) { Name = "Timeline" });
@@ -101,6 +110,7 @@ public partial class SteamMatchSetup : Node
         if (!_voice) return;
         Voice = new VoiceChat(new SteamTransport(lobby, SteamTransport.VoiceChannel), echo: false) { Name = "VoiceChat" };
         Voice.MegaphoneFor = id => Match.Started && Match.View.Round.BouncerId == id && Match.View.Round.Act == Act.PeakTime;
+        Voice.MayPlay = id => !Safety.PlayerSafety.IsMuted(id) && Match.MayHear(id);
         Voice.RadioOn = () => Match.Started && Match.View.Round.ClubId == Core.Clubs.ClubIds.SpaceLounge;
         AddChild(Voice);
     }

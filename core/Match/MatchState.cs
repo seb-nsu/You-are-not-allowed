@@ -35,6 +35,8 @@ public sealed class MatchState
     public List<string> Postponed { get; set; } = new();
     /// <summary>Wie oft ein neuer Host übernommen hat (Host-Migration, 3.6).</summary>
     public int Migrations { get; set; }
+    /// <summary>Vom Host Rausgeworfene (3.8). Sie kommen in dieser Lobby nicht wieder rein, auch nach einem Host-Wechsel.</summary>
+    public List<string> Banned { get; set; } = new();
 }
 
 public sealed class PlayerState

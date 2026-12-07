@@ -2,6 +2,7 @@ using System;
 using Godot;
 using KommstHierNichtRein.Core.Voice;
 using KommstHierNichtRein.Match;
+using KommstHierNichtRein.Safety;
 using KommstHierNichtRein.Settings;
 
 namespace KommstHierNichtRein.UI;
@@ -70,7 +71,12 @@ public partial class LobbyPanel : CanvasLayer
         foreach (var c in _members.GetChildren()) c.QueueFree();
         foreach (var c in _buttons.GetChildren()) c.QueueFree();
         foreach (var p in _match.Lobby)
-            _members.AddChild(Text((p.Id == _match.MyId ? "▶ " : "• ") + p.Name, 18));
+        {
+            var row = new HBoxContainer();
+            row.AddChild(Text((p.Id == _match.MyId ? "▶ " : "• ") + p.Name, 18));
+            if (p.Id != _match.MyId) AddSafetyButtons(row, p.Id, p.Name);
+            _members.AddChild(row);
+        }
         if (_match.Lobby.Count == 0) _members.AddChild(Text(Tr("LOBBY_WAITING_HOST"), 16));
 
         _buttons.AddChild(Button("copy_id", Tr("LOBBY_COPY_ID"), () => DisplayServer.ClipboardSet(_lobbyId().ToString())));
@@ -83,6 +89,25 @@ public partial class LobbyPanel : CanvasLayer
         }
         else _members.AddChild(Text(Tr("LOBBY_HOST_STARTS"), 14));
         _error.Text = _match.LastError ?? "";
+        if (_match.WasKicked)
+        {
+            foreach (var c in _members.GetChildren()) c.QueueFree();
+            foreach (var c in _buttons.GetChildren()) c.QueueFree();
+        }
+    }
+
+    /// <summary>Lobby-Schutz (3.8): Stummschalten und Melden für alle, Rauswerfen nur für den Host.</summary>
+    private void AddSafetyButtons(HBoxContainer row, string id, string name)
+    {
+        if (_match!.IsBot(id))
+        {
+            if (_match.IsHost) row.AddChild(Button("kick_" + id, Tr("SAFETY_KICK"), () => _match.Kick(id)));
+            return;
+        }
+        bool muted = PlayerSafety.IsMuted(id);
+        row.AddChild(Button("mute_" + id, Tr(muted ? "SAFETY_UNMUTE" : "SAFETY_MUTE"), () => { PlayerSafety.ToggleMute(id); Rebuild(); }));
+        row.AddChild(Button("report_player_" + id, Tr("SAFETY_REPORT"), () => PlayerSafety.Report(id, name, "Lobby")));
+        if (_match!.IsHost) row.AddChild(Button("kick_" + id, Tr("SAFETY_KICK"), () => _match.Kick(id)));
     }
 
     /// <summary>Mikro offen oder Push-to-Talk (Entscheidung 07.12.2026); gespeichert in <see cref="VoiceSettings"/>.</summary>

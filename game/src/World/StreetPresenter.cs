@@ -67,7 +67,11 @@ public partial class StreetPresenter : Node
     {
         var voice = Boot.Game.Current?.Voice;
         if (voice is null) return;
-        foreach (var (id, avatar) in _avatars) avatar.SetVoiceLevel(voice.Level(id));
+        foreach (var (id, avatar) in _avatars)
+        {
+            avatar.SetVoiceLevel(voice.Level(id));
+            HoarsePatch.Show(avatar, voice.Hoarse(id));
+        }
         UpdateWordCounter(voice);
     }
 

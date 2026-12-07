@@ -88,6 +88,9 @@ public sealed class ClientSession
     public string? LastError { get; private set; }
 
     public event Action<MatchState>? StateChanged;
+    /// <summary>Der Host hat diesen Spieler rausgeworfen (3.8); der Client ist danach abgemeldet.</summary>
+    public event Action? KickedOut;
+    public bool Kicked { get; private set; }
 
     public void Send(GameCommand command) => Send(new CommandMessage(command));
 
@@ -105,6 +108,12 @@ public sealed class ClientSession
                                          || (state.State.Night == State.Night && state.State.Version >= State.Version):
                 State = state.State;
                 StateChanged?.Invoke(State);
+                break;
+            case KickedMessage:
+                Kicked = true;
+                LastError = "Du wurdest rausgeworfen.";
+                Detach();
+                KickedOut?.Invoke();
                 break;
             case ErrorMessage error:
                 LastError = error.Reason;

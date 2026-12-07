@@ -297,4 +297,60 @@ public class ConnectionTests
         t.Net.PollAll();
         t.AssertInSync();
     }
+
+    [Fact]
+    public void Kick_InDerLobby_KommtNichtWiederRein()
+    {
+        var net = new LoopbackNetwork();
+        var host = new HostSession(net.Join("host"), Decks, "Host");
+        var trollTransport = net.Join("troll");
+        var troll = new ClientSession(trollTransport, "host", "Troll");
+        var ok = new ClientSession(net.Join("ok"), "host", "Ok");
+        net.PollAll();
+        Assert.Equal(3, host.Lobby.Count);
+
+        Assert.True(host.Kick("troll"));
+        net.PollAll();
+        Assert.True(troll.Kicked);
+        Assert.DoesNotContain(host.Lobby, p => p.Id == "troll");
+        Assert.DoesNotContain(ok.Lobby, p => p.Id == "troll");
+
+        trollTransport.Dispose();
+        net.PollAll();
+        var back = new ClientSession(net.Join("troll"), "host", "Troll");
+        net.PollAll();
+        Assert.True(back.Kicked);
+        Assert.DoesNotContain(host.Lobby, p => p.Id == "troll");
+        Assert.False(host.Kick("host"));
+    }
+
+    [Fact]
+    public void Kick_MittenInDerNacht_BleibtWegUndWirdNieHost()
+    {
+        var t = new Table(5);
+        for (int i = 0; i < 10; i++) t.Step();
+        string troll = t.Host.Engine!.State.Successors.First(id => id != "host");
+        Assert.True(t.Host.Kick(troll));
+        t.Net.PollAll();
+        Assert.True(t.Clients[troll].Kicked);
+        Assert.Contains(troll, t.Host.Engine.State.Banned);
+        Assert.True(t.Host.Engine.State.Players.Single(p => p.Id == troll).Away);
+        t.Drop(troll);
+
+        var back = t.Join(troll, "host");
+        t.Net.PollAll();
+        Assert.True(back.Kicked);
+        Assert.True(t.Host.Engine.State.Players.Single(p => p.Id == troll).Away);
+        t.Drop(troll);
+
+        // Host fällt aus: Der Rausgeworfene steht vorn in der Nachfolge, übernimmt aber nicht.
+        t.Host.Detach();
+        t.Drop("host");
+        Assert.NotEqual(troll, t.Host.Engine!.HostId);
+        Assert.Contains(troll, t.Host.Banned);
+        t.Clients.Remove(t.Host.Engine.HostId);
+        for (int i = 0; i < 20_000 && !t.Host.Engine.State.Finished; i++) t.Step();
+        Assert.True(t.Host.Engine.State.Finished);
+        t.AssertInSync();
+    }
 }

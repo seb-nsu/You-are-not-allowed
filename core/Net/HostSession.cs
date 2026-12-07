@@ -16,6 +16,7 @@ public sealed class HostSession
     private readonly INetTransport _transport;
     private readonly DeckSet _decks;
     private readonly List<LobbyPlayer> _lobby = new();
+    private readonly HashSet<string> _banned = new();
 
     public HostSession(INetTransport transport, DeckSet decks, string hostName)
     {
@@ -44,7 +45,8 @@ public sealed class HostSession
     {
         var me = mirror.Players.First(p => p.Id == transport.LocalPeerId);
         var host = new HostSession(transport, decks, me.Name);
-        foreach (var p in mirror.Players.Where(p => p.Id != me.Id)) host._lobby.Add(new LobbyPlayer(p.Id, p.Name));
+        host._banned.UnionWith(mirror.Banned);
+        foreach (var p in mirror.Players.Where(p => p.Id != me.Id && !host._banned.Contains(p.Id))) host._lobby.Add(new LobbyPlayer(p.Id, p.Name));
         host.Nights = mirror.Night;
         host._settings = settings;
         host.Engine = MatchEngine.Resume(decks, mirror, settings);
@@ -63,8 +65,26 @@ public sealed class HostSession
         if (Engine is { State.Finished: false }) throw new InvalidOperationException("Die Partie läuft schon.");
         Engine = new MatchEngine(_decks, _lobby.Select(p => (p.Id, p.Name)).ToList(), settings);
         Engine.State.Night = ++Nights;
+        Engine.State.Banned.AddRange(_banned);
         Engine.Changed += _ => Broadcast();
         Broadcast();
+    }
+
+    /// <summary>Gebannt in dieser Lobby (3.8).</summary>
+    public IReadOnlyCollection<string> Banned => _banned;
+
+    /// <summary>
+    /// Rauswerfen (3.8): Der Spieler bekommt <see cref="KickedMessage"/>, verschwindet aus der Lobby und kommt nicht wieder
+    /// rein. Mitten in der Nacht bleibt er als Abwesender stehen (wie bei einem Abbruch) und wird nie Host.
+    /// </summary>
+    public bool Kick(string playerId)
+    {
+        if (playerId == _transport.LocalPeerId || !_banned.Add(playerId)) return false;
+        Send(playerId, new KickedMessage());
+        _lobby.RemoveAll(p => p.Id == playerId);
+        if (Engine is { State.Finished: false } engine && engine.State.Players.Any(p => p.Id == playerId)) engine.Ban(playerId);
+        else SendLobby();
+        return true;
     }
 
     public CommandResult Apply(GameCommand command) =>
@@ -74,7 +94,13 @@ public sealed class HostSession
 
     private void OnReceived(string peer, byte[] data)
     {
-        switch (Protocol.Decode(data))
+        var message = Protocol.Decode(data);
+        if (_banned.Contains(peer))
+        {
+            if (message is HelloMessage) Send(peer, new KickedMessage());
+            return;
+        }
+        switch (message)
         {
             case HelloMessage hello when Engine is { State.Finished: false } && Engine.State.Players.Any(p => p.Id == peer):
                 // Reconnect (3.6): Wer zur Nacht gehört, kommt zurück; sein Pappaufsteller verschwindet.
@@ -126,7 +152,7 @@ public sealed class HostSession
     private void Broadcast()
     {
         var peers = _transport.Peers;
-        foreach (var p in Engine!.State.Players.Where(p => p.Id != _transport.LocalPeerId && peers.Contains(p.Id)))
+        foreach (var p in Engine!.State.Players.Where(p => p.Id != _transport.LocalPeerId && peers.Contains(p.Id) && !_banned.Contains(p.Id)))
         {
             var bytes = Protocol.Encode(new StateMessage(StateJson.ViewFor(Engine.State, p.Id)));
             LargestSnapshot = Math.Max(LargestSnapshot, bytes.Length);

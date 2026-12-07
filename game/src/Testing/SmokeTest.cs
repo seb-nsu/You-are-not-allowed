@@ -62,6 +62,19 @@ public partial class SmokeTest : Node
         if (Audio.Sfx.Horn.Data.Length < 20000 || Audio.Sfx.Squelch.Data.Length < 8000) _errors.Add("Tröte oder Squelch zu kurz");
         Audio.Sfx.Play(this, Audio.Sfx.Horn, volumeDb: -80);
 
+        // Lobby-Schutz (3.8): Stummschalten, Meldungs-Notiz, Heiser-Pflaster
+        Safety.PlayerSafety.ToggleMute("smoke");
+        if (!Safety.PlayerSafety.IsMuted("smoke")) _errors.Add("Stummschalten wirkt nicht");
+        Safety.PlayerSafety.Reset();
+        string report = Safety.PlayerSafety.Report("smoke", "Smoke", "Smoke-Test");
+        if (!FileAccess.FileExists(report)) _errors.Add("Meldung nicht geschrieben");
+        else DirAccess.RemoveAbsolute(report);
+        var dummy = new Node3D();
+        AddChild(dummy);
+        World.HoarsePatch.Show(dummy, true);
+        if (dummy.GetNodeOrNull<Node3D>(World.HoarsePatch.NodeName) is not { Visible: true }) _errors.Add("Heiser-Pflaster fehlt");
+        dummy.QueueFree();
+
         // Texte DE und EN
         foreach (var (locale, expected) in new[] { ("de", "KOMMST HIER NICHT REIN"), ("en", "YOU ARE NOT ALLOWED") })
         {
@@ -69,7 +82,7 @@ public partial class SmokeTest : Node
             var text = Tr("VERDICT_OUT");
             if (text != expected) _errors.Add($"Text VERDICT_OUT ({locale}) ist „{text}“");
             // Neue Schlüssel ohne Import zeigen sich selbst (Steam-Prüfung 07.12.: „VOICE_PTT_TOGGLE“ in der Lobby).
-            foreach (var key in new[] { "VOICE_PTT_TOGGLE", "CLUB_SNITCHED", "TIMELINE_VERDICT" })
+            foreach (var key in new[] { "VOICE_PTT_TOGGLE", "CLUB_SNITCHED", "TIMELINE_VERDICT", "AWAY_TOILET", "SAFETY_KICK", "HUD_POSTPONED" })
                 if (Tr(key) == key) _errors.Add($"Text {key} ({locale}) fehlt, Übersetzung neu importieren");
         }
     }

@@ -132,6 +132,14 @@ public partial class LocalMatch : Node
                 BecameHost?.Invoke();
             };
             _client.HostChanged += host => GD.Print($"HOST-MIGRATION: neuer Host {host}");
+            _client.KickedOut += () =>
+            {
+                GD.Print("RAUSGEWORFEN");
+                LastError = Tr("SAFETY_KICKED");
+                _clientError = _client.LastError;
+                Kicked?.Invoke();
+                EmitSignal(SignalName.LobbyChanged);
+            };
         }
     }
 
@@ -145,6 +153,33 @@ public partial class LocalMatch : Node
         _bots.Add(new ClientSession(_network.Join($"bot{n}"), MyId, BotNames[(n - 1) % BotNames.Length]));
         _network.PollAll();
         return true;
+    }
+
+    /// <summary>Dieser Spieler wurde vom Host rausgeworfen (3.8).</summary>
+    public event Action? Kicked;
+    public bool WasKicked => _client?.Kicked ?? false;
+
+    /// <summary>Host wirft einen Spieler raus (3.8); Bots gehen auch.</summary>
+    public bool Kick(string playerId)
+    {
+        if (_host is null || !_host.Kick(playerId)) return false;
+        GD.Print($"RAUSWURF: {playerId}");
+        _bots.RemoveAll(b => b.Id == playerId);
+        PollNetwork();
+        EmitSignal(SignalName.LobbyChanged);
+        if (Started) Refresh();
+        return true;
+    }
+
+    /// <summary>Bot auf diesem Rechner (gegen Bots: alle außer dir). Bots haben keine Stimme zum Stummschalten.</summary>
+    public bool IsBot(string playerId) => !Networked ? playerId != LocalId : _bots.Any(b => b.Id == playerId);
+
+    /// <summary>Darf die Stimme von <paramref name="playerId"/> hier zu hören sein? Nur Mitspieler, nicht Rausgeworfene.</summary>
+    public bool MayHear(string playerId)
+    {
+        if (_host?.Banned.Contains(playerId) == true || View?.Banned.Contains(playerId) == true) return false;
+        if (Started && View!.Players.Exists(p => p.Id == playerId)) return true;
+        return Lobby.Any(p => p.Id == playerId);
     }
 
     /// <summary>Host startet die Partie mit allen in der Lobby.</summary>
@@ -196,7 +231,7 @@ public partial class LocalMatch : Node
         if (_client is not null)
         {
             _clientRemaining -= dt;
-            if (_client.LastError != _clientError)
+            if (_client.LastError != _clientError && !_client.Kicked)
             {
                 _clientError = _client.LastError;
                 LastError = _clientError;

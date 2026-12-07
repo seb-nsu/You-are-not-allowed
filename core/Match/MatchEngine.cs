@@ -384,11 +384,25 @@ public sealed class MatchEngine
     /// der Schlange, sein Plädoyer wird übersprungen. Ist er Türsteher, wird die Runde ohne Punkte abgebrochen und einmal
     /// am Ende der Nacht nachgeholt (E-14 a, Arbeitsannahme).
     /// </summary>
+    /// <summary>Rausgeworfen (3.8): bleibt bis zum Ende der Nacht abwesend und kann nicht Host werden.</summary>
+    public void Ban(string playerId)
+    {
+        if (State.Banned.Contains(playerId)) return;
+        State.Banned.Add(playerId);
+        var player = State.Players.FirstOrDefault(p => p.Id == playerId);
+        if (player is not null && !State.Finished)
+        {
+            player.Away = true;
+            CheckAbsence();
+        }
+        Touch();
+    }
+
     public void SetAway(string playerId, bool away)
     {
         if (State.Finished) return;
         var player = State.Players.FirstOrDefault(p => p.Id == playerId);
-        if (player is null || player.Away == away) return;
+        if (player is null || player.Away == away || (!away && State.Banned.Contains(playerId))) return;
         player.Away = away;
         CheckAbsence();
         Touch();
