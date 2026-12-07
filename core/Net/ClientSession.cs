@@ -9,7 +9,7 @@ namespace KommstHierNichtRein.Core.Net;
 public sealed class ClientSession
 {
     private readonly INetTransport _transport;
-    private readonly string _hostId;
+    private string _hostId;
 
     public ClientSession(INetTransport transport, string hostId, string name)
     {
@@ -18,7 +18,8 @@ public sealed class ClientSession
         _name = name;
         transport.Received += OnReceived;
         // Ist der Host schon verbunden, geht das Hello sofort raus, sonst sobald er auftaucht (ENet braucht einen Handshake).
-        transport.PeerJoined += peer => { if (peer == _hostId) SendHello(); };
+        transport.PeerJoined += OnPeerJoined;
+        transport.PeerLeft += OnPeerLeft;
         if (transport.Peers.Contains(hostId)) SendHello();
     }
 
@@ -33,6 +34,55 @@ public sealed class ClientSession
     }
 
     public string Id => _transport.LocalPeerId;
+    /// <summary>Aktueller Host (ändert sich bei Host-Migration).</summary>
+    public string HostId => _hostId;
+    /// <summary>Ungeschwärzter Zustand, falls dieser Client als Nächster übernehmen würde (3.6).</summary>
+    public MatchState? Mirror { get; private set; }
+
+    /// <summary>
+    /// Der Host ist weg und dieser Client ist laut Nachfolge-Liste dran. Der Aufrufer legt mit
+    /// <see cref="HostSession.Resume"/> die neue Host-Sitzung an (Spiegel, alter Host). Danach ist dieser Client abgemeldet.
+    /// </summary>
+    public event Action<MatchState, string>? TakeOver;
+    /// <summary>Der Host hat gewechselt (neuer Host, nicht dieser Client).</summary>
+    public event Action<string>? HostChanged;
+
+    private void OnPeerJoined(string peer)
+    {
+        if (peer == _hostId) SendHello();
+    }
+
+    /// <summary>
+    /// Host weg mitten in der Nacht: Alle rechnen mit derselben Nachfolge-Liste den neuen Host aus. Ist es dieser Client
+    /// und liegt ein Spiegel vor, übernimmt er; sonst meldet er sich beim neuen Host neu an.
+    /// </summary>
+    private void OnPeerLeft(string peer)
+    {
+        if (peer != _hostId || State is not { Finished: false }) return;
+        var connected = _transport.Peers.Append(Id).ToList();
+        var basis = Mirror ?? State;
+        string? next = HostSession.NextHost(basis, peer, connected);
+        if (next is null) { LastError = "Host weg, niemand kann übernehmen."; return; }
+        if (next == Id)
+        {
+            if (Mirror is null) { LastError = "Host weg, aber kein Spiegel zum Übernehmen."; return; }
+            Detach();
+            TakeOver?.Invoke(Mirror, peer);
+            return;
+        }
+        _hostId = next;
+        _helloSent = false;
+        HostChanged?.Invoke(next);
+        if (_transport.Peers.Contains(next)) SendHello();
+    }
+
+    /// <summary>Löst den Client vom Transport (bei Übernahme als Host).</summary>
+    public void Detach()
+    {
+        _transport.Received -= OnReceived;
+        _transport.PeerJoined -= OnPeerJoined;
+        _transport.PeerLeft -= OnPeerLeft;
+    }
     public IReadOnlyList<LobbyPlayer> Lobby { get; private set; } = Array.Empty<LobbyPlayer>();
     public MatchState? State { get; private set; }
     public string? LastError { get; private set; }
@@ -58,6 +108,10 @@ public sealed class ClientSession
                 break;
             case ErrorMessage error:
                 LastError = error.Reason;
+                break;
+            case MirrorMessage mirror when Mirror is null || mirror.State.Night > Mirror.Night
+                                           || (mirror.State.Night == Mirror.Night && mirror.State.Version >= Mirror.Version):
+                Mirror = mirror.State;
                 break;
         }
     }

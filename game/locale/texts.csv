@@ -51,6 +51,9 @@ HUD_REPORT,Petzen,Snitch
 HUD_LAST_ROUND,Letzte Runde,Last round
 HUD_TAG_BOUNCER,(Tür),(door)
 HUD_TAG_VEST,(Praktikant),(intern)
+HUD_TAG_AWAY,(auf Toilette),(in the loo)
+HUD_POSTPONED,"Türsteher weg, Runde ohne Punkte. Wird am Ende nachgeholt: {0}","Bouncer gone, round scored nothing. Replayed at the end: {0}"
+AWAY_TOILET,Auf Toilette,In the loo
 LOBBY_TITLE,Lobby,Lobby
 LOBBY_ID,Lobby-ID,Lobby ID
 LOBBY_COPY_ID,ID kopieren,Copy ID

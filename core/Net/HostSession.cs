@@ -36,6 +36,28 @@ public sealed class HostSession
     public int Nights { get; private set; }
 
     /// <summary>Startet eine Nacht; nach dem Ende einer Nacht startet derselbe Aufruf die Revanche mit derselben Lobby.</summary>
+    /// <summary>
+    /// Host-Migration (3.6): Dieser Rechner übernimmt die laufende Nacht aus dem gespiegelten Zustand. Der alte Host gilt
+    /// als weg; die anderen melden sich mit einem neuen Hello wieder an.
+    /// </summary>
+    public static HostSession Resume(INetTransport transport, DeckSet decks, MatchState mirror, string oldHostId, MatchSettings? settings = null)
+    {
+        var me = mirror.Players.First(p => p.Id == transport.LocalPeerId);
+        var host = new HostSession(transport, decks, me.Name);
+        foreach (var p in mirror.Players.Where(p => p.Id != me.Id)) host._lobby.Add(new LobbyPlayer(p.Id, p.Name));
+        host.Nights = mirror.Night;
+        host._settings = settings;
+        host.Engine = MatchEngine.Resume(decks, mirror, settings);
+        host.Engine.Changed += _ => host.Broadcast();
+        // Wer jetzt nicht verbunden ist, steht als Pappaufsteller da, bis er sich meldet.
+        foreach (var p in mirror.Players.Where(p => p.Id != me.Id && p.Id != oldHostId && !transport.Peers.Contains(p.Id)))
+            host.Engine.SetAway(p.Id, true);
+        host.Engine.TakeOver(me.Id, oldHostId);
+        return host;
+    }
+
+    private MatchSettings? _settings;
+
     public void Start(MatchSettings? settings = null)
     {
         if (Engine is { State.Finished: false }) throw new InvalidOperationException("Die Partie läuft schon.");
@@ -54,6 +76,12 @@ public sealed class HostSession
     {
         switch (Protocol.Decode(data))
         {
+            case HelloMessage hello when Engine is { State.Finished: false } && Engine.State.Players.Any(p => p.Id == peer):
+                // Reconnect (3.6): Wer zur Nacht gehört, kommt zurück; sein Pappaufsteller verschwindet.
+                if (hello.Protocol != Protocol.Version) { Send(peer, new ErrorMessage("Andere Spielversion.")); break; }
+                Engine.SetAway(peer, false);
+                Broadcast();
+                break;
             case HelloMessage hello:
                 if (Engine is { State.Finished: false }) Send(peer, new ErrorMessage("Die Partie läuft schon."));
                 else if (hello.Protocol != Protocol.Version) Send(peer, new ErrorMessage("Andere Spielversion."));
@@ -79,7 +107,11 @@ public sealed class HostSession
 
     private void OnPeerLeft(string peer)
     {
-        if (Engine is { State.Finished: false }) return;
+        if (Engine is { State.Finished: false })
+        {
+            Engine.SetAway(peer, true);
+            return;
+        }
         if (_lobby.RemoveAll(p => p.Id == peer) > 0) SendLobby();
     }
 
@@ -90,12 +122,30 @@ public sealed class HostSession
 
     private void Broadcast()
     {
-        foreach (var p in Engine!.State.Players.Where(p => p.Id != _transport.LocalPeerId))
+        var peers = _transport.Peers;
+        foreach (var p in Engine!.State.Players.Where(p => p.Id != _transport.LocalPeerId && peers.Contains(p.Id)))
         {
             var bytes = Protocol.Encode(new StateMessage(StateJson.ViewFor(Engine.State, p.Id)));
             LargestSnapshot = Math.Max(LargestSnapshot, bytes.Length);
             _transport.Send(p.Id, bytes);
         }
+        if (NextHost(Engine.State, _transport.LocalPeerId, peers) is { } successor)
+            _transport.Send(successor, Protocol.Encode(new MirrorMessage(Engine.State)));
+    }
+
+    /// <summary>
+    /// Wer übernimmt, wenn <paramref name="leaving"/> ausfällt: der erste in der Nachfolge-Liste, der nicht weg ist und
+    /// verbunden ist. Alle Clients rechnen mit derselben Liste und kommen so auf denselben Nachfolger.
+    /// </summary>
+    public static string? NextHost(MatchState state, string leaving, IReadOnlyCollection<string> connected) =>
+        state.Successors.FirstOrDefault(id => id != leaving && connected.Contains(id)
+                                              && state.Players.Any(p => p.Id == id && !p.Away));
+
+    /// <summary>Gibt den Transport frei (vor dem Wechsel der Rolle).</summary>
+    public void Detach()
+    {
+        _transport.Received -= OnReceived;
+        _transport.PeerLeft -= OnPeerLeft;
     }
 
     private void Send(string peer, NetMessage message) => _transport.Send(peer, Protocol.Encode(message));

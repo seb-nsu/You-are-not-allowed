@@ -158,6 +158,8 @@ public partial class StreetPresenter : Node
             avatar.Bouncer = bouncer;
             var guest = r.Guests.FirstOrDefault(g => g.PlayerId == p.Id);
             label.Text = bouncer ? p.Name : $"{p.Name}\n{(guest is null ? "" : _texts.Role(guest.RoleId))}";
+            if (p.Away) label.Text += "\n" + Tr("AWAY_TOILET");
+            label.Modulate = p.Away ? new Color(1, 1, 1, 0.55f) : Colors.White;
             label.FontSize = bouncer ? 14 : 26;
             label.Position = new Vector3(0, bouncer ? 1.95f : 2.15f + (r.Queue.IndexOf(p.Id) % 2) * 0.45f, 0);
 

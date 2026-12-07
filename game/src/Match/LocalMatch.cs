@@ -73,7 +73,11 @@ public partial class LocalMatch : Node
     /// <summary>Eigene Peer-ID: <see cref="LocalId"/> gegen Bots, sonst die des Transports (SteamID).</summary>
     public string MyId => _remote?.LocalPeerId ?? LocalId;
     public bool Networked => _remote is not null;
-    public bool IsHost => _remoteHostId is null;
+    public bool IsHost => _host is not null || _remoteHostId is null;
+    /// <summary>Aktueller Host der Nacht (wechselt bei Host-Migration).</summary>
+    public string HostId => _host is not null ? MyId : _client?.HostId ?? _remoteHostId ?? MyId;
+    /// <summary>Dieser Rechner hat als Nachfolger die Nacht übernommen (3.6).</summary>
+    public event Action? BecameHost;
     public bool Started => View is not null;
     public IReadOnlyList<LobbyPlayer> Lobby => _host?.Lobby ?? _client?.Lobby ?? (IReadOnlyList<LobbyPlayer>)Array.Empty<LobbyPlayer>();
 
@@ -117,6 +121,17 @@ public partial class LocalMatch : Node
                 _clientRemaining = state.Round.Remaining;
                 Refresh();
             };
+            // Host-Migration (3.6): Ist dieser Rechner laut Nachfolge-Liste dran, übernimmt er die Nacht.
+            _client.TakeOver += (mirror, oldHost) =>
+            {
+                GD.Print($"HOST-MIGRATION: übernehme von {oldHost} (Nacht {mirror.Night}, Version {mirror.Version})");
+                _client = null;
+                _hostTransport = _remote;
+                _host = HostSession.Resume(_remote, Decks, mirror, oldHost, new MatchSettings { Seed = Seed });
+                Refresh();
+                BecameHost?.Invoke();
+            };
+            _client.HostChanged += host => GD.Print($"HOST-MIGRATION: neuer Host {host}");
         }
     }
 
@@ -170,7 +185,7 @@ public partial class LocalMatch : Node
     {
         _hostTransport?.Poll();
         _network.PollAll();
-        _remote?.Poll();
+        if (!ReferenceEquals(_hostTransport, _remote)) _remote?.Poll();
     }
 
     public override void _Process(double delta)

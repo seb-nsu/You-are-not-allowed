@@ -31,28 +31,18 @@ public sealed class MatchEngine
     private readonly Dictionary<string, BouncerOrderCard> _orderById;
     private readonly HashSet<string> _usedOrders = new();
 
-    public MatchState State { get; }
+    public MatchState State { get; private set; }
 
     /// <summary>Nach jeder Änderung des Zustands.</summary>
     public event Action<MatchState>? Changed;
 
     public MatchEngine(DeckSet decks, IReadOnlyList<(string Id, string Name)> players, MatchSettings? settings = null)
+        : this(decks, settings, (settings ?? new MatchSettings()).Seed)
     {
-        _settings = settings ?? new MatchSettings();
-        _decks = _settings.StreamSafe ? decks.StreamSafeOnly() : decks;
         if (players.Count < NightPlan.MinPlayers || players.Count > NightPlan.MaxPlayers)
             throw new ArgumentOutOfRangeException(nameof(players), players.Count, "3 bis 8 Spieler");
         if (players.Select(p => p.Id).Distinct().Count() != players.Count)
             throw new ArgumentException("Spieler-IDs müssen eindeutig sein", nameof(players));
-
-        _random = new Random(_settings.Seed);
-        _roles = new Deck<RoleCard>(_decks.Roles, _random);
-        _excuses = new Deck<ExcuseCard>(_decks.Excuses, _random);
-        _goals = new Deck<SecretGoalCard>(_decks.SecretGoals, _random);
-        _jokers = new Deck<JokerCard>(_decks.Jokers, _random);
-        _roleById = _decks.Roles.ToDictionary(r => r.Id);
-        _jokerById = _decks.Jokers.ToDictionary(j => j.Id);
-        _orderById = _decks.BouncerOrders.ToDictionary(o => o.Id);
 
         State = new MatchState
         {
@@ -63,6 +53,33 @@ public sealed class MatchEngine
         State.Bouncers = Shuffled(players.Select(p => p.Id)).Take(rounds).ToList();
         State.Clubs = ClubRotation(rounds);
         StartRound(0);
+    }
+
+    private MatchEngine(DeckSet decks, MatchSettings? settings, int seed, MatchState? restored = null)
+    {
+        _settings = settings ?? new MatchSettings();
+        _decks = _settings.StreamSafe ? decks.StreamSafeOnly() : decks;
+        _random = new Random(seed);
+        _roles = new Deck<RoleCard>(_decks.Roles, _random);
+        _excuses = new Deck<ExcuseCard>(_decks.Excuses, _random);
+        _goals = new Deck<SecretGoalCard>(_decks.SecretGoals, _random);
+        _jokers = new Deck<JokerCard>(_decks.Jokers, _random);
+        _roleById = _decks.Roles.ToDictionary(r => r.Id);
+        _jokerById = _decks.Jokers.ToDictionary(j => j.Id);
+        _orderById = _decks.BouncerOrders.ToDictionary(o => o.Id);
+        State = restored!;
+        if (restored is not null) _usedOrders.UnionWith(restored.UsedOrders);
+    }
+
+    /// <summary>
+    /// Host-Migration (3.6): Ein neuer Host setzt die Partie aus dem zuletzt gespiegelten, ungeschwärzten Zustand fort.
+    /// Die Stapel werden neu gemischt (Zufall aus Seed, Nacht und Version), alles Sichtbare bleibt, wie es war.
+    /// </summary>
+    public static MatchEngine Resume(DeckSet decks, MatchState mirror, MatchSettings? settings = null)
+    {
+        var state = Net.StateJson.Clone(mirror);
+        int seed = HashCode.Combine((settings ?? new MatchSettings()).Seed, state.Night, state.Version, state.Migrations);
+        return new MatchEngine(decks, settings, seed, state);
     }
 
     public int Rounds => State.Bouncers.Count;
@@ -99,8 +116,8 @@ public sealed class MatchEngine
                 Enter(RoundPhase.LineUp, PleaTiming.LineUpSeconds);
                 break;
             case RoundPhase.LineUp:
-                Round.Current = 0;
-                Enter(RoundPhase.Plea, PleaTiming.PleaSeconds(State.Players.Count));
+                Round.Current = -1;
+                NextPlea();
                 break;
             case RoundPhase.Plea:
                 NextPlea();
@@ -306,6 +323,7 @@ public sealed class MatchEngine
         var fresh = allowed.Where(o => !_usedOrders.Contains(o.Id)).ToList();
         var order = Pick(fresh.Count > 0 ? fresh : allowed);
         _usedOrders.Add(order.Id);
+        State.UsedOrders.Add(order.Id);
         var decoys = Shuffled(allowed.Where(o => o.Id != order.Id).Select(o => o.Id)).Take(2);
 
         State.Round = new RoundState
@@ -327,12 +345,15 @@ public sealed class MatchEngine
             }).ToList(),
         };
         Enter(RoundPhase.Draft, PleaTiming.DraftSeconds);
+        if (Player(bouncer).Away) AbortRound();
     }
 
+    /// <summary>Nächster anwesender Gast spricht vor; wer „Auf Toilette“ ist, wird übersprungen (3.6).</summary>
     private void NextPlea()
     {
-        Guest(CurrentGuestId)!.PleaDone = true;
+        if (Round.Current >= 0) Guest(CurrentGuestId)!.PleaDone = true;
         Round.Current++;
+        while (Round.Current < Round.Queue.Count && Player(Round.Queue[Round.Current]).Away) Round.Current++;
         if (Round.Current < Round.Queue.Count) Enter(RoundPhase.Plea, PleaTiming.PleaSeconds(State.Players.Count));
         else Enter(RoundPhase.Verdict, _settings.VerdictTimeoutSeconds);
     }
@@ -353,7 +374,61 @@ public sealed class MatchEngine
         State.Results.Add(new Dictionary<string, int>(result.Points));
         Round.Fired = result.Fired;
         if (result.Fired) Player(Round.BouncerId).VestRound = Round.Index + 1;
+        NextRound();
+    }
 
+    // ---------- Verbindungen (3.6) ----------
+
+    /// <summary>
+    /// Verbindung eines Spielers weg oder zurück (Host ruft das auf). Weg: Er bleibt als „Auf Toilette“-Pappaufsteller in
+    /// der Schlange, sein Plädoyer wird übersprungen. Ist er Türsteher, wird die Runde ohne Punkte abgebrochen und einmal
+    /// am Ende der Nacht nachgeholt (E-14 a, Arbeitsannahme).
+    /// </summary>
+    public void SetAway(string playerId, bool away)
+    {
+        if (State.Finished) return;
+        var player = State.Players.FirstOrDefault(p => p.Id == playerId);
+        if (player is null || player.Away == away) return;
+        player.Away = away;
+        CheckAbsence();
+        Touch();
+    }
+
+    /// <summary>Neuer Host nach Host-Migration: rückt in der Nachfolge-Liste nach vorn, der alte Host gilt als weg.</summary>
+    public void TakeOver(string newHostId, string oldHostId)
+    {
+        State.Successors.Remove(newHostId);
+        State.Successors.Insert(0, newHostId);
+        State.Successors.Remove(oldHostId);
+        State.Successors.Add(oldHostId);
+        State.Migrations++;
+        var old = State.Players.FirstOrDefault(p => p.Id == oldHostId);
+        if (old is not null) old.Away = true;
+        if (!State.Finished) CheckAbsence();
+        Touch();
+    }
+
+    private void CheckAbsence()
+    {
+        if (Player(Round.BouncerId).Away && Round.Phase < RoundPhase.Stamp) AbortRound();
+        else if (Round.Phase == RoundPhase.Plea && Player(CurrentGuestId).Away) NextPlea();
+    }
+
+    private void AbortRound()
+    {
+        Round.Aborted = true;
+        State.Results.Add(State.Players.ToDictionary(p => p.Id, _ => 0));
+        if (!State.Postponed.Contains(Round.BouncerId))
+        {
+            State.Postponed.Add(Round.BouncerId);
+            State.Bouncers.Add(Round.BouncerId);
+            State.Clubs.Add(Round.ClubId);
+        }
+        NextRound();
+    }
+
+    private void NextRound()
+    {
         if (Round.Index + 1 < Rounds)
         {
             StartRound(Round.Index + 1);

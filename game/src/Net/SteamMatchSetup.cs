@@ -4,6 +4,7 @@ using KommstHierNichtRein.Core.Match;
 using KommstHierNichtRein.Match;
 using KommstHierNichtRein.UI;
 using KommstHierNichtRein.Voice;
+using Steamworks;
 
 namespace KommstHierNichtRein.Net;
 
@@ -86,7 +87,12 @@ public partial class SteamMatchSetup : Node
             : LocalMatch.NetClient(game, lobby.Owner.m_SteamID.ToString());
         Match.Name = "LocalMatch";
         Match.PlayerName = SteamService.MyName;
-        Match.ViewChanged += () => { if (Match.Started) lobby.SetJoinable(false); };
+        Match.ViewChanged += () =>
+        {
+            if (!Match.Started) return;
+            lobby.SetJoinable(false);
+            if (Match.HostId != Match.MyId && ulong.TryParse(Match.HostId, out var host)) lobby.HandOver(new CSteamID(host));
+        };
         _onMatch(Match);
         _panel.Attach(Match);
         AddChild(new Clips.SteamTimelineRecorder(Match) { Name = "Timeline" });

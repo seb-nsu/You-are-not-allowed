@@ -67,6 +67,15 @@ public sealed class SteamLobby : IDisposable
     }
 
     /// <summary>Lobby schließen, sobald die Partie läuft (kein Beitritt mitten in der Nacht, E-14 kommt später).</summary>
+    /// <summary>
+    /// Host-Migration (3.6): Steam gibt den Lobby-Besitz beim Ausfall an irgendwen weiter. Wer Besitzer geworden ist,
+    /// aber nicht Host der Nacht, reicht ihn an den Host aus der Nachfolge-Liste weiter.
+    /// </summary>
+    public void HandOver(CSteamID host)
+    {
+        if (InLobby && IsOwner && host != SteamService.Me) SteamMatchmaking.SetLobbyOwner(Id, host);
+    }
+
     public void SetJoinable(bool joinable)
     {
         if (InLobby && IsOwner) SteamMatchmaking.SetLobbyJoinable(Id, joinable);

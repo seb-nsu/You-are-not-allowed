@@ -12,6 +12,7 @@ namespace KommstHierNichtRein.Core.Net;
 [JsonDerivedType(typeof(CommandMessage), "cmd")]
 [JsonDerivedType(typeof(StateMessage), "state")]
 [JsonDerivedType(typeof(ErrorMessage), "error")]
+[JsonDerivedType(typeof(MirrorMessage), "mirror")]
 public abstract record NetMessage;
 
 /// <summary>Client meldet sich beim Host an.</summary>
@@ -29,10 +30,13 @@ public sealed record StateMessage(MatchState State) : NetMessage;
 
 public sealed record ErrorMessage(string Reason) : NetMessage;
 
+/// <summary>Ungeschwärzter Zustand für den nächsten in der Nachfolge-Liste, damit er bei Host-Ausfall übernehmen kann (3.6).</summary>
+public sealed record MirrorMessage(MatchState State) : NetMessage;
+
 public static class Protocol
 {
     /// <summary>Erhöhen, sobald sich Nachrichten oder Zustand inkompatibel ändern.</summary>
-    public const int Version = 1;
+    public const int Version = 2;
 
     public static byte[] Encode(NetMessage message) => JsonSerializer.SerializeToUtf8Bytes(message, StateJson.Options);
 

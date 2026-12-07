@@ -29,6 +29,12 @@ public sealed class MatchState
     public bool Finished { get; set; }
     /// <summary>VIP-Titel nach der Partie; bei Gleichstand mehrere.</summary>
     public List<string> Vips { get; set; } = new();
+    /// <summary>Schon gezogene Aufträge (nur Host und Spiegel; Clients sehen die Liste leer).</summary>
+    public List<string> UsedOrders { get; set; } = new();
+    /// <summary>Türsteher, deren Runde wegen Verbindungsabbruch nachgeholt wird (E-14 a, je Spieler höchstens einmal).</summary>
+    public List<string> Postponed { get; set; } = new();
+    /// <summary>Wie oft ein neuer Host übernommen hat (Host-Migration, 3.6).</summary>
+    public int Migrations { get; set; }
 }
 
 public sealed class PlayerState
@@ -41,6 +47,8 @@ public sealed class PlayerState
     public bool JokerUsed { get; set; }
     /// <summary>Runde, in der der Spieler die Praktikanten-Weste trägt (nach „Gefeuert!“).</summary>
     public int? VestRound { get; set; }
+    /// <summary>Verbindung weg: steht als „Auf Toilette“-Pappaufsteller in der Schlange, sein Plädoyer wird übersprungen.</summary>
+    public bool Away { get; set; }
 }
 
 public sealed class RoundState
@@ -73,6 +81,8 @@ public sealed class RoundState
     /// <summary>Von der Razzia laut vorgelesene Regel.</summary>
     public LocalizedText? RevealedRule { get; set; }
     public bool Fired { get; set; }
+    /// <summary>Runde ohne Punkte abgebrochen, weil der Türsteher weg war (E-14 a).</summary>
+    public bool Aborted { get; set; }
 }
 
 public sealed class GuestState
