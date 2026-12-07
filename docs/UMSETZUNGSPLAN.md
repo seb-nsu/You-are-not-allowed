@@ -352,6 +352,8 @@ Host-Migration, Reconnect und der eigene Clip-Exporter sind laut Konzept bewusst
 
 **Stand 07.12.2026 (6):** E-10 (b), E-15 (allein, Testgruppe liefert Ideen) und E-16 (frech, ab 16) sind entschieden. 3.1: [ART-BIBLE.md](ART-BIBLE.md) mit Palette `art/palette-32.hex` (von Sebastian bestätigt; alle Modelle danach auf die Palette gezogen). 3.4: Lighting-Presets und Neonschilder für alle 8 Clubs. 3.5: 200 Kartenentwürfe; die finalen Texte schreibt Sebastian. 3.2 (Prop-Bibliothek) läuft auf Sebastians PC in einem eigenen Pull Request.
 
+**Stand 07.12.2026 (7):** 3.2 Grundkörper: 14 Körper für die Tier- und Essensrollen (`body_<id>.glb`) mit denselben Sockets wie der Gast; `Avatar.SetBody` setzt sie aus den `props` der Rollenkarte (Details in [PROTOTYP.md](PROTOTYP.md)).
+
 **Abnahme M3:** finaler Look, drei Clubs, 200 Karten, Host-Migration und Reconnect laufen, Steam-Seite online.
 
 ---
