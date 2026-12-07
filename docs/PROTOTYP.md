@@ -56,6 +56,8 @@ Ohne Testschalter startet das Spiel direkt eine Partie gegen Bots: `--players=N`
 **Über Steam** (der Steam-Client muss laufen; App-ID 480 „Spacewar“, bis das Partnerkonto eine eigene liefert):
 
 - `--steam-host [--bots=N]`: Lobby anlegen, das Steam-Overlay zum Einladen geht auf. Im Lobby-Fenster stehen die Lobby-ID zum Kopieren, „Freunde einladen“, „Bot dazu“ und „Starten“ (ab 3 Plätzen).
+- `--steam-host --public [--lobby-lang=de|en] [--lobby-age=16|safe]`: öffentliche Lobby (5.5). Sie hängt Sprache und Alter aus; ohne Angabe gelten die Spielsprache und „ab 16“ (E-16). Bei „safe“ spielt der Host nur mit dem Stream-Safe-Deck.
+- `--steam-browse`: Liste der öffentlichen Lobbys mit Filter nach Sprache (Start: Spielsprache) und Alter, „Beitreten“ je Lobby und „Öffentlich hosten“ mit den gewählten Filtern. Gezeigt werden nur Lobbys mit gleicher Spielversion und freiem Platz, vollere zuerst. Unter App 480 tauchen bei Steam auch fremde Lobbys auf; das Spiel filtert sie über den Schlüssel `khnr` aus.
 - `--steam-join=LOBBYID`: der Lobby beitreten. Oder mit `--steam` starten und die Einladung im Overlay annehmen. Mit App 480 startet Steam bei einer Einladung nicht dieses Spiel, es muss also schon laufen.
 - `--no-voice`: ohne Stimme. `--voice-echo-test` spielt die eigene Stimme ohne Netz zurück (Kopfhörer auf), `--voice-echo-test=megafon` über den Megafon-Bus.
 - Spieltest `steam` (`tools\spieltests.ps1 steam`, nicht im Standardlauf): Steam starten, Lobby anlegen, als Steam-Host mit zwei Bots eine ganze Partie spielen.

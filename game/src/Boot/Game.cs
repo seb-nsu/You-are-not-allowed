@@ -87,12 +87,25 @@ public partial class Game : Node
         ulong join = Net.SteamService.LobbyFromCommandLine() ?? 0;
         if (join != 0) mode = Net.SteamMatchSetup.Mode.Join;
         else if (System.Array.IndexOf(args, "--steam-host") >= 0) mode = Net.SteamMatchSetup.Mode.Host;
+        else if (System.Array.IndexOf(args, "--steam-browse") >= 0) mode = Net.SteamMatchSetup.Mode.Browse;
         else if (System.Array.IndexOf(args, "--steam") >= 0) mode = Net.SteamMatchSetup.Mode.WaitForInvite;
         else return false;
         Steam = new Net.SteamMatchSetup(mode, join, Arg(args, "--bots", 0), Arg(args, "--seed", RandomSeed),
-            System.Array.IndexOf(args, "--no-voice") < 0, AttachMatch) { Name = "Steam" };
+            System.Array.IndexOf(args, "--no-voice") < 0, AttachMatch, PublicTags(args)) { Name = "Steam" };
         AddChild(Steam);
         return true;
+    }
+
+    /// <summary>
+    /// <c>--public</c> macht die Host-Lobby öffentlich (5.5), Sprache aus <c>--lobby-lang</c> oder dem Spiel,
+    /// Alter aus <c>--lobby-age=16|safe</c> (Standard ab 16, E-16).
+    /// </summary>
+    private static Core.Net.LobbyTags? PublicTags(string[] args)
+    {
+        if (System.Array.IndexOf(args, "--public") < 0) return null;
+        string lang = System.Array.Find(args, a => a.StartsWith("--lobby-lang="))?["--lobby-lang=".Length..] ?? TranslationServer.GetLocale();
+        string? age = System.Array.Find(args, a => a.StartsWith("--lobby-age="))?["--lobby-age=".Length..];
+        return new Core.Net.LobbyTags(Core.Net.LobbyTags.NormalizeLanguage(lang), Core.Net.LobbyTags.ParseAge(age) ?? Core.Net.LobbyAge.Ab16);
     }
 
     public override void _Ready()

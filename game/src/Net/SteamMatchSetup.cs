@@ -17,13 +17,15 @@ namespace KommstHierNichtRein.Net;
 /// <list type="bullet">
 /// <item><c>--steam-host [--bots=N]</c>: Lobby anlegen; Freunde über das Overlay einladen; Host startet die Partie</item>
 /// <item><c>--steam-join=LOBBYID</c> (oder <c>+connect_lobby</c> von Steam): Lobby beitreten</item>
+/// <item><c>--steam-host --public [--lobby-lang=de|en] [--lobby-age=16|safe]</c>: öffentliche Lobby (5.5)</item>
+/// <item><c>--steam-browse</c>: öffentliche Lobbys suchen, nach Sprache und Alter filtern, beitreten oder selbst hosten</item>
 /// <item><c>--steam</c>: Steam starten und auf eine Einladung warten (im Overlay annehmen)</item>
 /// <item><c>--no-voice</c>: ohne Stimme</item>
 /// </list>
 /// </summary>
 public partial class SteamMatchSetup : Node
 {
-    public enum Mode { Host, Join, WaitForInvite }
+    public enum Mode { Host, Join, WaitForInvite, Browse }
 
     private readonly Mode _mode;
     private readonly ulong _joinId;
@@ -33,11 +35,16 @@ public partial class SteamMatchSetup : Node
     private readonly Action<LocalMatch> _onMatch;
     private SteamLobby? _lobby;
     private SteamInviteListener? _invites;
+    private SteamLobbySearch? _search;
+    private LobbyBrowserPanel? _browser;
+    private readonly Core.Net.LobbyTags? _publicTags;
     private LobbyPanel _panel = null!;
     private string _status = "";
 
-    public SteamMatchSetup(Mode mode, ulong joinId, int bots, int seed, bool voice, Action<LocalMatch> onMatch)
+    public SteamMatchSetup(Mode mode, ulong joinId, int bots, int seed, bool voice, Action<LocalMatch> onMatch,
+        Core.Net.LobbyTags? publicTags = null)
     {
+        _publicTags = publicTags;
         _mode = mode;
         _joinId = joinId;
         _bots = bots;
@@ -67,14 +74,38 @@ public partial class SteamMatchSetup : Node
         _invites.Accepted += id => { if (Match is null) Enter(SteamLobby.Join(id)); };
         switch (_mode)
         {
-            case Mode.Host: Enter(SteamLobby.Create()); break;
+            case Mode.Host: Enter(SteamLobby.Create(_publicTags)); break;
+            case Mode.Browse: Browse(); break;
             case Mode.Join: Enter(SteamLobby.Join(_joinId)); break;
             default: _status = Tr("STEAM_WAIT_INVITE"); break;
         }
     }
 
+    /// <summary>Lobby-Liste zeigen (5.5); Beitreten oder Hosten schließt sie wieder.</summary>
+    private void Browse()
+    {
+        _panel.Visible = false;
+        _search = new SteamLobbySearch();
+        _browser = new LobbyBrowserPanel(
+            filter => _search.Search(filter),
+            id => Enter(SteamLobby.Join(id)),
+            tags => Enter(SteamLobby.Create(tags)))
+        {
+            Name = "LobbyBrowser",
+            DefaultLanguage = TranslationServer.GetLocale(),
+        };
+        _search.Updated += () => _browser?.Show(_search.Results);
+        AddChild(_browser);
+    }
+
     private void Enter(SteamLobby lobby)
     {
+        if (_browser is not null)
+        {
+            _browser.QueueFree();
+            _browser = null;
+            _panel.Visible = true;
+        }
         _lobby?.Dispose();
         _lobby = lobby;
         lobby.Entered += OnEntered;
@@ -91,6 +122,7 @@ public partial class SteamMatchSetup : Node
             ? LocalMatch.NetHost(game, _bots, _seed)
             : LocalMatch.NetClient(game, lobby.Owner.m_SteamID.ToString());
         Match.Name = "LocalMatch";
+        Match.StreamSafe = lobby.PublicTags?.Age == Core.Net.LobbyAge.StreamSafe;
         Match.PlayerName = SteamService.MyName;
         Match.ViewChanged += () =>
         {
@@ -144,6 +176,7 @@ public partial class SteamMatchSetup : Node
     public override void _ExitTree()
     {
         _invites?.Dispose();
+        _search?.Dispose();
         _lobby?.Dispose();
         SteamService.Shutdown();
     }

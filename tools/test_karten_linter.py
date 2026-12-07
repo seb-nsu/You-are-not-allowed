@@ -92,6 +92,32 @@ class KartenLinterTest(unittest.TestCase):
         (self.data / "decks/jokers.json").write_text("{", encoding="utf-8")
         self.assertTrue(any("kein gültiges JSON" in f for f in self.fehler()))
 
+    def test_unbekanntes_prop_ist_fehler(self) -> None:
+        self.aendere("decks/roles.json", lambda d: d["cards"][0]["props"].update(hat="glitzerhut"))
+        self.assertTrue(any("glitzerhut" in f and "props.json" in f for f in self.fehler()))
+
+    def test_fehlender_koerper_ist_nur_hinweis(self) -> None:
+        b, _ = karten_linter.linte(self.data)
+        self.assertFalse(any("Körper" in f for f in b.fehler + b.warnungen))
+
+    def test_zu_wenige_karten_fuer_8_spieler(self) -> None:
+        self.aendere("decks/secret_goals.json", lambda d: d.update(cards=d["cards"][:5]))
+        self.assertTrue(any("8 Spielern" in f for f in self.fehler()))
+
+    def test_stream_safe_deck_zu_klein_ist_warnung(self) -> None:
+        self.aendere("decks/secret_goals.json", lambda d: [c.update(stream_safe=False) for c in d["cards"][3:]])
+        self.assertEqual([], self.fehler())
+        self.assertTrue(any("Stream-Safe-Deck" in w for w in self.warnungen()))
+
+    def test_zoo_braucht_genug_tiere(self) -> None:
+        self.aendere("decks/roles.json", lambda d: [c["tags"].remove("animal") for c in d["cards"] if "animal" in c["tags"]][:0])
+        self.assertTrue(any("Zoo" in f for f in self.fehler()))
+
+    def test_umfang_bericht(self) -> None:
+        zeilen = karten_linter.umfang_bericht(self.data)
+        self.assertTrue(any(z.startswith("| roles |") and "| 300 |" in z for z in zeilen))
+        self.assertEqual(0, self.main("--umfang"))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Godot;
+using KommstHierNichtRein.Core.Net;
 using Steamworks;
 
 namespace KommstHierNichtRein.Net;
@@ -14,7 +15,7 @@ namespace KommstHierNichtRein.Net;
 public sealed class SteamLobby : IDisposable
 {
     public const int MaxMembers = 8;
-    private const string GameKey = "khnr";
+    private const string GameKey = LobbyTags.GameKey;
 
     // Callbacks müssen referenziert bleiben, sonst sammelt der GC sie ein.
     private CallResult<LobbyCreated_t>? _created;
@@ -42,12 +43,19 @@ public sealed class SteamLobby : IDisposable
     public event Action<CSteamID>? MemberJoined;
     public event Action<CSteamID>? MemberLeft;
 
-    /// <summary>Neue Lobby anlegen; der Ersteller ist Besitzer und Host.</summary>
-    public static SteamLobby Create()
+    /// <summary>Aushang der öffentlichen Lobby (5.5); null bei einer Lobby nur für Freunde.</summary>
+    public LobbyTags? PublicTags { get; private init; }
+
+    /// <summary>
+    /// Neue Lobby anlegen; der Ersteller ist Besitzer und Host. Mit <paramref name="publicTags"/> ist sie öffentlich und
+    /// über <see cref="SteamLobbySearch"/> nach Sprache und Alter zu finden, sonst nur für Freunde.
+    /// </summary>
+    public static SteamLobby Create(LobbyTags? publicTags = null)
     {
-        var lobby = new SteamLobby { Status = "Lobby wird angelegt …" };
+        var lobby = new SteamLobby { Status = "Lobby wird angelegt …", PublicTags = publicTags };
         lobby._created = CallResult<LobbyCreated_t>.Create(lobby.OnCreated);
-        lobby._created.Set(SteamMatchmaking.CreateLobby(ELobbyType.k_ELobbyTypeFriendsOnly, MaxMembers));
+        var type = publicTags is null ? ELobbyType.k_ELobbyTypeFriendsOnly : ELobbyType.k_ELobbyTypePublic;
+        lobby._created.Set(SteamMatchmaking.CreateLobby(type, MaxMembers));
         return lobby;
     }
 
@@ -89,9 +97,17 @@ public sealed class SteamLobby : IDisposable
             return;
         }
         Id = new CSteamID(r.m_ulSteamIDLobby);
-        SteamMatchmaking.SetLobbyData(Id, GameKey, Core.Net.Protocol.Version.ToString());
-        SteamMatchmaking.SetLobbyData(Id, "host", SteamService.MyName);
-        Status = "Lobby offen";
+        if (PublicTags is { } tags)
+        {
+            foreach (var (key, value) in tags.ToData(Core.Net.Protocol.Version, SteamService.MyName))
+                SteamMatchmaking.SetLobbyData(Id, key, value);
+        }
+        else
+        {
+            SteamMatchmaking.SetLobbyData(Id, GameKey, Core.Net.Protocol.Version.ToString());
+            SteamMatchmaking.SetLobbyData(Id, LobbyTags.HostKey, SteamService.MyName);
+        }
+        Status = PublicTags is null ? "Lobby offen" : "Öffentliche Lobby offen";
         GD.Print($"STEAM-LOBBY {Id.m_SteamID} angelegt");
         RefreshMembers();
         Entered?.Invoke();
@@ -148,6 +164,62 @@ public sealed class SteamLobby : IDisposable
         _chatUpdate.Dispose();
         _dataUpdate.Dispose();
     }
+}
+
+/// <summary>
+/// Suche nach öffentlichen Lobbys (5.5). Steam filtert schon nach Spiel, Version, Sprache, Alter und freiem Platz;
+/// <see cref="LobbyFilter.Apply"/> prüft danach noch einmal und sortiert, weil unter der Test-App 480 auch Lobbys
+/// fremder Spiele auftauchen.
+/// </summary>
+public sealed class SteamLobbySearch : IDisposable
+{
+    private readonly CallResult<LobbyMatchList_t> _list;
+    private LobbyFilter _filter = LobbyFilter.Any;
+
+    public SteamLobbySearch() => _list = CallResult<LobbyMatchList_t>.Create(OnList);
+
+    public bool Searching { get; private set; }
+    public IReadOnlyList<LobbyListing> Results { get; private set; } = Array.Empty<LobbyListing>();
+
+    /// <summary>Neue Trefferliste da.</summary>
+    public event Action? Updated;
+
+    public void Search(LobbyFilter filter)
+    {
+        _filter = filter;
+        Searching = true;
+        SteamMatchmaking.AddRequestLobbyListStringFilter(LobbyTags.GameKey, Core.Net.Protocol.Version.ToString(),
+            ELobbyComparison.k_ELobbyComparisonEqual);
+        SteamMatchmaking.AddRequestLobbyListStringFilter(LobbyTags.PublicKey, "1", ELobbyComparison.k_ELobbyComparisonEqual);
+        if (filter.Language is { } lang)
+            SteamMatchmaking.AddRequestLobbyListStringFilter(LobbyTags.LanguageKey, lang, ELobbyComparison.k_ELobbyComparisonEqual);
+        if (filter.Age is { } age)
+            SteamMatchmaking.AddRequestLobbyListStringFilter(LobbyTags.AgeKey, LobbyTags.AgeCode(age), ELobbyComparison.k_ELobbyComparisonEqual);
+        SteamMatchmaking.AddRequestLobbyListFilterSlotsAvailable(1);
+        SteamMatchmaking.AddRequestLobbyListDistanceFilter(ELobbyDistanceFilter.k_ELobbyDistanceFilterWorldwide);
+        _list.Set(SteamMatchmaking.RequestLobbyList());
+    }
+
+    private void OnList(LobbyMatchList_t r, bool ioFailure)
+    {
+        Searching = false;
+        var found = new List<LobbyListing>();
+        if (!ioFailure)
+        {
+            for (int i = 0; i < r.m_nLobbiesMatching; i++)
+            {
+                var id = SteamMatchmaking.GetLobbyByIndex(i);
+                var listing = LobbyListing.Parse(id.m_SteamID, key => SteamMatchmaking.GetLobbyData(id, key),
+                    SteamMatchmaking.GetNumLobbyMembers(id), SteamMatchmaking.GetLobbyMemberLimit(id));
+                if (listing is not null) found.Add(listing);
+            }
+        }
+        Results = _filter.Apply(found, Core.Net.Protocol.Version);
+        GD.Print($"STEAM-LOBBYSUCHE {Results.Count} von {r.m_nLobbiesMatching} passen");
+        Updated?.Invoke();
+    }
+
+    public void Dispose() => _list.Dispose();
 }
 
 /// <summary>Einladung im Steam-Overlay angenommen, während das Spiel schon läuft (bei App 480 der einzige Weg).</summary>

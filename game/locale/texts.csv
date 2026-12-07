@@ -75,6 +75,20 @@ LOBBY_START,Starten,Start
 LOBBY_TOO_FEW,Mindestens {0} Spieler. Lade Freunde ein oder hol Bots dazu.,At least {0} players. Invite friends or add bots.
 LOBBY_WAITING_HOST,Warte auf den Host …,Waiting for the host …
 LOBBY_HOST_STARTS,Der Host startet die Partie.,The host starts the match.
+BROWSER_TITLE,Öffentliche Lobbys,Public lobbies
+BROWSER_ANY_LANGUAGE,Jede Sprache,Any language
+BROWSER_ANY_AGE,Jedes Alter,Any age
+BROWSER_REFRESH,Neu suchen,Refresh
+BROWSER_HOST_PUBLIC,Öffentlich hosten,Host public lobby
+BROWSER_SEARCHING,Suche Lobbys …,Searching lobbies …
+BROWSER_NONE,Keine passende Lobby offen. Mach selbst eine auf.,No matching lobby open. Host one yourself.
+BROWSER_FOUND,{0} Lobbys gefunden,{0} lobbies found
+BROWSER_ROW,"{0} · {1} · {2} · {3}/{4}","{0} · {1} · {2} · {3}/{4}"
+BROWSER_JOIN,Beitreten,Join
+LANG_DE,Deutsch,German
+LANG_EN,Englisch,English
+AGE_16,Ab 16,16+
+AGE_STREAM_SAFE,Stream-Safe,Stream-safe
 STEAM_UNAVAILABLE,Steam nicht verfügbar,Steam unavailable
 STEAM_WAIT_INVITE,Warte auf eine Einladung im Steam-Overlay …,Waiting for an invite in the Steam overlay …
 VOICE_NO_STEAM,Kein Steam: Der Echo-Test braucht den laufenden Steam-Client.,No Steam: the echo test needs the Steam client running.
