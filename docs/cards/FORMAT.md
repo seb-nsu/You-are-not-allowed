@@ -74,9 +74,14 @@ Der Geheimbund-Keller hat zusätzlich `codewords`: eine Liste von Objekten mit `
 ## Was der Linter prüft
 
 Fehler (Build bricht ab): Aufbau, IDs, fehlende Sprache, drei Stichworte, unbekannte Tags, doppelte Texte,
+Rollen-Props, die nicht in `game/data/props/props.json` stehen, zu wenige Karten für eine Runde mit 8 Spielern
+(7 Rollen, 14 Ausreden, 7 Geheimziele, 3 Aufträge; im Zoo 7 Tier-Rollen),
 Textlänge über der Kartenbox (Grenzen in `MAX_LEN` in `tools/karten_linter.py`, mit dem Karten-Layout in Phase 1
 abgleichen), deutsche Anführungszeichen ohne Gegenstück.
 
 Warnungen (Build läuft weiter, `--strict` macht sie zu Fehlern): fast gleiche Texte, Namen aus
 `tools/karten_sperrliste.txt` (Marken, Promis, fremde Figuren), Stilmuster aus humanizer-de, Tag-Regeln, die keine
 Rolle trifft. Siehe [SCHREIBEN.md](SCHREIBEN.md).
+
+Das Stream-Safe-Deck muss dieselben Mindestmengen erfüllen (sonst Warnung). Den Stand zum Start-Umfang
+(~300/200/80/60/20, Umsetzungsplan 5.2) zeigt `python3 tools/karten_linter.py --umfang` als Tabelle.
