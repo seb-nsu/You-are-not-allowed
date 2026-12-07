@@ -103,7 +103,10 @@ public static class CardJson
                 Text(club, "name", id),
                 Text(club, "rule", id),
                 OptionalStrings(club, "excludes_order_tags", id),
-                club.TryGetProperty("prototype", out var p) && p.ValueKind == JsonValueKind.True));
+                club.TryGetProperty("prototype", out var p) && p.ValueKind == JsonValueKind.True,
+                club.TryGetProperty("codewords", out var words) && words.ValueKind == JsonValueKind.Array
+                    ? Codewords(words, id)
+                    : null));
         }
         return list;
     }
@@ -176,6 +179,19 @@ public static class CardJson
         if (!obj.TryGetProperty(name, out var value) || value.ValueKind != JsonValueKind.String || string.IsNullOrWhiteSpace(value.GetString()))
             throw new CardDataException($"{where}: Text „{name}“ fehlt oder ist leer");
         return value.GetString()!;
+    }
+
+    private static List<LocalizedText> Codewords(JsonElement words, string id)
+    {
+        var list = new List<LocalizedText>();
+        int i = 0;
+        foreach (var w in words.EnumerateArray())
+        {
+            string where = $"{id}.codewords[{i++}]";
+            if (w.ValueKind != JsonValueKind.Object) throw new CardDataException($"{where}: Objekt mit de und en erwartet");
+            list.Add(new LocalizedText(String(w, "de", where), String(w, "en", where)));
+        }
+        return list;
     }
 
     private static LocalizedText Text(JsonElement obj, string name, string id)

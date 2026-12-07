@@ -85,6 +85,10 @@ public sealed class RoundState
     public bool Fired { get; set; }
     /// <summary>Runde ohne Punkte abgebrochen, weil der Türsteher weg war (E-14 a).</summary>
     public bool Aborted { get; set; }
+    /// <summary>Geheimbund-Keller (5.1): Codewort (Index in den Codewörtern des Clubs); nur Türsteher und Eingeweihter sehen es bis zur Review.</summary>
+    public int? Codeword { get; set; }
+    /// <summary>Gast, auf dessen Rollenkarte das Codewort steht; geschwärzt wie <see cref="Codeword"/>.</summary>
+    public string? InitiateId { get; set; }
 }
 
 public sealed class GuestState
@@ -100,6 +104,8 @@ public sealed class GuestState
     public bool ChaosUsed { get; set; }
     public bool PleaDone { get; set; }
     public bool Admitted { get; set; }
+    /// <summary>Per Codewort sofort eingelassen (Geheimbund-Keller); zählt nicht zu den Plätzen beim Urteil (E-06 a).</summary>
+    public bool ByCodeword { get; set; }
     /// <summary>Getippter Auftrag (Index in <see cref="RoundState.GuessOptions"/>).</summary>
     public int? Guess { get; set; }
 }

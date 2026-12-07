@@ -59,6 +59,10 @@ SAFETY_MUTE,Stumm,Mute
 SAFETY_UNMUTE,Laut,Unmute
 SAFETY_REPORT,Melden…,Report…
 SAFETY_KICK,Rauswerfen,Kick
+HUD_CODEWORD_BOUNCER,Codewort: {0},Password: {0}
+HUD_CODEWORD_INITIATE,Auf deiner Karte steht das Codewort: {0},Your card hides the password: {0}
+HUD_CODEWORD_HEARD,Codewort gehört: rein!,Heard the password: in!
+HUD_CODEWORD_WAS,Das Codewort war: {0},The password was: {0}
 NETLOG_EXPORT,Verbindungs-Log speichern,Save connection log
 NETLOG_SAVED,Gespeichert: {0},Saved: {0}
 SAFETY_KICKED,Der Host hat dich rausgeworfen.,The host kicked you out.

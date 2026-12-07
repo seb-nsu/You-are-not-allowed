@@ -61,6 +61,9 @@ public partial class SmokeTest : Node
         if (radio < 0 || AudioServer.GetBusEffectCount(radio) != 3) _errors.Add("Funk-Bus fehlt oder ist unvollständig");
         if (Audio.Sfx.Horn.Data.Length < 20000 || Audio.Sfx.Squelch.Data.Length < 8000) _errors.Add("Tröte oder Squelch zu kurz");
         Audio.Sfx.Play(this, Audio.Sfx.Horn, volumeDb: -80);
+        // Zoo (5.1): Pitch-Shift-Bus
+        int zoo = Audio.Zoo.EnsureBus();
+        if (zoo < 0 || AudioServer.GetBusEffect(zoo, 0) is not AudioEffectPitchShift) _errors.Add("Zoo-Bus ohne Pitch-Shift");
 
         // Lobby-Schutz (3.8): Stummschalten, Meldungs-Notiz, Heiser-Pflaster
         Safety.PlayerSafety.ToggleMute("smoke");

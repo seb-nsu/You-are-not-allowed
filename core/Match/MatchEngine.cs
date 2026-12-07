@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using KommstHierNichtRein.Core.Cards;
+using KommstHierNichtRein.Core.Clubs;
 using KommstHierNichtRein.Core.Round;
 using KommstHierNichtRein.Core.Rules;
 using KommstHierNichtRein.Core.Scoring;
@@ -17,7 +18,7 @@ namespace KommstHierNichtRein.Core.Match;
 public sealed class MatchEngine
 {
     /// <summary>Club, in dem nur Rollen mit dem Tag <c>animal</c> ausgeteilt werden (Konzept 7).</summary>
-    public const string ZooClubId = "club.zoo_after_hours";
+    public const string ZooClubId = ClubIds.Zoo;
 
     private readonly DeckSet _decks;
     private readonly MatchSettings _settings;
@@ -123,7 +124,7 @@ public sealed class MatchEngine
                 NextPlea();
                 break;
             case RoundPhase.Verdict:
-                Decide(Shuffled(Round.Queue).Take(AdmitCount).ToList());
+                Decide(Shuffled(Round.Queue.Where(id => !Guest(id)!.ByCodeword)).Take(AdmitCount).ToList());
                 break;
             case RoundPhase.Stamp:
                 Enter(RoundPhase.Guess, _settings.GuessSeconds);
@@ -151,6 +152,7 @@ public sealed class MatchEngine
             PlaceBet c => PlaceBet(c),
             PlayCard c => PlayCard(c),
             Admit c => Admit(c),
+            ConfirmCodeword c => ConfirmCodeword(c),
             GuessOrder c => GuessOrder(c),
             VoteGoal c => VoteGoal(c),
             VoteComplaint c => VoteComplaint(c),
@@ -179,6 +181,22 @@ public sealed class MatchEngine
         if (Round.Phase != RoundPhase.Plea) return CommandResult.Fail("Gerade spricht niemand vor.");
         if (c.PlayerId != Round.BouncerId && c.PlayerId != CurrentGuestId)
             return CommandResult.Fail("Nur der Türsteher oder der Gast an der Tür beendet das Plädoyer.");
+        NextPlea();
+        return CommandResult.Success;
+    }
+
+    /// <summary>
+    /// Geheimbund-Keller: Der Türsteher hat das Codewort gehört. Der Gast ist sofort drin, zusätzlich zu den Plätzen
+    /// beim Urteil (E-06 a, Arbeitsannahme), und sein Plädoyer endet. Wer es sagt, ist egal: Belauschen ist erlaubt.
+    /// </summary>
+    private CommandResult ConfirmCodeword(ConfirmCodeword c)
+    {
+        if (Round.Codeword is null) return CommandResult.Fail("Hier gibt es kein Codewort.");
+        if (Round.Phase != RoundPhase.Plea) return CommandResult.Fail("Das Codewort zählt nur beim Plädoyer.");
+        if (c.PlayerId != Round.BouncerId) return CommandResult.Fail("Nur der Türsteher bestätigt das Codewort.");
+        var g = Guest(CurrentGuestId)!;
+        g.Admitted = true;
+        g.ByCodeword = true;
         NextPlea();
         return CommandResult.Success;
     }
@@ -244,6 +262,7 @@ public sealed class MatchEngine
         var ids = c.GuestIds.Distinct().ToList();
         if (ids.Count != AdmitCount) return CommandResult.Fail($"Genau {AdmitCount} Gäste reinlassen.");
         if (ids.Any(id => Guest(id) is null)) return CommandResult.Fail("Nur Gäste aus der Schlange kommen rein.");
+        if (ids.Any(id => Guest(id)!.ByCodeword)) return CommandResult.Fail("Wer das Codewort hatte, ist schon drin.");
         Decide(ids);
         return CommandResult.Success;
     }
@@ -344,6 +363,12 @@ public sealed class MatchEngine
                 ChaosId = act == Act.Afterhour ? _jokers.Draw().Id : null,
             }).ToList(),
         };
+        // Geheimbund-Keller (5.1): ein Codewort, das nur auf der Rollenkarte eines zufälligen Gastes steht.
+        if (_decks.Clubs.FirstOrDefault(c => c.Id == club) is { Codewords.Count: > 0 } cellar && club == ClubIds.SecretCellar)
+        {
+            State.Round.Codeword = _random.Next(cellar.Codewords.Count);
+            State.Round.InitiateId = guestIds[_random.Next(guestIds.Count)];
+        }
         Enter(RoundPhase.Draft, PleaTiming.DraftSeconds);
         if (Player(bouncer).Away) AbortRound();
     }
@@ -355,12 +380,13 @@ public sealed class MatchEngine
         Round.Current++;
         while (Round.Current < Round.Queue.Count && Player(Round.Queue[Round.Current]).Away) Round.Current++;
         if (Round.Current < Round.Queue.Count) Enter(RoundPhase.Plea, PleaTiming.PleaSeconds(State.Players.Count));
+        else if (AdmitCount == 0) Decide(Array.Empty<string>());
         else Enter(RoundPhase.Verdict, _settings.VerdictTimeoutSeconds);
     }
 
     private void Decide(IReadOnlyList<string> admitted)
     {
-        foreach (var g in Round.Guests) g.Admitted = admitted.Contains(g.PlayerId);
+        foreach (var g in Round.Guests) g.Admitted = g.ByCodeword || admitted.Contains(g.PlayerId);
         var queueRoles = Round.Guests.Select(g => _roleById[g.RoleId]).ToList();
         var admittedRoles = Round.Guests.Where(g => g.Admitted).Select(g => _roleById[g.RoleId]).ToList();
         Round.OrderOutcome = OrderCheck.Evaluate(Order, queueRoles, admittedRoles);
@@ -462,7 +488,7 @@ public sealed class MatchEngine
 
     // ---------- Hilfen ----------
 
-    private int AdmitCount => Math.Min(PleaTiming.Admitted(State.Players.Count), Round.Guests.Count);
+    private int AdmitCount => Math.Min(PleaTiming.Admitted(State.Players.Count), Round.Guests.Count(g => !g.ByCodeword));
     private string CurrentGuestId => Round.Queue[Math.Min(Round.Current, Round.Queue.Count - 1)];
     private bool Waiting(int queueIndex) =>
         queueIndex >= 0 && !(Round.Phase == RoundPhase.Plea && queueIndex <= Round.Current);

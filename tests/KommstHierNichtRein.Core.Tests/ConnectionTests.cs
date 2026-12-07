@@ -277,8 +277,11 @@ public class ConnectionTests
             if (connected > 3 && rng.Next(60) == 0)
             {
                 string victim = rng.Next(4) == 0 ? hostId : t.Transports.Keys.Where(id => id != hostId).OrderBy(_ => rng.Next()).First();
+                var before = t.Host;
                 if (victim == hostId) { t.Host.Detach(); hostDrops++; }
                 t.Drop(victim);
+                if (victim == hostId && ReferenceEquals(before, t.Host))
+                    Assert.Fail($"Kein Nachfolger hat übernommen, Schritt {step}: succ [{string.Join(",", before.Engine!.State.Successors)}] away [{string.Join(",", before.Engine.State.Players.Where(p => p.Away).Select(p => p.Id))}] transports [{string.Join(",", t.Transports.Keys)}] errors [{string.Join(";", t.Clients.Values.Select(c => c.Id + "=" + c.LastError + "/mirror " + (c.Mirror is null ? "-" : c.Mirror.Version.ToString()) + "/host " + c.HostId))}] ver {before.Engine.State.Version}");
                 drops++;
                 away[victim] = step + 5 + rng.Next(40);
                 continue;

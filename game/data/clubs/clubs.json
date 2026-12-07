@@ -26,14 +26,28 @@
       "name": { "de": "Zoo nach Feierabend", "en": "Zoo After Hours" },
       "rule": { "de": "Alle Gäste sind Tiere. Tiergeräusche sind ausdrücklich erwünscht.", "en": "Every guest is an animal. Animal noises strongly encouraged." },
       "excludes_order_tags": ["bans_animals"],
-      "prototype": false
+      "prototype": true
     },
     {
       "id": "club.secret_cellar",
       "name": { "de": "Geheimbund-Keller", "en": "Secret Society Cellar" },
       "rule": { "de": "Eine Rollenkarte verrät das Codewort. Wer es sagt, ist sofort drin.", "en": "One role card hides the password. Say it and you're in." },
       "excludes_order_tags": [],
-      "prototype": false
+      "prototype": true,
+      "codewords": [
+        { "de": "Ananas", "en": "Pineapple" },
+        { "de": "Gummistiefel", "en": "Rubber boot" },
+        { "de": "Leuchtturm", "en": "Lighthouse" },
+        { "de": "Kartoffelsalat", "en": "Potato salad" },
+        { "de": "Wellensittich", "en": "Budgie" },
+        { "de": "Bratpfanne", "en": "Frying pan" },
+        { "de": "Schneekugel", "en": "Snow globe" },
+        { "de": "Zahnseide", "en": "Dental floss" },
+        { "de": "Blockflöte", "en": "Recorder" },
+        { "de": "Föhn", "en": "Hairdryer" },
+        { "de": "Kuckucksuhr", "en": "Cuckoo clock" },
+        { "de": "Rasenmäher", "en": "Lawnmower" }
+      ]
     },
     {
       "id": "club.wedding",

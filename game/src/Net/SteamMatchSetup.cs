@@ -116,6 +116,7 @@ public partial class SteamMatchSetup : Node
         Voice = new VoiceChat(new SteamTransport(lobby, SteamTransport.VoiceChannel), echo: false) { Name = "VoiceChat" };
         Voice.MegaphoneFor = id => Match.Started && Match.View.Round.BouncerId == id && Match.View.Round.Act == Act.PeakTime;
         Voice.MayPlay = id => !Safety.PlayerSafety.IsMuted(id) && Match.MayHear(id);
+        Voice.ZooFor = id => Match.Started && Match.View.Round.ClubId == Core.Clubs.ClubIds.Zoo && Match.View.Round.BouncerId != id;
         Voice.RadioOn = () => Match.Started && Match.View.Round.ClubId == Core.Clubs.ClubIds.SpaceLounge;
         AddChild(Voice);
     }

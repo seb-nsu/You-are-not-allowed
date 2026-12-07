@@ -159,6 +159,7 @@ public partial class MatchHud : CanvasLayer
                 _mine.AddChild(Text(Tr("HUD_BAN") + " " + _texts.Ban(order), 15));
                 _mine.AddChild(Text(Tr("HUD_DUTY") + " " + _texts.Duty(order), 15));
             }
+            if (r.Codeword is { } word) _mine.AddChild(Text(string.Format(Tr("HUD_CODEWORD_BOUNCER"), _texts.Codeword(r.ClubId, word)), 15));
         }
         else if (me is not null)
         {
@@ -169,6 +170,8 @@ public partial class MatchHud : CanvasLayer
                 foreach (var (cue, i) in _texts.Cues(ex).Select((c, i) => (c, i))) _mine.AddChild(Text($"  {i + 1}. {cue}", 13));
             }
             if (me.GoalId is { } goal) _mine.AddChild(Text(Tr("HUD_GOAL") + " " + _texts.Goal(goal), 15));
+            if (r.InitiateId == _match.MyId && r.Codeword is { } word && r.Phase < RoundPhase.Review)
+                _mine.AddChild(Text(string.Format(Tr("HUD_CODEWORD_INITIATE"), _texts.Codeword(r.ClubId, word)), 15, bold: true));
             if (me.ChaosId is { } chaos && !me.ChaosUsed) CardButton(v, chaos, chaos: true);
         }
         var player = v.Players.Single(p => p.Id == _match.MyId);
@@ -240,7 +243,12 @@ public partial class MatchHud : CanvasLayer
                 _center.AddChild(Text(string.Format(Tr("HUD_AT_DOOR"), NameOf(v, at)), 20, bold: true));
                 _center.AddChild(Text(_texts.Role(g.RoleId) + " · " + (g.ExcuseId is null ? "" : _texts.Excuse(g.ExcuseId)), 16));
                 if (at == _match.MyId || bouncer)
+                {
                     _center.AddChild(Action("end_plea", Tr("HUD_END_PLEA"), () => _match.Send(new EndPlea())));
+                    // Geheimbund-Keller (5.1): Der Türsteher bestätigt das Codewort, der Gast ist sofort drin.
+                    if (bouncer && r.Codeword is not null)
+                        _center.AddChild(Action("codeword", Tr("HUD_CODEWORD_HEARD"), () => _match.Send(new ConfirmCodeword())));
+                }
                 else if (me is not null && r.Bets.All(b => b.TargetId != at))
                 {
                     var row = new HBoxContainer();
@@ -252,10 +260,11 @@ public partial class MatchHud : CanvasLayer
             }
             case RoundPhase.Verdict when bouncer:
             {
-                int count = v.Players.Count <= 4 ? 1 : 2;
+                var open = r.Queue.Where(id => !r.Guests.Single(x => x.PlayerId == id).ByCodeword).ToList();
+                int count = Math.Min(v.Players.Count <= 4 ? 1 : 2, open.Count);
                 _center.AddChild(Text(string.Format(Tr("HUD_ADMIT"), count), 18, bold: true));
-                _verdict.RemoveWhere(id => !r.Queue.Contains(id));
-                foreach (var id in r.Queue)
+                _verdict.RemoveWhere(id => !open.Contains(id));
+                foreach (var id in open)
                 {
                     var g = r.Guests.Single(x => x.PlayerId == id);
                     var box = new CheckBox { Text = $"{NameOf(v, id)}: {_texts.Role(g.RoleId)}", ButtonPressed = _verdict.Contains(id) };
@@ -295,6 +304,8 @@ public partial class MatchHud : CanvasLayer
         var r = v.Round;
         if (r.OrderId is { } order)
             _center.AddChild(Text(Tr("HUD_ORDER_WAS") + " " + _texts.Ban(order) + " + " + _texts.Duty(order), 16, bold: true));
+        if (r.Codeword is { } word)
+            _center.AddChild(Text(string.Format(Tr("HUD_CODEWORD_WAS"), _texts.Codeword(r.ClubId, word)), 15));
         foreach (var g in r.Guests.Where(g => g.PlayerId != _match.MyId))
         {
             var row = new HBoxContainer();
