@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Godot;
 using KommstHierNichtRein.World;
 
@@ -13,8 +14,8 @@ namespace KommstHierNichtRein.Avatars;
 /// </summary>
 public partial class Avatar : Node3D
 {
-    /// <summary>Hüte aus 1.6, Dateien <c>hut_&lt;id&gt;.glb</c>.</summary>
-    public static readonly string[] Hats = { "zylinder", "kappe", "partyhut" };
+    /// <summary>Hüte der Platzhalter-Gäste vor der Partie (Prop-IDs wie in den Rollenkarten).</summary>
+    public static readonly string[] Hats = { "top_hat", "cap", "party" };
     private const float JawOpenDegrees = 28f;
 
     private readonly Color _color;
@@ -23,6 +24,9 @@ public partial class Avatar : Node3D
     private Node3D? _placeholder;
     private Node3D? _mouth;
     private Node3D? _hat;
+    private Node3D? _glasses;
+    private string? _hatId;
+    private string? _glassesId;
     private bool _bouncer;
 
     public Avatar(Color color) => _color = color;
@@ -66,14 +70,35 @@ public partial class Avatar : Node3D
         Bouncer = _bouncer;
     }
 
-    /// <summary>Setzt einen Hut aus <see cref="Hats"/> auf den Hut-Socket; <c>null</c> nimmt ihn ab.</summary>
-    public void SetHat(string? id)
+    /// <summary>
+    /// Setzt Hut und Brille aus den <c>props</c> einer Rollenkarte (Konzept 4.2); <c>null</c> nimmt beides ab.
+    /// Körper und Accessoires kommen später.
+    /// </summary>
+    public void SetProps(IReadOnlyDictionary<string, string>? props)
     {
-        _hat?.QueueFree();
-        _hat = null;
-        if (id is null || _guest?.FindChild("hat_socket", true, false) is not Node3D socket) return;
-        _hat = Ps1Model.Load("hut_" + id);
-        if (_hat is not null) socket.AddChild(_hat);
+        SetHat(props?.GetValueOrDefault("hat"));
+        SetGlasses(props?.GetValueOrDefault("glasses"));
+    }
+
+    /// <summary>Setzt den Hut <c>hat_&lt;id&gt;.glb</c> auf den Hut-Socket; <c>null</c> oder eine fehlende Datei: kein Hut.</summary>
+    public void SetHat(string? id) => _hat = Attach(_hat, ref _hatId, id, "hat_", "hat_socket");
+
+    /// <summary>Setzt die Brille <c>glasses_&lt;id&gt;.glb</c> auf den Brillen-Socket; <c>null</c> oder eine fehlende Datei: keine Brille.</summary>
+    public void SetGlasses(string? id) => _glasses = Attach(_glasses, ref _glassesId, id, "glasses_", "glasses_socket");
+
+    /// <summary>ID des aktuellen Huts bzw. der Brille (<c>null</c>, wenn keiner sitzt).</summary>
+    public string? HatId => _hat is null ? null : _hatId;
+    public string? GlassesId => _glasses is null ? null : _glassesId;
+
+    private Node3D? Attach(Node3D? current, ref string? currentId, string? id, string prefix, string socketName)
+    {
+        if (id == currentId && (current is not null || id is null)) return current;
+        current?.QueueFree();
+        currentId = id;
+        if (id is null || _guest?.FindChild(socketName, true, false) is not Node3D socket) return null;
+        var prop = Ps1Model.Load(prefix + id);
+        if (prop is not null) socket.AddChild(prop);
+        return prop;
     }
 
     /// <summary>Lip-Sync (1.4): 0 bis 1 öffnet den Kiefer (bzw. den Platzhalter-Mund).</summary>
