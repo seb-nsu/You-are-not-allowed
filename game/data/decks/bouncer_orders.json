@@ -61,6 +61,18 @@
     { "id": "order.no_names",
       "ban": { "text": { "de": "Wer seinen eigenen Namen sagt, kommt nicht rein.", "en": "Anyone who says their own name isn't getting in." }, "check": "group" },
       "duty": { "text": { "de": "Lass jemanden rein, der ein schickes Fremdwort benutzt.", "en": "Let in someone who uses a big fancy word." }, "check": "group" },
-      "tags": ["long_words"], "stream_safe": true }
+      "tags": ["long_words"], "stream_safe": true },
+    { "id": "order.no_shouting",
+      "ban": { "text": { "de": "Wer laut wird, bleibt draußen.", "en": "Anyone who raises their voice stays out." }, "check": "group" },
+      "duty": { "text": { "de": "Ein Tier kommt heute auf jeden Fall rein.", "en": "An animal is getting in tonight, no matter what." }, "check": "tag", "tag": "animal" },
+      "tags": [], "stream_safe": true },
+    { "id": "order.no_flattery",
+      "ban": { "text": { "de": "Wer dir schmeichelt, fliegt raus.", "en": "Flatter me and you're out." }, "check": "group" },
+      "duty": { "text": { "de": "Einer im Anzug oder Abendkleid muss rein.", "en": "Someone in a suit or gown gets in." }, "check": "tag", "tag": "fancy" },
+      "tags": [], "stream_safe": true },
+    { "id": "order.no_party_word",
+      "ban": { "text": { "de": "Wer das Wort „Party“ sagt, bleibt draußen.", "en": "Anyone who says the word \"party\" stays out." }, "check": "group" },
+      "duty": { "text": { "de": "Adel kommt rein. Mindestens einer.", "en": "Royalty gets in. At least one." }, "check": "tag", "tag": "royal" },
+      "tags": [], "stream_safe": true }
   ]
 }
