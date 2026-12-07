@@ -374,7 +374,7 @@ Host-Migration, Reconnect und der eigene Clip-Exporter sind laut Konzept bewusst
 | # | Aufgabe | Wer | Was genau wird benötigt | Ab wann |
 | :--- | :--- | :--- | :--- | :--- |
 | 5.1 | Fünf Clubs (E-07), Zoo mit Pitch-Shift, Geheimbund-Keller (E-06) | **C** | – | nach M3 · **umgesetzt 07.12.2026** mit E-06 a und E-07 als Arbeitsannahme, siehe PROTOTYP.md |
-| 5.2 | Voller Kartenumfang (~300/200/80/60/20), DE und EN, Stream-Safe-Deck | **S** Text, **C** Daten und Linter | ggf. Co-Autoren, Muttersprachler EN | nach M3 |
+| 5.2 | Voller Kartenumfang (~300/200/80/60/20), DE und EN, Stream-Safe-Deck | **S** Text, **C** Daten und Linter | ggf. Co-Autoren, Muttersprachler EN | nach M3 · Linter 07.12.2026: Props, Mindestmengen für 8 Spieler (auch Stream-Safe und Zoo), `--umfang` |
 | 5.3 | Workshop: In-Game-Deck-Editor, Upload über `SteamUGC`, Host überträgt Decks an die Lobby | **C** | eigene App-ID | nach M3 |
 | 5.4 | Streamer-Modus mit Twitch-IRC-Abstimmung | **C** | – | nach M3 · **umgesetzt 07.12.2026** (`--twitch=KANAL`), siehe PROTOTYP.md; echte Twitch-Verbindung noch ungetestet |
 | 5.5 | Öffentliche Lobbys mit Filter Sprache/Alter | **C** | – | nach 3.8 · **umgesetzt 07.12.2026** (`--steam-browse`, `--steam-host --public`), siehe PROTOTYP.md |
