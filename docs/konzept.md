@@ -276,7 +276,7 @@ Ein echter Vor-Ort-Modus mit Handys als Controller bräuchte einen Server und da
 
 - Low-Poly in Neonlicht, PS1-Anmutung: interne Auflösung `1280 × 720` (optional `960 × 540` Retro-Modus), `Nearest`-Filtering, `64 × 64`-Texturen in fester 32-Farben-Neon-Palette.
 - Kostüme passen zur Rollenkarte, dazu freischaltbare Hüte und Brillen. Der Türsteher ist doppelt so groß wie die Gäste.
-- **[Offen E-10]** Formsprache: Das PDF beschreibt „weiche, rundliche“ Figuren, die Spec plant den Modellbau in Blockbench, das eher kantige Box-Modelle erzeugt. Empfehlung: Blockbench-Stil bewusst annehmen („kantig, aber mit abgerundeten Proportionen“) und im Woche-1-Blockout prüfen.
+- **[Entschieden E-10, 07.12.2026]** Formsprache: kantig, aber mit runden Proportionen (Blockbench-Stil bewusst angenommen). Regeln in `docs/ART-BIBLE.md`.
 
 **Sound**
 
@@ -456,13 +456,13 @@ Die Empfehlung gilt jeweils als Arbeitsannahme, bis Sebastian entscheidet.
 | **E-07** | Welche 5 Clubs zum Start? | – | Techno-Bunker, Seniorentanztee, Raumstation-Lounge, Zoo, Geheimbund-Keller |
 | **E-08** | Clip-Funktion zum Start | a) Steam-Timeline-Markierungen · b) eigener 9:16-Exporter · c) beides | a) zum Start, b) als Update |
 | **E-09** | 2-Spieler-Duell „Stammgast-Prüfung“ | a) zum Start · b) als Update · c) streichen; Bots mit aufgenommenen Sprüchen oder System-Sprachausgabe | b), mit aufgenommenen Sprüchen |
-| **E-10** | Wer baut die finalen Figuren, und in welchem Stil? | a) von Hand (KI nur Blockout/Platzhalter) · b) Claude via Blockbench + ehrliche KI-Offenlegung | a); Stil nach Woche-1-Blockout festlegen |
+| **E-10** | Wer baut die finalen Figuren, und in welchem Stil? | a) von Hand (KI nur Blockout/Platzhalter) · b) Claude via Blockbench + ehrliche KI-Offenlegung | **Entschieden (07.12.2026):** b) Claude baut final in Blockbench, kantig mit runden Proportionen, KI-Einsatz wird offengelegt; siehe `docs/ART-BIBLE.md` |
 | **E-11** | Hauptsprache für Clips und Steam-Seite | Englisch / Deutsch | offen (aus PDF übernommen) |
 | **E-12** | Echter Vor-Ort-Modus mit Handys? | ja (Server, laufende Kosten) / nein | nein, Remote Play Together reicht vorerst |
 | **E-13** | Steamworks-Wrapper für C# | Steamworks.NET / Facepunch.Steamworks | **Entschieden (07.12.2026):** Steamworks.NET.AnyCPU, siehe `docs/review/E-13-STEAMWORKS.md` |
 | **E-14** | Was passiert, wenn der Türsteher die Verbindung verliert? | a) Runde ohne Punkte abbrechen, später nachholen · b) nächster Spieler übernimmt sofort | a) |
-| **E-15** | Wer schreibt die Karten? | allein / mit Co-Autoren | offen (aus PDF übernommen) |
-| **E-16** | Altersfreigabe | frech (ab 16) / familienfreundlich mit optionalem „ab 18“-Paket | offen (aus PDF übernommen); das Stream-Safe-Deck gibt es in beiden Fällen |
+| **E-15** | Wer schreibt die Karten? | allein / mit Co-Autoren | **Entschieden (07.12.2026):** Sebastian schreibt allein, die Testgruppe darf Ideen einreichen (`docs/cards/IDEEN.md`) |
+| **E-16** | Altersfreigabe | frech (ab 16) / familienfreundlich mit optionalem „ab 18“-Paket | **Entschieden (07.12.2026):** frech, ab 16; Karten mit `stream_safe: false` filtert der Stream-Safe-Schalter heraus |
 
 ---
 
