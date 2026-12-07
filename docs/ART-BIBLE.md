@@ -1,6 +1,6 @@
 # Art-Bible „Kommst hier nicht rein“
 
-**Stand:** 7. Dezember 2026 · **Plan:** 3.1, 3.2, 3.4 · **Status:** Entwurf von Claude. E-10 ist entschieden (b, siehe unten); Palette und Einzelregeln bestätigt Sebastian.
+**Stand:** 7. Dezember 2026 · **Plan:** 3.1, 3.2, 3.4 · **Status:** Entwurf von Claude. E-10 ist entschieden (b, siehe unten), die Palette hat Sebastian am 07.12.2026 bestätigt.
 
 Diese Datei legt fest, wie alles aussieht, was im Spiel zu sehen ist. Sie gilt für Figuren, Props, Clubstraße, Neonschilder und Licht. Wer ein neues Modell baut oder eine Farbe wählt, prüft es hier. Was hier nicht steht, entscheidet der Blick auf die Clubstraße im Spiel, nicht das Einzelbild in Blockbench.
 
@@ -46,7 +46,7 @@ Welcher Slot gilt, steht in `game/data/props/props.json`. Grundkörper der Tier-
 
 ## 5. Farbe und Textur
 
-**Palette:** 32 Farben in [art/palette-32.hex](art/palette-32.hex) (Aseprite lädt `.hex` direkt). Entwurf, Sebastian bestätigt (Plan 0.6).
+**Palette:** 32 Farben in [art/palette-32.hex](art/palette-32.hex) (Aseprite lädt `.hex` direkt). Von Sebastian bestätigt (07.12.2026, Plan 0.6).
 
 | Gruppe | Farben | Wofür |
 | :--- | :--- | :--- |
@@ -57,11 +57,11 @@ Welcher Slot gilt, steht in `game/data/props/props.json`. Grundkörper der Tier-
 
 Regeln:
 
-- Neonfarben nie für Kleidung. Sonst konkurriert ein Hut mit dem Clubschild.
+- Neonfarben nie flächig für Kleidung, sonst konkurriert ein Hut mit dem Clubschild. Kleine Props dürfen Neon-Orange oder Neon-Pink tragen, wenn es die Sache verlangt (Karotte, Leitkegel, pinke Brille): Die Palette hat dafür keinen gedeckten Ton.
 - Ein Prop hat zwei bis drei Farben, eine davon dunkel (Kante, Schatten, Band).
 - Texturen: Props 16 × 16, Grundkörper 64 × 64, `Nearest`, keine Verläufe. Schattierung nur über eine dunklere Palettenfarbe auf der Unterseite.
 - Die Kleidung des Gast-Körpers trägt die Spielerfarbe (aus dem Code). Props bleiben in ihren Farben, damit eine Krone gold ist, egal wer sie trägt.
-- Die vorhandenen Props aus PR 3 nutzen noch freie Farben. Sie werden auf die Palette gezogen, sobald Sebastian sie bestätigt hat (Skript über die `.bbmodel`-Texturen, nicht von Hand).
+- Alle Modelle in `art/blockbench/` sind auf die Palette gezogen (07.12.2026): Jede Texturfarbe wurde durch die nächste Palettenfarbe ersetzt, in `.bbmodel`, Roh-Export und gepacktem `.glb`. Neue Modelle nutzen die Palette von Anfang an.
 
 ## 6. Licht und Clubstraße
 
