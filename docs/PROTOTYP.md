@@ -1,0 +1,84 @@
+# Digitaler Prototyp: Stand und Annahmen
+
+**Stand:** 7. Dezember 2026 · gehört zu Phase 1 im [Umsetzungsplan](UMSETZUNGSPLAN.md)
+
+## Was im Kern schon läuft
+
+Alles in `core/`, ohne Godot, mit xUnit getestet (Abdeckung des Kerns 98 %).
+
+| Plan | Was | Wo |
+| :--- | :--- | :--- |
+| 1.9 | Partie mit Akten, Türsteher-Reihenfolge, Club-Wechsel und Runden-State-Machine mit Timern | `core/Match/MatchEngine.cs`, `core/Round/RoundPhase.cs` |
+| 1.11 (Kern) | Austeilen: Rolle, 1 aus 2 Ausreden, Geheimziel, Auftrag passend zum Club, Joker zu Beginn, Chaos-Karte in der Afterhour | `MatchEngine.StartRound` |
+| 1.12 (Kern) | Live-Wetten, Urteil, Auftrag raten, Ziele bestätigen, Beschwerde, Publikumsliebling, Punkte, VIP | `MatchEngine`, `core/Scoring/` |
+| 1.10 | Zustand als JSON-Snapshot nach jeder Änderung, geschwärzt je Spieler, Nachfolge-Liste für den Host | `core/Match/MatchState.cs`, `core/Net/StateJson.cs` |
+| 1.1 (Kern) | Netz-Schnittstelle für bis zu 8 Peers, Loopback für Tests, Protokoll, Host- und Client-Sitzung | `core/Net/` |
+| 1.1 (ENet) | ENet-Transport im Spiel, Stern-Topologie mit Handshake über die Peer-ID | `game/src/Net/EnetTransport.cs` |
+| 1.5 | Clubstraße als Greybox aus Code: Fassade, Stahltür, Spotlight, Neonschild, Kordel, Schlange mit 7 Plätzen, Türsteher doppelt so groß, Club-Bass mit Tür-Tiefpass 240 Hz ↔ 20 kHz in 0,2 s (Platzhalter-Synth) | `game/src/World/`, `game/src/Door/`, `game/src/Audio/` |
+| 1.11, 1.12 (Spiel) | Spielbare Partie gegen Bots: lokaler Host über dieselbe Host-Sitzung wie später mit Steam, Oberfläche für Karten, Ausrede, Wetten, Joker, Urteil, Raten, Abstimmen, Punkte und VIP; die Straße zeigt Schlange, Spotlight, Türsteher und Tür | `game/src/Match/`, `game/src/UI/MatchHud.cs`, `game/src/World/StreetPresenter.cs` |
+| 1.12, 1.16 (Effekte) | Glücksrad beim Draft, Stempel beim Urteil mit Kamera-Stoß, Megafon in der Peak-Time (Bus mit Bandpass, Verzerrung und 85-ms-Slapback, Trichter am Türsteher; die Stimme hängt sich mit 1.3 dran) | `game/src/UI/DraftWheel.cs`, `StampOverlay.cs`, `game/src/Audio/Megaphone.cs` |
+| 1.18 (Grundform) | Netz-Test: Host und Bots spielen über echtes ENet auf 127.0.0.1 eine ganze Partie | `game/src/Testing/NetTest.cs`, `bash tools/spieltests.sh netz` |
+| 1.1 (Steam) | Steam-Transport über Steam Networking Messages mit Valve-Relay, Peer-ID = SteamID, je ein Steam-Kanal für Spiel und Stimme; Peers sind die Lobby-Mitglieder | `game/src/Net/SteamTransport.cs` |
+| 1.2 | Steam-Lobby nur für Freunde, bis 8 Plätze, Besitzer = Host; Einladen über das Overlay, Beitritt per Lobby-ID oder angenommener Einladung; Lobby-Fenster mit „Bot dazu“ und „Starten“. Host und Clients laufen über dieselbe Host- und Client-Sitzung wie gegen Bots, Bots kommen über Loopback daneben (`MuxTransport`) | `game/src/Net/SteamLobby.cs`, `SteamMatchSetup.cs`, `game/src/UI/LobbyPanel.cs`, `core/Net/MuxTransport.cs` |
+| 1.3, 1.4 | Voice-Spike: Steam nimmt auf und komprimiert, Pakete gehen unzuverlässig an alle, je Sprecher ein `AudioStreamGenerator` auf eigenem Bus mit Hard-Limiter (−3 dB, Schreischutz). Der Lip-Sync-Pegel aus dem RMS (−45 bis −15 dBFS) öffnet den Kiefer (`jaw_pivot`). Der Türsteher spricht in der Peak-Time über den Bus „Megaphone“ | `game/src/Voice/` |
+| 1.4 (Noise-Gate) | Gate auf der Sendeseite: ein Paket geht nur raus, wenn sein Pegel nach der Anhebung über −36 dBFS liegt. Zum Öffnen muss es 60 ms am Stück darüber bleiben (ein Tastenanschlag ist kürzer), die Pakete dieser Anlaufzeit werden nachgeschickt; danach 200 ms Haltezeit. Schwelle per `--voice-gate=<dB>` | `core/Voice/VoiceGate.cs`, `game/src/Voice/VoiceChat.cs` |
+| 1.4 (Mikro-Modus) | Entscheidung Sebastians (07.12.2026): Mikro standardmäßig offen mit Noise-Gate, Push-to-Talk in der Lobby umschaltbar (Taste V, gespeichert in `user://settings.cfg`, Abschnitt `voice`). Bei Push-to-Talk ohne Gate; nach dem Loslassen wird der Rest des Satzes noch abgeholt. Im HUD steht dann „V halten zum Sprechen“ bzw. „Mikro an“. Schalter `--push-to-talk` und `--open-mic` überschreiben die Datei | `core/Voice/MicMode.cs`, `game/src/Settings/VoiceSettings.cs`, `game/src/Voice/VoiceChat.cs`, `game/src/UI/LobbyPanel.cs` |
+| 1.15 (Techno-Bunker) | Wortzähler „n/3 Wörter“ über dem Türsteher, solange ein Gast vorspricht; zählt grob Sprechstöße aus dem Pegel (keine Spracherkennung, Konzept 8) und wird rot über 3. Gäste melden Verstöße weiter mit dem Petz-Knopf. Nur in Steam-Partien, weil er die Stimme braucht | `core/Voice/SpeechBursts.cs`, `game/src/World/StreetPresenter.cs` |
+| 1.15 (Seniorentanztee) | Petz-Knopf mit Tröte und „Gepetzt!“ über dem Gemeldeten (in jedem Club, weil der Knopf überall gilt); −1 wie bisher in der Wertung | `game/src/Audio/Sfx.cs`, `game/src/World/StreetPresenter.cs` |
+| 1.15 (Raumstation-Lounge) | Alle Stimmen über den Bus „Radio“ (300 bis 3400 Hz, Lofi-Verzerrung), Rausch-Squelch nach jeder Sprechphase (400 ms Ruhe). Megafon geht vor Funk. Zum Anhören `--voice-echo-test=funk` | `game/src/Audio/Radio.cs`, `game/src/Voice/VoiceChat.cs` |
+| 1.17 | Steam-Timeline: Markierungen bei Urteil (Clip-Vorschlag ab 20 s vor dem Stempel), Enthüllung, gezündeter Karte, Petzen und VIP (Clip-Vorschlag); Spielmodus Lobby/Partie und Zustandszeile „Runde n/m · Club“. Nur in Steam-Partien | `core/Clips/TimelineMarkers.cs`, `game/src/Clips/SteamTimelineRecorder.cs` |
+| 1.18 | Chaos-Bot-Test `--test-lobby[=N]` (Spieltest `chaos`): Host und 5 Clients über ENet, zwei Nächte mit Revanche (12 Runden), jeder dritte Zug ein zufälliger Unsinnsbefehl, dazu Müllpakete. Jede aktuelle Client-Sicht muss genau der geschwärzten Host-Sicht entsprechen. Dafür neu: Revanche in derselben Lobby (`HostSession.Start` nach Ende der Nacht, `MatchState.Night`) | `core/Match/ChaosBot.cs`, `game/src/Testing/ChaosTest.cs` |
+| 1.6 | Blockbench-Blockouts: Gast-Grundkörper (1,72 m, Kleidung in der Spielerfarbe), Türsteher (3,6 m), Stahltür, drei Hüte (Zylinder, Kappe, Partyhut). Sockets `head`, `jaw_pivot`, `hat_socket`, `glasses_socket`, `hand_socket`. Straße und Partie nutzen sie, fehlt eine Datei, steht die Greybox da | `art/blockbench/`, `game/assets/models/`, `game/src/Avatars/Avatar.cs`, `game/src/World/Ps1Model.cs` |
+
+Geprüft wird unter anderem: Partien mit 3 bis 8 Spielern laufen allein über die Timer bis zur Siegerehrung. Über das Loopback-Netz und über echtes ENet spielen 3 bis 8 Bots eine ganze Partie und kennen dabei nur ihre eigene geschwärzte Sicht. Der größte Snapshot liegt bei 8 Spielern um 7,2 KB, also knapp unter dem Ziel von 8 KB. Wird es enger, kommen die Ergebnisse vergangener Runden aus dem Snapshot heraus.
+
+Auf dem Spiele-PC mit Steam geprüft (7. Dezember 2026): Steam startet mit App 480, die Lobby entsteht, und als Steam-Host läuft mit zwei Bots eine ganze Partie (Spieltest `steam`). Im Echo-Test hört Sebastian sich selbst (über Lautsprecher), der Lip-Sync-Balken läuft mit. Zuerst war die Stimme leise (Sprache kommt von Steam um −39 dBFS) und verzögert. Deshalb hebt jetzt jeder Sprach-Bus um 12 dB an, vor dem Limiter, und die Wiedergabe staut höchstens 0,15 s auf. Danach klang es besser. Wichtig: Steam nimmt das Mikro aus den eigenen Steam-Einstellungen (Sprache), nicht das Windows-Standardgerät. Mit Kopfhörer und über das Netz prüft es 1.8.
+
+**Noise-Gate (7. Dezember 2026):** Nach der Anhebung um 12 dB kamen Tastaturgeräusche mit. Im Echo-Test-Log (`VOICE-ECHO … Gate …`) zeigt sich: In Stille schickt Steam gar nichts, leise Reste nach Geräuschen liegen bei −50 bis −71 dBFS und bleiben zu. Läuft der Echo-Test über Lautsprecher, koppelt die eigene Wiedergabe zurück ins Mikro (dauerhaft um −25 dBFS); zum Messen deshalb mit Kopfhörer oder mit `--audio-driver Dummy`. Tippen selbst ist noch nicht gemessen, nur in den xUnit-Tests nachgestellt. Schneidet das Gate Sprache ab, Schwelle mit `--voice-gate=-42` senken.
+
+**Figuren (1.6):** Arbeitsannahme, bis Rollenkarten Props tragen: Der Hut hängt am Platz in der Spielerliste (Zylinder, Kappe, Partyhut, ohne). Der Türsteher wechselt jede Runde; die Figur tauscht dann den Körper, der Hut bleibt nur bei Gästen. Modelle blicken nach +Z zur Straße, 16 Blockbench-Einheiten = 1 m.
+
+Noch offen für Woche 1 und 2: der Test mit einem zweiten Steam-Konto (1.8, Client-Weg, Stimme über das Netz, Megafon beim Mitspieler). Ein Bild der Straße erzeugt `--screenshot=pfad.png` (braucht einen Renderer, in der Cloud mit `xvfb-run` und `--rendering-driver opengl3`).
+
+## Spielen
+
+Ohne Testschalter startet das Spiel direkt eine Partie gegen Bots: `--players=N` (3 bis 8, Standard 5), `--seed=N`, `--lang=de|en`. Du bist Host und spielst einen Platz, die Bots warten ein paar Sekunden, bevor sie handeln. Spieltest `ui` spielt so eine Partie nur über die Knöpfe durch; mit `--shots=ordner` und Renderer entsteht ein Bild je Phase.
+
+**Über Steam** (der Steam-Client muss laufen; App-ID 480 „Spacewar“, bis das Partnerkonto eine eigene liefert):
+
+- `--steam-host [--bots=N]`: Lobby anlegen, das Steam-Overlay zum Einladen geht auf. Im Lobby-Fenster stehen die Lobby-ID zum Kopieren, „Freunde einladen“, „Bot dazu“ und „Starten“ (ab 3 Plätzen).
+- `--steam-join=LOBBYID`: der Lobby beitreten. Oder mit `--steam` starten und die Einladung im Overlay annehmen. Mit App 480 startet Steam bei einer Einladung nicht dieses Spiel, es muss also schon laufen.
+- `--no-voice`: ohne Stimme. `--voice-echo-test` spielt die eigene Stimme ohne Netz zurück (Kopfhörer auf), `--voice-echo-test=megafon` über den Megafon-Bus.
+- Spieltest `steam` (`tools\spieltests.ps1 steam`, nicht im Standardlauf): Steam starten, Lobby anlegen, als Steam-Host mit zwei Bots eine ganze Partie spielen.
+
+## Phasen einer Runde
+
+Die fünf Phasen aus Konzept 3.3 sind im Code feiner geteilt, damit jede Phase genau eine Sache abwartet:
+
+| Konzept | Code | Endet |
+| :--- | :--- | :--- |
+| 1. Karten-Draft (20 s) | `Draft` | wenn alle gewählt haben oder nach 20 s (dann gilt die erste Ausrede) |
+| 2. Aufstellung (10 s) | `LineUp` | nach 10 s |
+| 3. Plädoyer | `Plea`, einmal je Gast | Türsteher oder Gast beendet, sonst nach 60/45/35 s |
+| 4. Urteil | `Verdict` + `Stamp` (5 s) | Türsteher wählt; nach 30 s ohne Wahl lost das Spiel |
+| 5. Enthüllung und Abrechnung | `Guess` (15 s) + `Review` (30 s) | wenn alle getippt haben bzw. nach Ablauf |
+
+Der Host kann jede Phase sofort beenden (`Advance`), das hilft beim Papier-Test und in Tests.
+
+## Arbeitsannahmen (bitte bestätigen oder ändern)
+
+Diese Punkte regelt das Konzept nicht genau. Ich habe sie so umgesetzt, damit nichts hängen bleibt; jede ist eine Zeile im Code.
+
+1. **Peak-Time (E-03):** alle Punkte der Runde doppelt, auch Minuspunkte und die des Türstehers.
+2. **Beschwerde (E-04):** zählt nur, wenn der Auftrag eine Gruppen-Regel hat, und braucht die Mehrheit der abgewiesenen Gäste. Dann „Gefeuert!“, keine zusätzliche −1.
+3. **Gefeuert:** Der Türsteher bekommt in dieser Runde 0 Türsteher-Punkte, auch keinen Bestechungspunkt. Die Praktikanten-Weste gilt in der nächsten Runde.
+4. **Geheimziel:** erfüllt, wenn mehr Ja- als Nein-Stimmen kommen (alle außer dem Gast selbst stimmen ab, auch der Türsteher).
+5. **Publikumsliebling:** Bei Gleichstand bekommen alle mit den meisten Stimmen +1. Ohne Stimmen gibt es keinen.
+6. **Petz-Button:** Jede Meldung kostet das Ziel −1, jeder darf jeden nur einmal pro Runde melden. Ob eine Meldung stimmt, prüft niemand; das beobachten wir im Playtest.
+7. **VIP:** Bei Punktgleichstand nach der Partie gibt es mehrere VIPs.
+8. **Joker:** nur als Gast zündbar, in der Aufstellung oder während der Plädoyers. Vordrängeln tauscht mit einem Gast, der noch wartet. Identitätsdiebstahl nimmt Rolle und Ausrede des direkten Vordermanns. Die Razzia liest zufällig Bann- oder Pflicht-Regel vor.
+9. **Clubs:** Ohne Lobby-Einstellung wechseln die drei Prototyp-Clubs reihum (E-05 a). Im „Zoo nach Feierabend“ gibt es nur Tier-Rollen.
+
+## Nicht im Prototyp
+
+Laut Konzept bewusst später: Host-Wechsel und Wiederverbinden (E-14), eigener Clip-Exporter. Die Nachfolge-Liste steht trotzdem schon im Zustand.

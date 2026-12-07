@@ -1,0 +1,42 @@
+# Godot
+.godot/
+/android/
+*.translation
+export_credentials.cfg
+
+# .NET
+.mono/
+bin/
+# GdUnit4 bringt sein Kommandozeilen-Werkzeug in addons/gdUnit4/bin/ mit
+!game/addons/**/bin/
+obj/
+*.user
+.vs/
+.idea/
+TestResults/
+
+# Builds
+build/
+/exports/
+
+# Steam-Zugangsdaten und lokale Secrets nie einchecken
+steam_appid.txt
+*.vdf.local
+.env
+
+# Testexporte aus Blockbench/MCP (Quell- und Testdateien gehören nach Spiele-Basis\assets\you-are-not-allowed\)
+game/assets/test/
+
+# Native Steam-Bibliotheken: lädt der Build automatisch (siehe game/KommstHierNichtRein.csproj)
+game/native/
+
+# Betriebssystem
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs der Headless-Spieltests (tools/spieltests.sh)
+spieltest-logs/
+export-logs/
+coverage/
+__pycache__/

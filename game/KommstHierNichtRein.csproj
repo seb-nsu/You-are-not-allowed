@@ -1,0 +1,49 @@
+<Project Sdk="Godot.NET.Sdk/4.7.2">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <Nullable>enable</Nullable>
+    <LangVersion>12</LangVersion>
+    <RootNamespace>KommstHierNichtRein</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <!--
+    Testskripte (Muster aus Two behind the wheel): Smoke- und später Netz- und Lobbytests liegen in
+    src/Testing/. Standard ist an, damit CI und EXE-Smoke-Test sie nutzen. Ein Build ohne sie (z. B. für Steam):
+    Umgebungsvariable Testskripte=false setzen oder dotnet build -p:Testskripte=false.
+  -->
+  <PropertyGroup>
+    <Testskripte Condition="'$(Testskripte)' == ''">true</Testskripte>
+    <DefineConstants Condition="'$(Testskripte)' == 'true'">$(DefineConstants);TESTSKRIPTE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(Testskripte)' != 'true'">
+    <Compile Remove="src/Testing/**" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../core/KommstHierNichtRein.Core.csproj" />
+    <!--
+      Steamworks-Anbindung: Steamworks.NET.AnyCPU (Entscheidung E-13 vom 07.12.2026, Bericht docs/review/E-13-STEAMWORKS.md),
+      MIT-Lizenz, Steamworks SDK 1.65. Eine Assembly für alle Plattformen; die nativen Bibliotheken liegen im Paket.
+      2026.165.3 gibt es nur für net10.0, daher 2026.165.2 (net8.0, wie Godot 4.7.2).
+    -->
+    <PackageReference Include="Steamworks.NET.AnyCPU" Version="$(SteamworksAnyCpuVersion)" GeneratePathProperty="true" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <SteamworksAnyCpuVersion>2026.165.2</SteamworksAnyCpuVersion>
+    <SteamNativeDir>$(MSBuildProjectDirectory)/native</SteamNativeDir>
+  </PropertyGroup>
+
+  <!--
+    Native Steam-Bibliotheken aus dem NuGet-Paket nach game/native/<rid>/ kopieren. Von dort lädt sie das Spiel im
+    Editor (SteamNative.cs), und die CI legt sie beim Export neben die ausführbare Datei. NuGet prüft die Signatur des Pakets.
+  -->
+  <Target Name="CopySteamNatives" BeforeTargets="Build">
+    <ItemGroup>
+      <SteamNative Include="$(PkgSteamworks_NET_AnyCPU)/runtimes/win-x64/native/steam_api64.dll" Rid="win-x64" />
+      <SteamNative Include="$(PkgSteamworks_NET_AnyCPU)/runtimes/linux-x64/native/libsteam_api.so" Rid="linux-x64" />
+    </ItemGroup>
+    <Copy SourceFiles="@(SteamNative)" DestinationFiles="@(SteamNative->'$(SteamNativeDir)/%(Rid)/%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

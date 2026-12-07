@@ -1,0 +1,35 @@
+# Zeilenenden normalisieren (wie Two behind the wheel)
+* text=auto eol=lf
+*.cs text eol=lf
+*.sln text eol=crlf
+
+# Godot-Textformate
+*.tscn text eol=lf
+*.tres text eol=lf
+*.godot text eol=lf
+*.gdshader text eol=lf
+*.gdshaderinc text eol=lf
+*.json text eol=lf
+
+# Kleine Binär-Assets OHNE LFS: Low-Poly-Modelle und 64-px-Texturen sind nur wenige KB.
+# So sehen Cloud-Sitzungen echte Dateien statt LFS-Zeiger.
+*.glb binary
+*.gltf.bin binary
+*.png binary
+*.aseprite binary
+*.ase binary
+*.ttf binary
+*.otf binary
+*.bbmodel text eol=lf
+
+# Große Dateien über Git LFS: Musik, Sprache, Videos, schwere Quellformate (GitHub: 1 GB frei).
+*.wav filter=lfs diff=lfs merge=lfs -text
+*.ogg filter=lfs diff=lfs merge=lfs -text
+*.mp3 filter=lfs diff=lfs merge=lfs -text
+*.flac filter=lfs diff=lfs merge=lfs -text
+*.mp4 filter=lfs diff=lfs merge=lfs -text
+*.webm filter=lfs diff=lfs merge=lfs -text
+*.mov filter=lfs diff=lfs merge=lfs -text
+*.blend filter=lfs diff=lfs merge=lfs -text
+*.fbx filter=lfs diff=lfs merge=lfs -text
+*.psd filter=lfs diff=lfs merge=lfs -text

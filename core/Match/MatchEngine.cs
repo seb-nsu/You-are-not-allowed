@@ -1,0 +1,421 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using KommstHierNichtRein.Core.Cards;
+using KommstHierNichtRein.Core.Round;
+using KommstHierNichtRein.Core.Rules;
+using KommstHierNichtRein.Core.Scoring;
+
+namespace KommstHierNichtRein.Core.Match;
+
+/// <summary>
+/// Host-autoritative Partie (Umsetzungsplan 1.9): Runden-State-Machine mit Timern, Karten austeilen, Befehle prüfen,
+/// abrechnen. Ohne Godot und ohne Netz; <see cref="Net.HostSession"/> hängt es ans Netz, Tests treiben es direkt.
+/// Jede Änderung erhöht <see cref="MatchState.Version"/> und meldet sich über <see cref="Changed"/>; das reine
+/// Herunterzählen der Timer zählt nicht als Änderung.
+/// </summary>
+public sealed class MatchEngine
+{
+    /// <summary>Club, in dem nur Rollen mit dem Tag <c>animal</c> ausgeteilt werden (Konzept 7).</summary>
+    public const string ZooClubId = "club.zoo_after_hours";
+
+    private readonly DeckSet _decks;
+    private readonly MatchSettings _settings;
+    private readonly Random _random;
+    private readonly Deck<RoleCard> _roles;
+    private readonly Deck<ExcuseCard> _excuses;
+    private readonly Deck<SecretGoalCard> _goals;
+    private readonly Deck<JokerCard> _jokers;
+    private readonly Dictionary<string, RoleCard> _roleById;
+    private readonly Dictionary<string, JokerCard> _jokerById;
+    private readonly Dictionary<string, BouncerOrderCard> _orderById;
+    private readonly HashSet<string> _usedOrders = new();
+
+    public MatchState State { get; }
+
+    /// <summary>Nach jeder Änderung des Zustands.</summary>
+    public event Action<MatchState>? Changed;
+
+    public MatchEngine(DeckSet decks, IReadOnlyList<(string Id, string Name)> players, MatchSettings? settings = null)
+    {
+        _settings = settings ?? new MatchSettings();
+        _decks = _settings.StreamSafe ? decks.StreamSafeOnly() : decks;
+        if (players.Count < NightPlan.MinPlayers || players.Count > NightPlan.MaxPlayers)
+            throw new ArgumentOutOfRangeException(nameof(players), players.Count, "3 bis 8 Spieler");
+        if (players.Select(p => p.Id).Distinct().Count() != players.Count)
+            throw new ArgumentException("Spieler-IDs müssen eindeutig sein", nameof(players));
+
+        _random = new Random(_settings.Seed);
+        _roles = new Deck<RoleCard>(_decks.Roles, _random);
+        _excuses = new Deck<ExcuseCard>(_decks.Excuses, _random);
+        _goals = new Deck<SecretGoalCard>(_decks.SecretGoals, _random);
+        _jokers = new Deck<JokerCard>(_decks.Jokers, _random);
+        _roleById = _decks.Roles.ToDictionary(r => r.Id);
+        _jokerById = _decks.Jokers.ToDictionary(j => j.Id);
+        _orderById = _decks.BouncerOrders.ToDictionary(o => o.Id);
+
+        State = new MatchState
+        {
+            Players = players.Select(p => new PlayerState { Id = p.Id, Name = p.Name, JokerId = _jokers.Draw().Id }).ToList(),
+            Successors = players.Select(p => p.Id).ToList(),
+        };
+        int rounds = MatchSettings.RoundsFor(players.Count, _settings.ShortNight);
+        State.Bouncers = Shuffled(players.Select(p => p.Id)).Take(rounds).ToList();
+        State.Clubs = ClubRotation(rounds);
+        StartRound(0);
+    }
+
+    public int Rounds => State.Bouncers.Count;
+    public RoundState Round => State.Round;
+    public string HostId => State.Successors[0];
+    public BouncerOrderCard Order => _orderById[Round.OrderId!];
+    public RoleCard RoleOf(string playerId) => _roleById[Guest(playerId)!.RoleId];
+
+    // ---------- Timer ----------
+
+    /// <summary>Lässt <paramref name="seconds"/> Spielzeit vergehen. Abgelaufene Phasen gehen automatisch weiter.</summary>
+    public void Tick(double seconds)
+    {
+        if (State.Finished || seconds <= 0) return;
+        Round.Remaining -= seconds;
+        bool moved = false;
+        int guard = 0;
+        while (!State.Finished && Round.Remaining <= 0 && guard++ < 64)
+        {
+            double overflow = -Round.Remaining;
+            Timeout();
+            Round.Remaining -= overflow;
+            moved = true;
+        }
+        if (moved) Touch();
+    }
+
+    private void Timeout()
+    {
+        switch (Round.Phase)
+        {
+            case RoundPhase.Draft:
+                foreach (var g in Round.Guests.Where(g => g.ExcuseId is null)) g.ExcuseId = g.ExcuseOptions[0];
+                Enter(RoundPhase.LineUp, PleaTiming.LineUpSeconds);
+                break;
+            case RoundPhase.LineUp:
+                Round.Current = 0;
+                Enter(RoundPhase.Plea, PleaTiming.PleaSeconds(State.Players.Count));
+                break;
+            case RoundPhase.Plea:
+                NextPlea();
+                break;
+            case RoundPhase.Verdict:
+                Decide(Shuffled(Round.Queue).Take(AdmitCount).ToList());
+                break;
+            case RoundPhase.Stamp:
+                Enter(RoundPhase.Guess, _settings.GuessSeconds);
+                break;
+            case RoundPhase.Guess:
+                Enter(RoundPhase.Review, _settings.ReviewSeconds);
+                break;
+            case RoundPhase.Review:
+                Finish();
+                break;
+        }
+    }
+
+    // ---------- Befehle ----------
+
+    /// <summary>Prüft und führt einen Befehl aus. <see cref="GameCommand.PlayerId"/> muss gesetzt sein.</summary>
+    public CommandResult Apply(GameCommand command)
+    {
+        if (State.Finished) return CommandResult.Fail("Die Partie ist vorbei.");
+        if (State.Players.All(p => p.Id != command.PlayerId)) return CommandResult.Fail("Unbekannter Spieler.");
+        var result = command switch
+        {
+            ChooseExcuse c => ChooseExcuse(c),
+            EndPlea c => EndPlea(c),
+            PlaceBet c => PlaceBet(c),
+            PlayCard c => PlayCard(c),
+            Admit c => Admit(c),
+            GuessOrder c => GuessOrder(c),
+            VoteGoal c => VoteGoal(c),
+            VoteComplaint c => VoteComplaint(c),
+            VoteFavorite c => VoteFavorite(c),
+            ReportClubRule c => Report(c),
+            Advance c => c.PlayerId == HostId ? Do(Timeout) : CommandResult.Fail("Nur der Host kann die Phase beenden."),
+            _ => CommandResult.Fail("Unbekannter Befehl."),
+        };
+        if (result.Ok) Touch();
+        return result;
+    }
+
+    private CommandResult ChooseExcuse(ChooseExcuse c)
+    {
+        if (Round.Phase != RoundPhase.Draft) return CommandResult.Fail("Ausreden werden nur im Draft gewählt.");
+        var g = Guest(c.PlayerId);
+        if (g is null) return CommandResult.Fail("Nur Gäste wählen eine Ausrede.");
+        if (c.Option < 0 || c.Option >= g.ExcuseOptions.Count) return CommandResult.Fail("Diese Ausrede gibt es nicht.");
+        g.ExcuseId = g.ExcuseOptions[c.Option];
+        if (Round.Guests.All(x => x.ExcuseId is not null)) Timeout();
+        return CommandResult.Success;
+    }
+
+    private CommandResult EndPlea(EndPlea c)
+    {
+        if (Round.Phase != RoundPhase.Plea) return CommandResult.Fail("Gerade spricht niemand vor.");
+        if (c.PlayerId != Round.BouncerId && c.PlayerId != CurrentGuestId)
+            return CommandResult.Fail("Nur der Türsteher oder der Gast an der Tür beendet das Plädoyer.");
+        NextPlea();
+        return CommandResult.Success;
+    }
+
+    private CommandResult PlaceBet(PlaceBet c)
+    {
+        if (Round.Phase != RoundPhase.Plea) return CommandResult.Fail("Wetten gibt es nur während eines Plädoyers.");
+        if (Guest(c.PlayerId) is null) return CommandResult.Fail("Nur wartende Gäste wetten.");
+        if (c.PlayerId == CurrentGuestId) return CommandResult.Fail("Auf sich selbst wetten geht nicht.");
+        if (Round.Bets.Any(b => b.BettorId == c.PlayerId && b.TargetId == CurrentGuestId)) return CommandResult.Fail("Schon gewettet.");
+        Round.Bets.Add(new Bet(c.PlayerId, CurrentGuestId, c.In));
+        return CommandResult.Success;
+    }
+
+    private CommandResult PlayCard(PlayCard c)
+    {
+        if (Round.Phase is not (RoundPhase.LineUp or RoundPhase.Plea)) return CommandResult.Fail("Karten zündet man in der Schlange.");
+        var g = Guest(c.PlayerId);
+        if (g is null) return CommandResult.Fail("Nur Gäste zünden Karten.");
+        var player = Player(c.PlayerId);
+        string? cardId = c.Chaos ? (g.ChaosUsed ? null : g.ChaosId) : (player.JokerUsed ? null : player.JokerId);
+        if (cardId is null) return CommandResult.Fail(c.Chaos ? "Keine Chaos-Karte übrig." : "Joker schon verbraucht.");
+        var card = _jokerById[cardId];
+
+        string? target = null;
+        switch (card.Effect)
+        {
+            case JokerEffect.CutInLine:
+            {
+                var other = c.TargetId is null ? null : Guest(c.TargetId);
+                if (other is null || other.PlayerId == c.PlayerId) return CommandResult.Fail("Mit wem willst du tauschen?");
+                int mine = Round.Queue.IndexOf(c.PlayerId), theirs = Round.Queue.IndexOf(other.PlayerId);
+                if (!Waiting(mine) || !Waiting(theirs)) return CommandResult.Fail("Tauschen geht nur mit Gästen, die noch warten.");
+                (Round.Queue[mine], Round.Queue[theirs]) = (Round.Queue[theirs], Round.Queue[mine]);
+                target = other.PlayerId;
+                break;
+            }
+            case JokerEffect.IdentityTheft:
+            {
+                int mine = Round.Queue.IndexOf(c.PlayerId);
+                if (mine == 0) return CommandResult.Fail("Du hast keinen Vordermann.");
+                var front = Guest(Round.Queue[mine - 1])!;
+                (g.RoleId, front.RoleId) = (front.RoleId, g.RoleId);
+                (g.ExcuseId, front.ExcuseId) = (front.ExcuseId, g.ExcuseId);
+                target = front.PlayerId;
+                break;
+            }
+            case JokerEffect.Raid:
+                Round.RevealedRule = _random.Next(2) == 0 ? Order.Ban.Text : Order.Duty.Text;
+                break;
+        }
+
+        if (c.Chaos) g.ChaosUsed = true;
+        else player.JokerUsed = true;
+        Round.PlayedCards.Add(new PlayedCard(c.PlayerId, cardId, card.Effect, target));
+        return CommandResult.Success;
+    }
+
+    private CommandResult Admit(Admit c)
+    {
+        if (Round.Phase != RoundPhase.Verdict) return CommandResult.Fail("Das Urteil kommt nach den Plädoyers.");
+        if (c.PlayerId != Round.BouncerId) return CommandResult.Fail("Nur der Türsteher urteilt.");
+        var ids = c.GuestIds.Distinct().ToList();
+        if (ids.Count != AdmitCount) return CommandResult.Fail($"Genau {AdmitCount} Gäste reinlassen.");
+        if (ids.Any(id => Guest(id) is null)) return CommandResult.Fail("Nur Gäste aus der Schlange kommen rein.");
+        Decide(ids);
+        return CommandResult.Success;
+    }
+
+    private CommandResult GuessOrder(GuessOrder c)
+    {
+        if (Round.Phase != RoundPhase.Guess) return CommandResult.Fail("Geraten wird nach dem Urteil.");
+        var g = Guest(c.PlayerId);
+        if (g is null || g.Admitted) return CommandResult.Fail("Nur abgewiesene Gäste raten.");
+        if (g.Guess is not null) return CommandResult.Fail("Schon getippt.");
+        if (c.Option < 0 || c.Option >= Round.GuessOptions.Count) return CommandResult.Fail("Diesen Auftrag gibt es nicht.");
+        g.Guess = c.Option;
+        if (Round.Guests.Where(x => !x.Admitted).All(x => x.Guess is not null)) Timeout();
+        return CommandResult.Success;
+    }
+
+    private CommandResult VoteGoal(VoteGoal c)
+    {
+        if (Round.Phase != RoundPhase.Review) return CommandResult.Fail("Ziele werden nach der Enthüllung bestätigt.");
+        if (Guest(c.GuestId) is null || c.GuestId == c.PlayerId) return CommandResult.Fail("Über eigene oder fremde Ziele nicht.");
+        Round.GoalVotes.RemoveAll(v => v.VoterId == c.PlayerId && v.GuestId == c.GuestId);
+        Round.GoalVotes.Add(new GoalVote(c.PlayerId, c.GuestId, c.Fulfilled));
+        return CommandResult.Success;
+    }
+
+    private CommandResult VoteComplaint(VoteComplaint c)
+    {
+        if (Round.Phase != RoundPhase.Review) return CommandResult.Fail("Beschwerde gibt es nach der Enthüllung.");
+        var g = Guest(c.PlayerId);
+        if (g is null || g.Admitted) return CommandResult.Fail("Nur abgewiesene Gäste beschweren sich.");
+        Round.Complaints[c.PlayerId] = c.Complain;
+        return CommandResult.Success;
+    }
+
+    private CommandResult VoteFavorite(VoteFavorite c)
+    {
+        if (Round.Phase != RoundPhase.Review) return CommandResult.Fail("Der Publikumsliebling wird am Ende gewählt.");
+        if (c.PlayerId == Round.BouncerId) return CommandResult.Fail("Der Türsteher stimmt nicht ab.");
+        if (Guest(c.GuestId) is null || c.GuestId == c.PlayerId) return CommandResult.Fail("Wähl einen anderen Gast.");
+        Round.FavoriteVotes[c.PlayerId] = c.GuestId;
+        return CommandResult.Success;
+    }
+
+    private CommandResult Report(ReportClubRule c)
+    {
+        if (Round.Phase is not (RoundPhase.LineUp or RoundPhase.Plea or RoundPhase.Verdict))
+            return CommandResult.Fail("Gemeldet wird, solange an der Tür geredet wird.");
+        bool inRound = c.TargetId == Round.BouncerId || Guest(c.TargetId) is not null;
+        if (!inRound || c.TargetId == c.PlayerId) return CommandResult.Fail("Wen meldest du?");
+        if (Round.Reports.Any(r => r.ReporterId == c.PlayerId && r.TargetId == c.TargetId))
+            return CommandResult.Fail("Schon gemeldet.");
+        Round.Reports.Add(new ClubReport(c.PlayerId, c.TargetId));
+        return CommandResult.Success;
+    }
+
+    // ---------- Ablauf ----------
+
+    private void StartRound(int index)
+    {
+        State.RoundIndex = index;
+        string bouncer = State.Bouncers[index];
+        string club = State.Clubs[index];
+        var act = NightPlan.ActOf(index, Rounds);
+        var guestIds = Shuffled(State.Players.Select(p => p.Id).Where(id => id != bouncer)).ToList();
+
+        var rolePool = _roles;
+        if (club == ZooClubId)
+        {
+            var animals = _decks.Roles.Where(r => r.HasTag("animal")).ToList();
+            if (animals.Count >= guestIds.Count) rolePool = new Deck<RoleCard>(animals, _random);
+        }
+        var roles = rolePool.DrawDistinct(guestIds.Count);
+        var excuses = _excuses.DrawDistinct(2 * guestIds.Count);
+        var goals = _goals.DrawDistinct(guestIds.Count);
+
+        var allowed = _decks.OrdersFor(club);
+        var fresh = allowed.Where(o => !_usedOrders.Contains(o.Id)).ToList();
+        var order = Pick(fresh.Count > 0 ? fresh : allowed);
+        _usedOrders.Add(order.Id);
+        var decoys = Shuffled(allowed.Where(o => o.Id != order.Id).Select(o => o.Id)).Take(2);
+
+        State.Round = new RoundState
+        {
+            Index = index,
+            Act = act,
+            ClubId = club,
+            BouncerId = bouncer,
+            OrderId = order.Id,
+            Queue = guestIds,
+            GuessOptions = Shuffled(decoys.Append(order.Id)).ToList(),
+            Guests = guestIds.Select((id, i) => new GuestState
+            {
+                PlayerId = id,
+                RoleId = roles[i].Id,
+                ExcuseOptions = new List<string> { excuses[2 * i].Id, excuses[2 * i + 1].Id },
+                GoalId = goals[i].Id,
+                ChaosId = act == Act.Afterhour ? _jokers.Draw().Id : null,
+            }).ToList(),
+        };
+        Enter(RoundPhase.Draft, PleaTiming.DraftSeconds);
+    }
+
+    private void NextPlea()
+    {
+        Guest(CurrentGuestId)!.PleaDone = true;
+        Round.Current++;
+        if (Round.Current < Round.Queue.Count) Enter(RoundPhase.Plea, PleaTiming.PleaSeconds(State.Players.Count));
+        else Enter(RoundPhase.Verdict, _settings.VerdictTimeoutSeconds);
+    }
+
+    private void Decide(IReadOnlyList<string> admitted)
+    {
+        foreach (var g in Round.Guests) g.Admitted = admitted.Contains(g.PlayerId);
+        var queueRoles = Round.Guests.Select(g => _roleById[g.RoleId]).ToList();
+        var admittedRoles = Round.Guests.Where(g => g.Admitted).Select(g => _roleById[g.RoleId]).ToList();
+        Round.OrderOutcome = OrderCheck.Evaluate(Order, queueRoles, admittedRoles);
+        Enter(RoundPhase.Stamp, PleaTiming.VerdictSeconds);
+    }
+
+    private void Finish()
+    {
+        var result = RoundScoring.Score(Round, Order, State.Players.Select(p => p.Id));
+        foreach (var p in State.Players) p.Score += result.Points[p.Id];
+        State.Results.Add(new Dictionary<string, int>(result.Points));
+        Round.Fired = result.Fired;
+        if (result.Fired) Player(Round.BouncerId).VestRound = Round.Index + 1;
+
+        if (Round.Index + 1 < Rounds)
+        {
+            StartRound(Round.Index + 1);
+            return;
+        }
+        Enter(RoundPhase.Done, 0);
+        int best = State.Players.Max(p => p.Score);
+        State.Vips = State.Players.Where(p => p.Score == best).Select(p => p.Id).ToList();
+        State.Finished = true;
+    }
+
+    private void Enter(RoundPhase phase, double seconds)
+    {
+        Round.Phase = phase;
+        Round.Remaining = seconds;
+    }
+
+    // ---------- Hilfen ----------
+
+    private int AdmitCount => Math.Min(PleaTiming.Admitted(State.Players.Count), Round.Guests.Count);
+    private string CurrentGuestId => Round.Queue[Math.Min(Round.Current, Round.Queue.Count - 1)];
+    private bool Waiting(int queueIndex) =>
+        queueIndex >= 0 && !(Round.Phase == RoundPhase.Plea && queueIndex <= Round.Current);
+
+    private GuestState? Guest(string playerId) => Round.Guests.FirstOrDefault(g => g.PlayerId == playerId);
+    private PlayerState Player(string id) => State.Players.First(p => p.Id == id);
+
+    private void Touch()
+    {
+        State.Version++;
+        Changed?.Invoke(State);
+    }
+
+    private CommandResult Do(Action action)
+    {
+        action();
+        return CommandResult.Success;
+    }
+
+    private List<string> ClubRotation(int rounds)
+    {
+        var ids = _settings.ClubIds.Count > 0
+            ? _settings.ClubIds.ToList()
+            : _decks.Clubs.Where(c => c.Prototype).Select(c => c.Id).ToList();
+        if (ids.Count == 0) ids = _decks.Clubs.Select(c => c.Id).ToList();
+        foreach (var id in ids.Where(id => _decks.Clubs.All(c => c.Id != id)))
+            throw new ArgumentException($"Club {id} unbekannt");
+        var order = Shuffled(ids).ToList();
+        if (_settings.StartClubId is { } start && order.Remove(start)) order.Insert(0, start);
+        return Enumerable.Range(0, rounds).Select(i => order[i % order.Count]).ToList();
+    }
+
+    private T Pick<T>(IReadOnlyList<T> list) => list[_random.Next(list.Count)];
+
+    private List<T> Shuffled<T>(IEnumerable<T> items)
+    {
+        var list = items.ToList();
+        for (int i = list.Count - 1; i > 0; i--)
+        {
+            int j = _random.Next(i + 1);
+            (list[i], list[j]) = (list[j], list[i]);
+        }
+        return list;
+    }
+}

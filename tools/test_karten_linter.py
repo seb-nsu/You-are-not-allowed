@@ -1,0 +1,97 @@
+"""Tests für tools/karten_linter.py: python3 -m unittest discover -s tools -p "test_*.py"."""
+from __future__ import annotations
+
+import contextlib
+import io
+import json
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import karten_linter  # noqa: E402
+
+
+class KartenLinterTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = Path(tempfile.mkdtemp())
+        shutil.copytree(karten_linter.DATA, self.tmp / "data")
+        self.data = self.tmp / "data"
+
+    def tearDown(self) -> None:
+        shutil.rmtree(self.tmp)
+
+    def aendere(self, datei: str, aenderung) -> None:
+        pfad = self.data / datei
+        daten = json.loads(pfad.read_text(encoding="utf-8"))
+        aenderung(daten)
+        pfad.write_text(json.dumps(daten, ensure_ascii=False), encoding="utf-8")
+
+    def main(self, *args: str) -> int:
+        # Ausgabe schlucken: die absichtlich kaputten Daten sollen im Testlog nicht wie ein echter Fehler aussehen
+        with contextlib.redirect_stdout(io.StringIO()):
+            return karten_linter.main(["--data", str(self.data), *args])
+
+    def fehler(self) -> list[str]:
+        return karten_linter.linte(self.data)[0].fehler
+
+    def warnungen(self) -> list[str]:
+        return karten_linter.linte(self.data)[0].warnungen
+
+    def test_startdeck_ohne_fehler(self) -> None:
+        self.assertEqual([], self.fehler())
+        self.assertEqual(0, self.main())
+
+    def test_doppelte_id_ist_fehler(self) -> None:
+        self.aendere("decks/roles.json", lambda d: d["cards"].append(dict(d["cards"][0], text={"de": "Neu", "en": "New"})))
+        self.assertTrue(any("doppelte ID" in f for f in self.fehler()))
+        self.assertEqual(1, self.main())
+
+    def test_doppelter_text_ist_fehler(self) -> None:
+        self.aendere("decks/roles.json", lambda d: d["cards"].append(dict(d["cards"][0], id="role.copy")))
+        self.assertTrue(any("gleicher Text" in f for f in self.fehler()))
+
+    def test_zu_langer_text_ist_fehler(self) -> None:
+        self.aendere("decks/secret_goals.json", lambda d: d["cards"][0]["text"].update(de="Sag " + "sehr " * 30 + "viel."))
+        self.assertTrue(any("Kartenbox" in f for f in self.fehler()))
+
+    def test_fehlende_sprache_und_stichworte(self) -> None:
+        def kaputt(d):
+            del d["cards"][0]["text"]["en"]
+            d["cards"][1]["emergency"]["de"] = ["nur eins"]
+        self.aendere("decks/excuses.json", kaputt)
+        f = self.fehler()
+        self.assertTrue(any("text.en" in x for x in f))
+        self.assertTrue(any("genau 3" in x for x in f))
+
+    def test_unbekanntes_tag_und_club_ohne_auftrag(self) -> None:
+        self.aendere("decks/roles.json", lambda d: d["cards"][0]["tags"].append("glitzer"))
+        self.aendere("clubs/clubs.json", lambda d: d["clubs"][0].update(excludes_order_tags=list(json.loads((self.data / "decks/tags.json").read_text(encoding="utf-8"))["order_tags"])))
+        self.aendere("decks/bouncer_orders.json", lambda d: [k.update(tags=["address_du"]) for k in d["cards"]])
+        f = self.fehler()
+        self.assertTrue(any("glitzer" in x for x in f))
+        self.assertTrue(any("kein Türsteher-Auftrag" in x for x in f))
+
+    def test_deutsche_anfuehrungszeichen(self) -> None:
+        self.aendere("decks/secret_goals.json", lambda d: d["cards"][0]["text"].update(de='Sag "Karotte".'))
+        self.assertTrue(any("gerade Anführungszeichen" in f for f in self.fehler()))
+
+    def test_stil_und_marken_sind_warnungen(self) -> None:
+        self.aendere("decks/roles.json", lambda d: d["cards"][0]["text"].update(
+            de="Pinguin – mit Nutella", en="Penguin, a vibrant testament"))
+        w = self.warnungen()
+        self.assertTrue(any("Gedankenstrich" in x for x in w))
+        self.assertTrue(any("Nutella" in x for x in w))
+        self.assertTrue(any("KI-Markerwort" in x for x in w))
+        self.assertEqual([], self.fehler())
+        self.assertEqual(1, self.main("--strict"))
+
+    def test_kaputtes_json(self) -> None:
+        (self.data / "decks/jokers.json").write_text("{", encoding="utf-8")
+        self.assertTrue(any("kein gültiges JSON" in f for f in self.fehler()))
+
+
+if __name__ == "__main__":
+    unittest.main()

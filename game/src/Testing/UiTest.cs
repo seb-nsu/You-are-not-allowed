@@ -1,0 +1,111 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using KommstHierNichtRein.Core.Round;
+
+namespace KommstHierNichtRein.Testing;
+
+/// <summary>
+/// UI-Test: spielt eine ganze Partie gegen Bots nur über die Knöpfe der Oberfläche (Zeitraffer). Prüft, dass jede
+/// Phase einen passenden Knopf anbietet und die Partie bis zur Siegerehrung kommt. Endet mit „UI-TEST OK“.
+/// <c>--shots=ordner</c> speichert dazu ein Bild je Phase (braucht Renderer, siehe <see cref="ScreenshotTest"/>).
+/// </summary>
+public partial class UiTest : Node
+{
+    private const double TimeoutSeconds = 240;
+    private const double PressEvery = 0.15;
+
+    private static readonly string[] Priority =
+    {
+        "excuse_0", "play_joker", "bet_in", "end_plea", "admit_", "verdict", "guess_0", "goal_yes_", "favorite_", "next",
+    };
+
+    private readonly string? _shots;
+    private readonly Dictionary<string, int> _pressed = new();
+    private readonly HashSet<string> _shotPhases = new();
+    private double _elapsed, _sincePress;
+    private string _shotKey = "";
+    private int _shotDelay;
+
+    public UiTest(string? shots) => _shots = shots;
+
+    public UiTest() : this(null) { }
+
+    public override void _Ready()
+    {
+        var match = Boot.Game.Current?.LocalMatch;
+        if (match is null) { Finish("keine Partie gestartet"); return; }
+        match.TimeScale = 4;
+        match.BotDelay = 1;
+    }
+
+    public override void _Process(double delta)
+    {
+        var game = Boot.Game.Current!;
+        var match = game.LocalMatch;
+        if (match?.View is null) return;
+        _elapsed += delta;
+        _sincePress += delta;
+        if (_elapsed > TimeoutSeconds) { Finish($"Zeitlimit in Runde {match.View.Round.Index + 1}, Phase {match.View.Round.Phase}"); return; }
+
+        if (_shots is not null)
+        {
+            // Bild erst ein paar Bilder nach dem Phasenwechsel, damit Oberfläche und Straße nachgezogen haben.
+            string key = match.View.Finished ? "done" : match.View.Round.Phase.ToString().ToLowerInvariant();
+            if (key != _shotKey) { _shotKey = key; _shotDelay = 12; }
+            if (--_shotDelay == 0 && _shotPhases.Add(key))
+            {
+                DirAccess.MakeDirRecursiveAbsolute(_shots);
+                GetViewport().GetTexture().GetImage().SavePng($"{_shots}/{_shotPhases.Count:00}-{key}.png");
+            }
+            if (match.View.Finished && !_shotPhases.Contains("done")) return;
+        }
+
+        if (match.View.Finished)
+        {
+            // Raten und Wetten hängen davon ab, wie die Bots urteilen; das Urteil nur, wenn du Türsteher warst.
+            var required = new List<string> { "excuse_0", "end_plea", "goal_yes_", "next" };
+            if (match.View.Bouncers.Contains(Match.LocalMatch.LocalId)) required.Add("verdict");
+            var missing = required.Where(a => !_pressed.Keys.Any(k => k.StartsWith(a))).ToList();
+            if (missing.Count > 0) { Finish("nie gedrückt: " + string.Join(", ", missing)); return; }
+            if (match.LastError is { } err) GD.Print("Letzte Meldung: " + err);
+            GD.Print($"UI-TEST OK ({match.Players} Spieler, {match.View.Bouncers.Count} Runden, {_pressed.Values.Sum()} Klicks, VIP {string.Join(", ", match.View.Vips)})");
+            GetTree().Quit(0);
+            return;
+        }
+        if (_sincePress < PressEvery) return;
+
+        var all = Buttons(game.Hud!).Where(b => b.IsVisibleInTree()).ToList();
+        var buttons = all.Where(b => !b.Disabled).ToList();
+        foreach (var prefix in Priority)
+        {
+            var button = buttons.FirstOrDefault(b => ((string)b.GetMeta("action")).StartsWith(prefix) && !(b is CheckBox c && c.ButtonPressed));
+            if (button is null) continue;
+            if (prefix == "favorite_" && all.Any(b => ((string)b.GetMeta("action")).StartsWith("favorite_") && b.Disabled)) continue;
+            if (prefix == "admit_" && buttons.OfType<CheckBox>().Count(c => c.ButtonPressed) >= (match.Players <= 4 ? 1 : 2)) continue;
+            string action = (string)button.GetMeta("action");
+            _pressed[action] = _pressed.GetValueOrDefault(action) + 1;
+            if (button is CheckBox box) box.ButtonPressed = true;
+            else button.EmitSignal(BaseButton.SignalName.Pressed);
+            _sincePress = 0;
+            return;
+        }
+    }
+
+    private static IEnumerable<BaseButton> Buttons(Node node)
+    {
+        foreach (var child in node.GetChildren())
+        {
+            if (child is BaseButton b && b.HasMeta("action")) yield return b;
+            foreach (var inner in Buttons(child)) yield return inner;
+        }
+    }
+
+    private void Finish(string reason)
+    {
+        GD.PrintErr(reason);
+        GD.Print("UI-TEST FEHLER");
+        GetTree().Quit(1);
+    }
+}

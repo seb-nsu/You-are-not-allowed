@@ -1,0 +1,80 @@
+keys,de,en
+GAME_TITLE,Kommst hier nicht rein,You Are Not Allowed
+VERDICT_IN,DU KOMMST REIN,YOU'RE IN
+VERDICT_OUT,KOMMST HIER NICHT REIN,YOU ARE NOT ALLOWED
+PLAYER_YOU,Du,You
+HUD_TOP,Runde {0}/{1} · {2} · {3}: {4} · {5},Round {0}/{1} · {2} · {3}: {4} · {5}
+ACT_WARMUP,Warm-up 22:00,Warm-up 10 pm
+ACT_PEAKTIME,"Peak-Time 01:00, Megafon, Punkte doppelt","Peak time 1 am, megaphone, double points"
+ACT_AFTERHOUR,Afterhour 04:00,Afterhour 4 am
+PHASE_DRAFT,Karten,Cards
+PHASE_LINEUP,Aufstellung,Line-up
+PHASE_PLEA,Plädoyer,Pitch
+PHASE_VERDICT,Urteil,Verdict
+PHASE_STAMP,Urteil,Verdict
+PHASE_GUESS,Auftrag raten,Guess the orders
+PHASE_REVIEW,Abrechnung,Reckoning
+PHASE_DONE,Siegerehrung,Awards
+HUD_YOUR_CARDS,Deine Karten,Your cards
+HUD_YOU_ARE_BOUNCER,Du stehst an der Tür.,You're on the door.
+HUD_BAN,Bann:,Ban:
+HUD_DUTY,Pflicht:,Must:
+HUD_ROLE,Rolle:,Role:
+HUD_EXCUSE,Ausrede:,Excuse:
+HUD_GOAL,Geheimziel:,Secret goal:
+HUD_JOKER,Joker:,Joker:
+HUD_CHAOS,Chaos-Karte:,Chaos card:
+HUD_PLAY_CARD,Zünden,Play it
+HUD_RAID,Razzia! Eine Regel lautet:,Raid! One rule says:
+HUD_VIP,VIP der Nacht: {0},VIP of the night: {0}
+HUD_PICK_EXCUSE,Such dir deine Ausrede aus.,Pick your excuse.
+HUD_QUEUE,Schlange:,Queue:
+HUD_AT_DOOR,{0} steht an der Tür.,{0} is at the door.
+HUD_END_PLEA,Fertig,Done
+HUD_BET_IN,Kommt rein,Gets in
+HUD_BET_OUT,Fliegt raus,Gets bounced
+HUD_ADMIT,Wen lässt du rein? Genau {0}.,Who gets in? Exactly {0}.
+HUD_VERDICT,Urteil fällen,Pass judgement
+HUD_WAIT_VERDICT,Der Türsteher überlegt …,The bouncer is thinking …
+HUD_GOT_IN,kommen rein.,get in.
+HUD_GUESS,Was war sein Auftrag?,What were the bouncer's orders?
+HUD_WAIT_GUESS,Die Abgewiesenen raten …,The rejected guests are guessing …
+HUD_ORDER_WAS,Der Auftrag war:,The orders were:
+HUD_YES,Geschafft,Done it
+HUD_NO,Nicht geschafft,Didn't
+HUD_FAVORITE,Liebling,Favourite
+HUD_COMPLAIN,Beschwerde einlegen,File a complaint
+HUD_COMPLAINED,Beschwerde zurückziehen,Withdraw complaint
+HUD_NEXT,Weiter,Next
+HUD_SCORES,Punkte,Points
+HUD_REPORT,Petzen,Snitch
+HUD_LAST_ROUND,Letzte Runde,Last round
+HUD_TAG_BOUNCER,(Tür),(door)
+HUD_TAG_VEST,(Praktikant),(intern)
+LOBBY_TITLE,Lobby,Lobby
+LOBBY_ID,Lobby-ID,Lobby ID
+LOBBY_COPY_ID,ID kopieren,Copy ID
+LOBBY_INVITE,Freunde einladen,Invite friends
+LOBBY_ADD_BOT,Bot dazu,Add bot
+LOBBY_START,Starten,Start
+LOBBY_TOO_FEW,Mindestens {0} Spieler. Lade Freunde ein oder hol Bots dazu.,At least {0} players. Invite friends or add bots.
+LOBBY_WAITING_HOST,Warte auf den Host …,Waiting for the host …
+LOBBY_HOST_STARTS,Der Host startet die Partie.,The host starts the match.
+STEAM_UNAVAILABLE,Steam nicht verfügbar,Steam unavailable
+STEAM_WAIT_INVITE,Warte auf eine Einladung im Steam-Overlay …,Waiting for an invite in the Steam overlay …
+VOICE_NO_STEAM,Kein Steam: Der Echo-Test braucht den laufenden Steam-Client.,No Steam: the echo test needs the Steam client running.
+VOICE_ECHO,"Echo-Test: Sprich ins Mikro, du hörst dich selbst. Kopfhörer auf!","Echo test: speak into the mic, you hear yourself. Wear headphones!"
+VOICE_ECHO_MEGAPHONE,"Echo-Test mit Megafon: Sprich ins Mikro. Kopfhörer auf!","Echo test with megaphone: speak into the mic. Wear headphones!"
+VOICE_PTT_TOGGLE,Push-to-Talk ({0}),Push-to-talk ({0})
+VOICE_PTT_TOOLTIP,"Aus: Mikro offen, leise Geräusche bleiben stumm. An: Nur sprechen, solange die Taste gehalten wird.","Off: mic open, quiet noises stay muted. On: you only talk while holding the key."
+VOICE_PTT_HINT,{0} halten zum Sprechen,Hold {0} to talk
+VOICE_PTT_LIVE,Mikro an,Mic on
+CLUB_WORDS,{0}/{1} Wörter,{0}/{1} words
+CLUB_SNITCHED,Gepetzt!,Snitched!
+TIMELINE_STATE,Runde {0}/{1} · {2},Round {0}/{1} · {2}
+TIMELINE_VERDICT,Urteil von {0},{0}'s verdict
+TIMELINE_REVEAL,Auftrag enthüllt,Order revealed
+TIMELINE_CARD,{0} zündet eine Karte,{0} plays a card
+TIMELINE_SNITCH,{0} wurde gepetzt,{0} got snitched on
+TIMELINE_VIP,VIP: {0},VIP: {0}
+TIMELINE_PLAYERS,Spieler,Players
