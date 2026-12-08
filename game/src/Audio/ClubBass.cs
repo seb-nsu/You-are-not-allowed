@@ -33,7 +33,7 @@ public partial class ClubBass : AudioStreamPlayer
     /// <summary>Club, dessen Musik gerade läuft; leer, solange noch kein Club gesetzt ist.</summary>
     public string ClubId { get; private set; } = "";
     /// <summary>true, solange der Platzhalter-Synth statt eines Musik-Loops läuft.</summary>
-    public bool IsSynth => _playback is not null;
+    public bool IsSynth => Stream is AudioStreamGenerator;
 
     /// <summary>Pfad des Loops für einen Club, z. B. <c>club.techno_bunker</c> → <c>club_techno_bunker.ogg</c>.</summary>
     public static string MusicPath(string clubId) => MusicDir + clubId.Replace('.', '_') + ".ogg";

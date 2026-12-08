@@ -16,6 +16,21 @@ public class ClubMusicTest
     }
 
     [TestCase]
+    public void SetClub_JederClub_HatEigenenLoop()
+    {
+        var json = Godot.Json.ParseString(Godot.FileAccess.GetFileAsString("res://data/clubs/clubs.json")).AsGodotDictionary();
+        foreach (var club in json["clubs"].AsGodotArray())
+        {
+            string id = club.AsGodotDictionary()["id"].AsString();
+            var bass = AutoFree(new ClubBass())!;
+            bass._Ready();
+            bass.SetClub(id);
+            AssertThat(bass.IsSynth).OverrideFailureMessage(id + " hat keinen Loop").IsFalse();
+            AssertThat(((Godot.AudioStreamOggVorbis)bass.Stream).Loop).IsTrue();
+        }
+    }
+
+    [TestCase]
     public void SetClub_OhneLoop_BleibtBeimSynth()
     {
         // Vorbereiten
