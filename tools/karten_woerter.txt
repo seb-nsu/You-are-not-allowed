@@ -12,6 +12,8 @@ Beat
 Bedank
 Bello
 benutz
+Benutz
+Beschreib
 Bingo
 Bingo-Königin
 Braunwerden
@@ -55,6 +57,7 @@ Inlinern
 Junggesellinnenabschied
 Karomütze
 kenn
+Lad
 Laufrad-Startup
 Leibwächterin
 Lidstrich
@@ -72,6 +75,7 @@ Move
 Navi
 nehm
 Nerd
+Nies
 nuscheln
 Over
 Parfümeurin
@@ -79,6 +83,7 @@ Partygast
 Partyhut
 Partyplanerin
 Pfannenwender
+Pfeif
 Pizzabote
 Pizzabäcker
 Pizzastück
