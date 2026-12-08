@@ -138,6 +138,7 @@ public partial class ClubStreet : Node3D
         _insideGlow.LightColor = primary;
         bool english = TranslationServer.GetLocale().StartsWith("en");
         Sign.Apply(Look, english ? Look.Sign.En : Look.Sign.De);
+        Bass.SetClub(clubId);
     }
 
     /// <summary>
