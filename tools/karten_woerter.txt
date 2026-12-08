@@ -1,6 +1,7 @@
 # Vor dem Eintragen prüfen, ob das Wort wirklich so geschrieben wird (Duden).
 # Wörter, die Hunspell (de_DE) nicht kennt, die auf Karten aber richtig sind. Eins pro Zeile.
 Aerobic-Trainerin
+Aszendent
 aufbehalten
 Barista
 Bassline
@@ -12,6 +13,7 @@ Bingo
 Braunwerden
 Date
 Deko
+Discoball
 Discofox
 Discokugel
 DJ
@@ -20,13 +22,17 @@ Follower
 Frisurennotfall
 Haupt-DJ
 heimläuft
+hergeführt
 Hicks
 Hörnerhelm
 Influencer
 Influencerin
 Inlinern
+kenn
+Lidstrich
 Lutscher
 Mikro
+mitzählen
 Monokel
 Move
 nuscheln
@@ -34,6 +40,8 @@ Over
 Partygast
 Pfannenwender
 Pizzabote
+Playlist
+Plüschfrosch
 poste
 Propellermütze
 Pssst
@@ -44,14 +52,18 @@ Raumstation-Lounge
 rausgefallen
 reingelaufen
 reingeschoben
+reingestellt
+reingeweht
 rum
 schmeck
 Schnulzensänger
 seh
 Sorg
+Spatzi
 spür
 Tiefenentspannter
 Triangel
+Uroma
 USB-Stick
 vieren
 VIP
