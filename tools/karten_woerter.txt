@@ -11,8 +11,8 @@ Bassline
 Beat
 Bedank
 Bello
-benutz
 Benutz
+benutz
 Beschreib
 Bingo
 Bingo-Königin
@@ -110,10 +110,12 @@ reingeschoben
 reingestellt
 reingeweht
 reingeworfen
+reinschaffen
 rum
 runterfällt
 runtergekommen
 Schafspelz
+schickste
 schmeck
 Schnulzensänger
 Schäfchenzählen
@@ -132,6 +134,7 @@ tausch
 Teichführung
 Thermoskanne
 Tiefenentspannter
+tierfreier
 Triangel
 Unschuldsblick
 Uroma
