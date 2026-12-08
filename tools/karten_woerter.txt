@@ -1,6 +1,7 @@
 # Vor dem Eintragen prüfen, ob das Wort wirklich so geschrieben wird (Duden).
 # Wörter, die Hunspell (de_DE) nicht kennt, die auf Karten aber richtig sind. Eins pro Zeile.
 Aerobic-Trainerin
+Aszendent
 aufbehalten
 aushilft
 Babyfon
@@ -19,6 +20,7 @@ Cosplayer
 Cowgirl
 Date
 Deko
+Discoball
 Discofox
 Discokugel
 DJ
@@ -32,6 +34,7 @@ geschorenes
 Gourmetküche
 Haupt-DJ
 heimläuft
+hergeführt
 Hicks
 hinwollte
 Hipster
@@ -41,13 +44,16 @@ Influencerin
 Inlinern
 Junggesellinnenabschied
 Karomütze
+kenn
 Laufrad-Startup
 Leibwächterin
+Lidstrich
 Linedance
 Lolli
 Lutscher
 Matrosin
 Mikro
+mitzählen
 Model
 Monokel
 Move
@@ -61,6 +67,8 @@ Pfannenwender
 Pizzabote
 Pizzabäcker
 Pizzastück
+Playlist
+Plüschfrosch
 poste
 Propellermütze
 Pssst
@@ -74,6 +82,8 @@ rausgefallen
 rausgeht
 reingelaufen
 reingeschoben
+reingestellt
+reingeweht
 rum
 Schafspelz
 schmeck
@@ -84,6 +94,7 @@ Selfiestick
 Shot-Verkäuferin
 Smoothie
 Sorg
+Spatzi
 spür
 Starallüren
 Sternenbrille
@@ -92,6 +103,7 @@ Teichführung
 Tiefenentspannter
 Triangel
 Unschuldsblick
+Uroma
 Uropa
 USB-Stick
 vieren
