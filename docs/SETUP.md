@@ -32,7 +32,7 @@ Das Projekt liegt unter `E:\Claude\Spiele-Basis\projekte\you-are-not-allowed\`, 
 4. Godot starten → Importieren → `...\you-are-not-allowed\game\project.godot`, einmal **Build**, dann **F5**. In der Konsole steht `Kommst hier nicht rein startet. Godot 4.7.2 …`.
 5. Tests: `powershell -ExecutionPolicy Bypass -File tools\test.ps1`, Spieltests: `tools\spieltests.ps1`.
 
-**Addons:** godot-ai 4.4.2, GdUnit4 6.2.3 und Aseprite Wizard 9.8.0 liegen in `game/addons/`, kopiert aus `projekte/_vorlage-dotnet/addons/` (gleiche Versionen wie in `werkzeuge\godot-addons\`). Nach einem Update der globalen godot-ai-Fassung das Addon hier ersetzen, die Versionen müssen gleich sein. Im Export sind alle drei ausgeschlossen (`export_presets.cfg`).
+**Addons:** godot-ai 4.5.3 (seit 09.12.2026, direkt aus `werkzeuge\godot-addons\godot-ai-4.5.3\`), GdUnit4 6.2.3 und Aseprite Wizard 9.8.0 liegen in `game/addons/`, ursprünglich kopiert aus `projekte/_vorlage-dotnet/addons/` (gleiche Versionen wie in `werkzeuge\godot-addons\`). Nach einem Update der globalen godot-ai-Fassung das Addon hier ersetzen, die Versionen müssen gleich sein. Im Export sind alle drei ausgeschlossen (`export_presets.cfg`).
 
 **Wichtig bei frischem Klon:** vor dem Smoke-Test einmal `dotnet build game/KommstHierNichtRein.sln` (oder im Editor „Build“). Ohne gebaute C#-Assembly läuft kein Testskript.
 
