@@ -92,7 +92,7 @@ Kurzantwort auf Sebastians Frage: **Fast alles ist schon da.** Die Spiele-Basis 
 | Baustein | Quelle in der Spiele-Basis | Für dieses Spiel |
 | :--- | :--- | :--- |
 | Projektgerüst (`project.godot` mit Jolt, `.csproj`, `.sln`, `.gitattributes` mit LFS, `.gitignore`, `.godot-version` = `4.7.2-stable-mono`) | `projekte/_vorlage-dotnet` | 1:1 kopieren, Namen anpassen (siehe 4) |
-| Addons godot-ai 4.4.2, GdUnit4 6.2.3, Aseprite Wizard 9.8.0 | Vorlage `addons/` | übernehmen; godot-ai muss gleiche Version wie global haben |
+| Addons godot-ai 4.5.3 (seit 09.12.2026), GdUnit4 6.2.3, Aseprite Wizard 9.8.0 | Vorlage `addons/` | übernehmen; godot-ai muss gleiche Version wie global haben |
 | `.claude/rules/` (Shader, Szenendateien, Tests) | Vorlage | übernehmen |
 | CI-Workflow `ci.yml`, `tools/setup-cloud.sh` | Vorlage (Muster aus Two) | übernehmen, `SPIEL` anpassen; zusätzlich Job „Karten-Linter“ und „Chaos-Bot“ |
 | **Trennung `core/` (enginefrei, xUnit) und `game/src/` (Godot)** | Two | übernehmen: Runden-Logik, Karten, Punkte, Host-Nachfolge sind reine Logik und ohne Engine testbar |
