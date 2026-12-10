@@ -149,6 +149,7 @@ Vier Bots sind Tiere (für den Zoo), die übrigen decken weitere Tags ab (Senior
 - **Hinweis-Sprüche** kommen in Paaren: Zu jedem Ärger-Hinweis gibt es einen Stammgast-Hinweis mit gleichem Aufbau, der nur an einer Stelle kippt. Beispiel: „Ich hab nur eine ganz kleine Wunderkerze dabei. Für drinnen.“ gegen „Ich hab nur eine ganz kleine Karte dabei. Für den DJ.“
 - **Ärger-Motive** sind für alle Figuren dieselben sechs, damit erfahrene Spieler sie lernen können: **Feuer und Funken**, **etwas verschütten oder kippen**, **ein Tier oder Lebewesen mitbringen**, **eine alte Rechnung begleichen**, **etwas mitnehmen, das nicht ihm gehört**, **Lautstärke**. Stammgast-Hinweise zeigen Rücksicht, Ordnung, Bekanntschaft mit dem Personal oder Ruhe.
 - Hinweise sollen auffallen, wenn man zuhört, aber nicht schreien. Ob sie zu leicht oder zu schwer sind, klärt der Duell-Test (D.5).
+- **Gegen Auswendiglernen:** 6 Hinweis-Paare und 3 Nachhak-Paare pro Bot, und pro Prüfung sind nur 2 der 6 Hinweis-Paare im Spiel. Wer einen Satz schon kennt, hat einen Vorteil; wer zuhört, erkennt die Motive auch in neuen Sätzen.
 
 ### 6.3 Ablauf eines Bot-Plädoyers
 
@@ -156,11 +157,11 @@ Der Host stellt das Plädoyer beim Draft zusammen (deterministisch aus dem Seed)
 
 | Schritt | Spruchart (`slot`) | Auswahl | Pause danach |
 | :--- | :--- | :--- | :--- |
-| 1 | `greet` (in der Zweitbegegnung `again`, im Seniorentanztee `greet_formal`) | 1 aus 2 | 0,6 s |
-| 2 | `excuse` | 1 aus 2 | 0,8 s |
-| 3 | `tell` | 1 aus 2 passend zum Ruf | 0,8 s |
-| auf Knopfdruck | `probe` (Nachhaken) | der eine passend zum Ruf | 0,8 s |
-| auf Sprache des Türstehers | `react` | der nächste noch ungespielte, höchstens 2 | 0,6 s |
+| 1 | `greet` (in der Zweitbegegnung `again`, im Seniorentanztee `greet_formal`) | 1 aus 3 | 0,6 s |
+| 2 | `excuse` | 1 aus 4 | 0,8 s |
+| 3 | `tell` | Der Bot hat 6 Hinweis-Paare. Pro Prüfung zieht der Host je Bot 2 davon; pro Plädoyer spielt er aus einem dieser beiden Paare die Hälfte, die zum Ruf passt | 0,8 s |
+| auf Knopfdruck | `probe` (Nachhaken) | 1 aus 3 Nachhak-Paaren, die zum Ruf passende Hälfte | 0,8 s |
+| auf Sprache des Türstehers | `react` | zufällig aus 5, ohne Wiederholung im selben Plädoyer, höchstens 2 | 0,6 s |
 | nach dem Urteil | `admitted` bzw. `rejected` | fest | – |
 
 - Spricht der Türsteher, während ein Bot spricht, spricht der Bot zu Ende und antwortet danach mit `react`.

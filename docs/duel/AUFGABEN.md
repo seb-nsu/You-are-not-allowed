@@ -25,7 +25,7 @@ D.5 kann vor jeder Zeile Spielcode laufen. Was der Test ändert, landet über D.
 | D.1 | Sprüche der acht Bots überarbeiten und freigeben ([SPRUECHE.md](SPRUECHE.md)); Figuren streichen oder tauschen ist erlaubt | **S**, **C** Entwurf (erledigt 10.12.2026) | – | jetzt |
 | D.2 | Englische Sprüche von einem Muttersprachler gegenlesen lassen (Humor anpassen, nicht nur übersetzen) | **S + E** | Muttersprachler EN, wie Umsetzungsplan 5.2 | nach D.1 |
 | D.3 | Namen des Modus festlegen: DE „Stammgast-Prüfung“, EN Vorschlag „Regulars' Exam“ | **S** | – | vor D.22 |
-| D.4 | Platzhalter-Stimmen für alle 272 Sprüche mit Fish Audio erzeugen (Stimmdesign nach den Prompts in SPRUECHE.md), als Ogg nach den Vorgaben in [DATENFORMAT.md, 3](DATENFORMAT.md#3-audiodateien), Ablage zuerst in `/mnt/project-files/duel/platzhalter/`, nicht im Repo | **C**, **S** gibt die Kosten frei | Fish-Audio-Guthaben (vorher mit `get_credit_balance` prüfen und Kosten nennen) | nach D.1 |
+| D.4 | Platzhalter-Stimmen für alle 560 Aufnahmen (280 Sprüche in 2 Sprachen) mit Fish Audio erzeugen (Stimmdesign nach den Prompts in SPRUECHE.md), als Ogg nach den Vorgaben in [DATENFORMAT.md, 3](DATENFORMAT.md#3-audiodateien), Ablage zuerst in `/mnt/project-files/duel/platzhalter/`, nicht im Repo | **C**, **S** gibt die Kosten frei | Fish-Audio-Guthaben (vorher mit `get_credit_balance` prüfen und Kosten nennen) | nach D.1 |
 | D.5 | **Duell-Test** zu zweit über Discord, ohne Spiel: Claude baut eine kleine Testseite (HTML wie `papiertest/karten.html`) mit Bot-Ziehung, Ruf, Gerücht, Nachhaken-Knopf und den Platzhalter-Stimmen; Karten wie im Papier-Test. Mindestens 3 Prüfungen, Arbeitsannahmen A1–A8 (Spezifikation 12) beobachten | **C** Testseite und Beobachtungsbogen, **S + E** Test | 1 Mitspieler, Discord | nach D.4 |
 | D.6 | Ergebnisse aus D.5 einarbeiten: Zahlen in `duel.json`, Spezifikation und Sprüche anpassen | **C**, **S** entscheidet | Testbericht | nach D.5 |
 
@@ -76,5 +76,5 @@ D.5 kann vor jeder Zeile Spielcode laufen. Was der Test ändert, landet über D.
 | D.1–D.6 Vorbereitung | 1 Woche, getaktet durch Sebastians Textarbeit und den Testabend |
 | D.7–D.14 Daten und Kern | 1 Woche |
 | D.15–D.19 Spiel | 1,5 Wochen |
-| D.20 Aufnahmen | hängt an Sprechern; mit KI-Stimmen 1 Tag, mit Menschen 2–3 Abende pro Sprache |
+| D.20 Aufnahmen | hängt an Sprechern; etwa 28 Minuten Audio. Mit KI-Stimmen 1–2 Tage, mit Menschen ein Abend pro Figur und Sprache |
 | D.21–D.22 | wenige Tage |

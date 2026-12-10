@@ -15,7 +15,7 @@ Alles, was das Duell an Daten braucht, mit Feldern, Beispielen und Prüfregeln f
 | `game/data/decks/tags.json` | geändert | neuer Abschnitt `speech_tags` und `measures` |
 | `game/data/decks/bouncer_orders.json` | geändert | Gruppen-Regeln bekommen `speech_tag` bzw. `measure`, wo das geht |
 | `game/data/decks/secret_goals.json` | geändert | `"duel": false` an zwei Zielen |
-| `game/assets/audio/duel/<bot>/<sprache>/<spruch>.ogg` | neu | 272 Aufnahmen |
+| `game/assets/audio/duel/<bot>/<sprache>/<spruch>.ogg` | neu | 560 Aufnahmen |
 | `game/locale/texts.csv` | geändert | Schlüssel `DUEL_…` |
 
 `bots.json` wird die Quelle für die Sprüche. Sobald es sie gibt (D.7), ist [SPRUECHE.md](SPRUECHE.md) nur noch Lese- und Aufnahmefassung und wird aus der JSON-Datei erzeugt (`tools/karten_tabelle.py` bekommt dafür einen Modus `--bots`).
@@ -68,7 +68,7 @@ Alles, was das Duell an Daten braucht, mit Feldern, Beispielen und Prüfregeln f
 | `lines[].id` | ja | eindeutig im Bot; zugleich Dateiname der Aufnahme |
 | `lines[].slot` | ja | `greet`, `greet_formal`, `again`, `excuse`, `tell`, `probe`, `react`, `admitted`, `rejected`, `over` |
 | `lines[].trait` | bei `tell` und `probe` | `trouble` oder `clean` |
-| `lines[].pair` | bei `tell` | Nummer des Hinweis-Paars; Ärger und Stammgast mit gleicher Nummer gehören zusammen |
+| `lines[].pair` | bei `tell` und `probe` | Nummer des Paars; Ärger und Stammgast mit gleicher Nummer gehören zusammen |
 | `lines[].motif` | bei `trait: trouble` | `fire`, `spill`, `creature`, `grudge`, `steal`, `noise` (Spezifikation 6.2) |
 | `lines[].text` | ja | DE und EN; Regieanweisungen in runden Klammern, sie werden kursiv untertitelt und nicht gesprochen |
 | `lines[].speech_tags` | ja (auch leer) | Tags aus `tags.json` → `speech_tags` |
@@ -78,9 +78,9 @@ Alles, was das Duell an Daten braucht, mit Feldern, Beispielen und Prüfregeln f
 
 **Prüfregeln für den Linter (D.8)**
 
-1. Jeder Bot hat mindestens: 2 × `greet`, 1 × `greet_formal`, 1 × `again`, 2 × `excuse`, je 2 × `tell` mit `trouble` und `clean`, je 1 × `probe` mit `trouble` und `clean`, 2 × `react`, 1 × `admitted`, 1 × `rejected`, 1 × `over`.
+1. Jeder Bot hat mindestens: 3 × `greet`, 1 × `greet_formal`, 1 × `again`, 4 × `excuse`, 6 `tell`-Paare, 3 `probe`-Paare, 5 × `react`, 1 × `admitted`, 1 × `rejected`, 1 × `over` (so in SPRUECHE.md, 35 Sprüche pro Bot).
 2. Jede dieser Arten hat mindestens eine Zeile mit `stream_safe: true`.
-3. `tell`-Paare: gleiche `pair`-Nummer kommt genau einmal als `trouble` und einmal als `clean` vor, beide mit **gleichen** `speech_tags`. Dasselbe gilt für `probe_trouble` und `probe_clean`.
+3. `tell`- und `probe`-Paare: gleiche `pair`-Nummer kommt je Art genau einmal als `trouble` und einmal als `clean` vor, beide mit **gleichen** `speech_tags`.
 4. `greet_formal` hat `uses_sie` und kein `uses_du`.
 5. `admitted`, `rejected` und `over` haben leere `speech_tags`.
 6. Alle Tags stehen in `tags.json`. `winks` und `touches` nur mit `anim`.
