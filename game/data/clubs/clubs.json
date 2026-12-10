@@ -11,7 +11,7 @@
       "id": "club.senior_tea_dance",
       "name": { "de": "Seniorentanztee", "en": "Senior Tea Dance" },
       "rule": { "de": "Hier wird gesiezt. Wer duzt, wird verpetzt.", "en": "Ultra-polite language only. Get too casual and you get reported." },
-      "excludes_order_tags": ["address_du"],
+      "excludes_order_tags": ["address_du", "address_sie"],
       "prototype": true
     },
     {

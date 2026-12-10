@@ -99,7 +99,7 @@ Die eigene Oma mit Rollator. Frech, duzt jeden, hat überall schon getanzt.
 | Art | Ruf | EN | DE | Sprech-Tags |
 | :--- | :--- | :--- | :--- | :--- |
 | `greet_1` |  | Evening, sweetheart, it's me, Grete. Don't look so surprised. | N'Abend, Schätzchen, ich bin's, die Grete. Guck nicht so. | `uses_du`, `says_own_name` |
-| `greet_2` |  | (pats your arm) Move the rope, sweetheart, my hip doesn't do detours. | (tätschelt deinen Arm) Mach mal die Kordel weg, mein Hüftgelenk macht keine Umwege. | `uses_du`, `touches` |
+| `greet_2` |  | (pats your arm) Feel that little pat, sweetheart? Move the rope, my hip doesn't do detours. | (tätschelt deinen Arm) Merkste meinen Klaps, Schätzchen? Mach die Kordel weg, mein Hüftgelenk macht keine Umwege. | `uses_du`, `touches` |
 | `greet_3` |  | Out of the way, sweetheart, I've had a reservation since 1983. | Lass mich durch, Schätzchen, ich hab hier seit 1983 reserviert. | `uses_du`, `says_number` |
 | `greet_formal` |  | Good evening, sir or madam. Grete's the name, and I'm sure you've been expecting me. | Guten Abend, Grete mein Name. Sie haben mich sicher schon erwartet. | `uses_sie`, `says_own_name` |
 | `again` |  | Me again. I went round the block, it just took a while. | Ich schon wieder. War einmal um den Block, hat halt gedauert. | – |
@@ -132,7 +132,7 @@ Die eigene Oma mit Rollator. Frech, duzt jeden, hat überall schon getanzt.
 | `react_5` |  | Oh, I'll behave, sweetheart. Promise. | Ach, ich bin brav, Schätzchen. Versprochen. | `promises`, `uses_du` |
 | `admitted` |  | Thanks, sweetheart. I'll tell your mother. | Danke, Schätzchen. Ich erzähl's deiner Mutter. |  |
 | `rejected` |  | Fine. I'm telling your mother. | Na gut. Das erzähl ich deiner Mutter. |  |
-| `over` |  | Over, sweetheart. | Over, Schätzchen. |  |
+| `over` |  | Sweetheart, over. | Schätzchen, over. |  |
 
 **Was drinnen passierte**
 - Ärger: „Raced her walker across the dance floor. Three people hurt, one trophy.“ / „Ist mit dem Rollator ein Rennen über die Tanzfläche gefahren. Drei Verletzte, ein Pokal.“
@@ -150,7 +150,7 @@ Waschbär mit Mülltüte als Handtasche. Kleiner Gauner, immer ein Geschäft im 
 | Art | Ruf | EN | DE | Sprech-Tags |
 | :--- | :--- | :--- | :--- | :--- |
 | `greet_1` |  | (whispers) Psst. Rocco. We've never met. | (flüstert) Psst. Rocco. Wir kennen uns nicht. | `whispers`, `says_own_name` |
-| `greet_2` |  | (winks) Evening, boss. Good night for a little business, huh? | (zwinkert) N'Abend, Chef. Guter Abend für ein kleines Geschäft, oder? | `calls_boss`, `asks_question`, `winks` |
+| `greet_2` |  | Wink wink, boss. Good night for a little business, huh? | Zwinker, zwinker, Chef. Guter Abend für ein kleines Geschäft, oder? | `calls_boss`, `asks_question`, `winks` |
 | `greet_3` |  | Evening. Don't look in the bag, it's personal. | N'Abend. Nicht in die Tüte gucken, das ist privat. | – |
 | `greet_formal` |  | Good evening, sir or madam. Rocco, respectable citizen. | Guten Abend. Rocco, Sie sehen einen ehrbaren Bürger. | `uses_sie`, `says_own_name` |
 | `again` |  | Rocco. Different bag, totally different raccoon. | Rocco. Andere Tüte, ganz anderer Waschbär. | `says_own_name`, `mentions_animal` |
@@ -201,7 +201,7 @@ Roboter mitten im Update. Spricht in Statusmeldungen und singt, wenn er rechnet.
 | Art | Ruf | EN | DE | Sprech-Tags |
 | :--- | :--- | :--- | :--- | :--- |
 | `greet_1` |  | Greeting protocol started. Hello, I am Unit 7. | Begrüßungsprotokoll gestartet. Hallo, ich bin Einheit 7. | `says_own_name`, `says_number` |
-| `greet_2` |  | Party update at sixty-four percent. Please hold the door. | Party-Update bei vierundsechzig Prozent. Bitte Tür offen halten. | `says_party`, `says_number`, `says_please` |
+| `greet_2` |  | Party update at sixty-four percent. Please hold the door. | Update für die Party bei vierundsechzig Prozent. Bitte Tür offen halten. | `says_party`, `says_number`, `says_please` |
 | `greet_3` |  | Hello. This unit is fully charged and ready to have fun. | Hallo. Diese Einheit ist voll aufgeladen und bereit für Spaß. | – |
 | `greet_formal` |  | Politeness mode active. Good evening, sir or madam. | Höflichkeitsmodus aktiv. Guten Abend, Sie dürfen mich einlassen. | `uses_sie` |
 | `again` |  | Unit 7 has restarted and deleted the last rejection. Hello. | Einheit 7 wurde neu gestartet, die letzte Abweisung ist gelöscht. Hallo. | `says_own_name`, `says_number` |
@@ -252,7 +252,7 @@ Frosch mit Krone, der schwört, ein Prinz zu sein. Eitel und laut, reimt, wenn e
 | Art | Ruf | EN | DE | Sprech-Tags |
 | :--- | :--- | :--- | :--- | :--- |
 | `greet_1` |  | (loudly) Behold, Prince Croak! Ribbit. Pardon me. | (laut) Seht her, Prinz Quak! Quak. Verzeihung. | `shouts`, `says_own_name`, `animal_sound`, `apologizes` |
-| `greet_2` |  | (winks) A prince doesn't queue, but for a bouncer this handsome I'll make an exception. | (zwinkert) Ein Prinz steht nicht an, aber für so einen schönen Türsteher mache ich eine Ausnahme. | `flatters`, `flirts`, `winks` · **nicht stream-sicher** |
+| `greet_2` |  | Wink wink. A prince doesn't queue, but for a bouncer this handsome I'll make an exception. | Zwinker, zwinker. Ein Prinz steht nicht an, aber für so einen schönen Türsteher mache ich eine Ausnahme. | `flatters`, `flirts`, `winks` · **nicht stream-sicher** |
 | `greet_3` |  | Good evening. Your prince has arrived, slightly damp. | Guten Abend. Euer Prinz ist da, leicht feucht. | – |
 | `greet_formal` |  | Good evening, sir or madam. You may kiss the ring. | Guten Abend. Sie dürfen den Ring küssen. | `uses_sie` |
 | `again` |  | Prince Croak returns. Royals never take no for an answer. | Prinz Quak kehrt zurück. Ein Adliger akzeptiert kein Nein. | `says_own_name` |
@@ -278,7 +278,7 @@ Frosch mit Krone, der schwört, ein Prinz zu sein. Eitel und laut, reimt, wenn e
 | `probe_clean_2` | SN2 | Do I look dangerous? Only to flies, and they're not invited. | Seh ich gefährlich aus? Nur für Fliegen, und die sind nicht eingeladen. | `asks_question`, `mentions_animal` |
 | `probe_trouble_3` | ÄN3 💧 | I simply have to stay moist at all times. I'll use the water cooler, button held down. | Ich muss einfach immer feucht bleiben. Dafür nehme ich den Wasserspender, Knopf dauergedrückt. | – |
 | `probe_clean_3` | SN3 | I simply have to stay moist at all times. I brought a little spray bottle. | Ich muss einfach immer feucht bleiben. Dafür hab ich ein kleines Sprühfläschchen dabei. | – |
-| `react_1` |  | Silence, peasant, or I'll croak. A prince won't stand for every joke. | Schweig, Untertan, sonst macht es Quak. Ein Prinz verträgt nicht jeden Schnack. | `rhymes` |
+| `react_1` |  | Make room, make way! Your prince will stay. | Mach Platz am Teich! Hier kommt mein Reich. | `rhymes` |
 | `react_2` |  | How dare you. Also, fair point. | Unerhört. Aber gut, berechtigt. | – |
 | `react_3` |  | My mother, the queen, would never have asked that. | Meine Mutter, die Königin, hätte das nie gefragt. | `mentions_mom` |
 | `react_4` |  | Thank you, loyal subject. Ribbit. | Danke, treuer Untertan. Quak. | `thanks`, `animal_sound` |
@@ -327,7 +327,7 @@ Faultier vom Expresslieferdienst. Spricht extrem langsam, jede Pause ist gewollt
 | `probe_clean_1` | SN1 | Me?… I just like to hang… from the coat rack. | Ich?… Ich häng nur gern… an der Garderobe. | `asks_question` |
 | `probe_trouble_2` | ÄN2 🔥 | Trouble?… I only nap… next to the candles. | Ärger?… Ich mach nur ein Nickerchen… neben den Kerzen. | `asks_question` |
 | `probe_clean_2` | SN2 | Trouble?… I only nap… under the table. | Ärger?… Ich mach nur ein Nickerchen… unterm Tisch. | `asks_question` |
-| `probe_trouble_3` | ÄN3 ⚔️ | The bouncer last year… called me slow… I know where he lives. | Der Türsteher letztes Jahr… hat mich langsam genannt… ich weiß, wo er wohnt. | – |
+| `probe_trouble_3` | ÄN3 ⚔️ | The bouncer last year… called me slow… I still owe him… some payback. | Der Türsteher letztes Jahr… hat mich langsam genannt… das zahl ich ihm… noch heim. | – |
 | `probe_clean_3` | SN3 | The bouncer last year… called me slow… he was right. | Der Türsteher letztes Jahr… hat mich langsam genannt… er hatte recht. | – |
 | `react_1` |  | …What?… What's your name again, buddy? | …Was?… Wie heißt du noch mal? | `asks_question`, `asks_name`, `uses_du` |
 | `react_2` |  | I promise… once I'm inside… I'm really fast. | Versprochen… drinnen… bin ich echt schnell. | `promises` |
