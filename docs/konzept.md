@@ -171,7 +171,7 @@ Alle Karten sind Daten (JSON, siehe [13.4](#134-datengetriebenes-kartensystem-un
   - **Vordrängeln:** Du tauschst deinen Platz in der Schlange.
   - **Identitätsdiebstahl:** Du klaust deinem Vordermann mitten im Satz Rollen- und Ausredekarte.
   - **Ordnungsamt-Razzia:** Blaulicht; der Türsteher muss eine seiner beiden geheimen Regeln laut vorlesen.
-  - **Stummfilm-Fluch:** Der Türsteher darf bei dir nur nicken oder den Kopf schütteln.
+  - **Stummfilm-Fluch:** Der Türsteher darf bei dir nur „Mhm“ oder „Mh-mh“ sagen (im Sprachchat hörbar, ein Nicken sähe niemand).
 
 **Kostüm-Props** **[Festgelegt]:** 300 Rollen bekommen nicht 300 eigene Modelle. Rollen referenzieren Props aus einer Bibliothek (z. B. ~10 Grundkörper, ~40 Hüte, ~20 Brillen, ~30 Accessoires) über die Avatar-Sockets. Die Rollenkarte trägt außerdem **Tags** (z. B. `tier`, `brille`, `hut`), damit Bann-Regeln maschinell geprüft werden können.
 

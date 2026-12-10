@@ -191,7 +191,7 @@ Ein Auftrag ist **duelltauglich**, wenn jede seiner Regeln
 - über ein **Sprech-Tag** (`speech_tag`) geprüft werden kann, oder
 - über einen **gemessenen Wert** (`measure`): erster in der Schlange, Plädoyer kürzer als 10 s oder länger als 60 s, vom Türsteher angefragt (Nachhaken).
 
-Aufträge mit Regeln, die nur ein Mensch beurteilen kann („bringt dich zum Lachen“, „erinnert dich an jemanden“), kommen im Duell nicht vor. Die Zuordnung aller 60 Aufträge steht in [DATENFORMAT.md, Abschnitt 4](DATENFORMAT.md#4-zuordnung-der-60-aufträge). Es bleiben **50 duelltaugliche Aufträge**.
+Aufträge mit Regeln, die nur ein Mensch beurteilen kann („bringt dich hörbar zum Lachen“, „überrascht dich“), kommen im Duell nicht vor. Die Zuordnung aller 60 Aufträge steht in [DATENFORMAT.md, Abschnitt 4](DATENFORMAT.md#4-zuordnung-der-60-aufträge). Es bleiben **52 duelltaugliche Aufträge**.
 
 **Wie Regeln im Duell gelten:**
 

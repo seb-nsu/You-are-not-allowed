@@ -33,7 +33,7 @@ D.5 kann vor jeder Zeile Spielcode laufen. Was der Test ändert, landet über D.
 
 | # | Aufgabe | Wer | Was genau wird benötigt | Ab wann |
 | :--- | :--- | :--- | :--- | :--- |
-| D.7 | `game/data/duel/bots.json` und `duel.json` anlegen; `speech_tags` und `measures` in `tags.json`; `speech_tag`/`measure`/`min_count` an den 50 duelltauglichen Aufträgen; `"duel": false` an zwei Geheimzielen ([DATENFORMAT.md](DATENFORMAT.md)) | **C** | freigegebene Sprüche (D.1) | nach D.1 |
+| D.7 | `game/data/duel/bots.json` und `duel.json` anlegen; `speech_tags` und `measures` in `tags.json`; `speech_tag`/`measure`/`min_count` an den 52 duelltauglichen Aufträgen; `"duel": false` an zwei Geheimzielen ([DATENFORMAT.md](DATENFORMAT.md)) | **C** | freigegebene Sprüche (D.1) | nach D.1 |
 | D.8 | Linter: Prüfregeln 1–9 aus DATENFORMAT.md 2 in `tools/karten_linter.py` mit Tests in `tools/test_karten_linter.py`; `tools/karten_sprache.py` liest auch `bots.json`; `tools/karten_tabelle.py --bots` erzeugt die Lesefassung SPRUECHE.md | **C** | – | nach D.7 |
 
 ## Kern (`core/`, xUnit, mindestens 85 % Abdeckung)

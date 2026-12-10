@@ -79,7 +79,7 @@ Alles, was das Duell an Daten braucht, mit Feldern, Beispielen und Prüfregeln f
 **Prüfregeln für den Linter (D.8)**
 
 1. Jeder Bot hat mindestens: 3 × `greet`, 1 × `greet_formal`, 1 × `again`, 4 × `excuse`, 6 `tell`-Paare, 3 `probe`-Paare, 5 × `react`, 1 × `admitted`, 1 × `rejected`, 1 × `over` (so in SPRUECHE.md, 35 Sprüche pro Bot).
-2. Jede dieser Arten hat mindestens eine Zeile mit `stream_safe: true`.
+2. Jede dieser Arten hat mindestens eine Zeile mit `stream_safe: true`. Zeilen mit `flirts`, `offers_drink`, `afterparty` oder `slurs` müssen `stream_safe: false` haben.
 3. `tell`- und `probe`-Paare: gleiche `pair`-Nummer kommt je Art genau einmal als `trouble` und einmal als `clean` vor, beide mit **gleichen** `speech_tags`.
 4. `greet_formal` hat `uses_sie` und kein `uses_du`.
 5. `admitted`, `rejected` und `over` haben leere `speech_tags`.
@@ -119,11 +119,11 @@ Im Hauptspiel ändert sich nichts: Dort bleiben diese Regeln Gruppen-Regeln mit 
 | :--- | :--- | :--- |
 | `first_in_line` | stand beim ersten Plädoyer vorne | alle Gäste |
 | `plea_under_10s` | Plädoyer kürzer als 10 s | alle Gäste |
-| `plea_over_60s` | Plädoyer länger als 60 s | alle Gäste (Bots erreichen das nie) |
+| `plea_over_30s` | Plädoyer länger als 30 s | alle Gäste (Bots erreichen das nie) |
 | `single_sentence` | Plädoyer aus nur einem Satz | nur Bots (Satzzahl aus den gespielten Sprüchen); beim Menschen neutral |
 | `probed` | der Türsteher hat nachgehakt | nur Bots; beim Menschen zählt, ob der Türsteher während seines Plädoyers gesprochen hat |
 
-**Tabelle** (erzeugt aus `bouncer_orders.json` vom 10.12.2026; 50 von 60 duelltauglich)
+**Tabelle** (erzeugt aus `bouncer_orders.json` vom 10.12.2026; 52 von 60 duelltauglich)
 
 | Auftrag | Bann im Duell | Pflicht im Duell | Duell |
 | :--- | :--- | :--- | :--- |
@@ -145,9 +145,9 @@ Im Hauptspiel ändert sich nichts: Dort bleiben diese Regeln Gruppen-Regeln mit 
 | `order.no_shouting` | `speech_tag: shouts` | Tag `animal` | ja |
 | `order.no_flattery` | `speech_tag: flatters` | Tag `fancy` | ja |
 | `order.no_party_word` | `speech_tag: says_party` | Tag `royal` | ja |
-| `order.no_glasses_2` | Tag `glasses` | `speech_tag: winks` | ja |
+| `order.no_glasses_2` | Tag `glasses` | `speech_tag: flatters` | ja |
 | `order.no_hats_2` | Tag `hat` | Tag `sporty` | ja |
-| `order.no_seniors_2` | Tag `senior` | – (nur Menschen können das beurteilen) | **nein** |
+| `order.no_seniors_2` | Tag `senior` | `speech_tag: says_own_name` | ja |
 | `order.no_food_2` | Tag `food` | `speech_tag: offers` | ja |
 | `order.no_royals_2` | Tag `royal` | Tag `uniform` | ja |
 | `order.no_supernatural_2` | Tag `supernatural` | Tag `glasses` | ja |
@@ -167,10 +167,10 @@ Im Hauptspiel ändert sich nichts: Dort bleiben diese Regeln Gruppen-Regeln mit 
 | `order.no_whisper` | `speech_tag: whispers` | `speech_tag: says_number` | ja |
 | `order.no_english` | – (nur Menschen können das beurteilen) | `speech_tag: sings` | **nein** |
 | `order.no_laughing` | `speech_tag: laughs_self` | `speech_tag: fancy_word` | ja |
-| `order.no_numbers` | `speech_tag: says_number` | – (nur Menschen können das beurteilen) | **nein** |
+| `order.no_numbers` | `speech_tag: says_number` | `speech_tag: sings` | ja |
 | `order.no_first` | `measure: first_in_line` | Tag `glasses` | ja |
 | `order.no_bribes` | `speech_tag: offers` | Tag `fancy` | ja |
-| `order.no_stories` | `measure: plea_over_60s` | Tag `food` | ja |
+| `order.no_stories` | `measure: plea_over_30s` | Tag `food` | ja |
 | `order.no_weather` | `speech_tag: talks_weather` | Tag `mask` | ja |
 | `order.no_names_2` | `speech_tag: calls_boss` | – (nur Menschen können das beurteilen) | **nein** |
 | `order.no_questions_2` | `speech_tag: asks_name` | Tag `supernatural` | ja |
@@ -231,7 +231,7 @@ Im Hauptspiel ändert sich nichts: Dort bleiben diese Regeln Gruppen-Regeln mit 
   "whispers": "flüstert",
   "winks": "zwinkert dem Türsteher zu"
 },
-"measures": ["first_in_line", "plea_under_10s", "plea_over_60s", "single_sentence", "probed"]
+"measures": ["first_in_line", "plea_under_10s", "plea_over_30s", "single_sentence", "probed"]
 ```
 
 ## 5. Zustand und Befehle

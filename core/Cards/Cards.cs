@@ -112,7 +112,7 @@ public enum JokerEffect : byte
     IdentityTheft,
     /// <summary>Ordnungsamt-Razzia: Türsteher liest eine seiner Regeln laut vor.</summary>
     Raid,
-    /// <summary>Stummfilm-Fluch: Türsteher darf bei dir nur nicken oder den Kopf schütteln.</summary>
+    /// <summary>Stummfilm-Fluch: Türsteher darf bei dir nur „Mhm“ oder „Mh-mh“ sagen.</summary>
     SilentFilm,
 }
 
