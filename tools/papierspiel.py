@@ -36,6 +36,7 @@ BESCHNITT = 3                      # mm, nur für --beschnitt
 # Stapel: Datei, Name auf der Karte, Farbe, Sichtbarkeit
 STAPEL = {
     "roles": ("Rolle", "#d93a73", "offen"),
+    "animal_roles": ("Rolle · Tier", "#d93a73", "offen"),
     "excuses": ("Ausrede", "#e8912a", "offen"),
     "secret_goals": ("Geheimziel", "#2f9a63", "nur für dich"),
     "bouncer_orders": ("Auftrag", "#2f66c9", "nur Türsteher"),
@@ -60,9 +61,17 @@ ZEICHEN = {
     "bans_animals": "Tierverbot", "long_words": "Lange Wörter", "bans_english": "Englisch-Verbot",
 }
 
-# Umfang „start“: so viele Karten je Stapel (ganze Seiten), Rollen mit mindestens so vielen Tieren.
-START_UMFANG = {"roles": 54, "excuses": 72, "secret_goals": 36, "bouncer_orders": 18}
-START_TIERE = 12
+# Umfang „start“: so viele Karten je Stapel (ganze Seiten). Tierrollen sind ein eigener Stapel (Zoo).
+START_UMFANG = {"roles": 45, "animal_roles": 18, "excuses": 72, "secret_goals": 36, "bouncer_orders": 18}
+# Jedes Merkmal, das ein Start-Auftrag prüft, kommt in den Start-Rollen mindestens so oft vor.
+START_MERKMAL_MIN = 4
+
+# Texte, die am Tisch anders lauten als im Steam-Spiel (Mikro, Rollenkarte im Spiel usw.).
+PAPIER_TEXTE = {
+    "goal.yawn": "Gähn einmal laut mitten in deinem Plädoyer.",
+    "goal.stare": "Hör mitten im Satz auf und starr ins Leere, bis jemand nachfragt.",
+    "club.secret_cellar": "Ein Gast hat das Codewort auf einer Codewort-Karte. Wer es sagt, ist drin.",
+}
 
 
 @dataclass
@@ -74,7 +83,8 @@ class Karte:
     abschnitte: list[tuple[str, str, str]] = field(default_factory=list)  # (Überschrift, Text, prüft)
     marken: list[str] = field(default_factory=list)      # Merkmale bzw. Zeichen unten
     hinweis: str = ""                                     # kleiner Text über dem Fuß
-    fuss: str = ""                                        # ID
+    fuss: str = ""                                        # Kartennummer, verrät nichts vom Inhalt
+    id: str = ""                                          # ID aus den Daten (wird nicht gedruckt)
     leer: bool = False                                    # Blanko-Karte zum Selbstbeschriften
     klasse: str = ""                                      # zusätzliche CSS-Klasse
 
@@ -86,21 +96,36 @@ def load(name: str) -> list[dict]:
 
 
 def t(card: dict, feld: str = "text") -> str:
+    if feld in ("text", "rule") and card.get("id") in PAPIER_TEXTE:
+        return PAPIER_TEXTE[card["id"]]
     return (card.get(feld) or {}).get(LANG, "")
+
+
+def nummer(stapel: str, c: dict) -> str:
+    """Nummer im Fuß statt der ID: IDs wie „role.napoleon“ verraten, was gemeint ist (externe Prüfung)."""
+    datei = "roles" if stapel == "animal_roles" else stapel
+    ids = [x["id"] for x in load(datei)]
+    return f"{STAPEL[datei][0]} {ids.index(c['id']) + 1}"
+
+
+def ist_tier(c: dict) -> bool:
+    return "animal" in (c.get("tags") or [])
 
 
 # ---------- Karten aus den Daten ----------
 
 def rolle(c: dict) -> Karte:
-    return Karte("roles", titel=t(c), marken=[MERKMALE.get(x, x) for x in c.get("tags") or []], fuss=c["id"])
+    stapel = "animal_roles" if ist_tier(c) else "roles"
+    marken = [MERKMALE.get(x, x) for x in c.get("tags") or []] or ["kein Merkmal"]
+    return Karte(stapel, titel=t(c), marken=marken, fuss=nummer(stapel, c), id=c["id"])
 
 
 def ausrede(c: dict) -> Karte:
-    return Karte("excuses", text=t(c), zeilen=(c.get("emergency") or {}).get(LANG, []), fuss=c["id"])
+    return Karte("excuses", text=t(c), zeilen=(c.get("emergency") or {}).get(LANG, []), fuss=nummer("excuses", c), id=c["id"])
 
 
 def geheimziel(c: dict) -> Karte:
-    return Karte("secret_goals", text=t(c), fuss=c["id"])
+    return Karte("secret_goals", text=t(c), fuss=nummer("secret_goals", c), id=c["id"])
 
 
 def pruefung(regel: dict) -> str:
@@ -112,12 +137,12 @@ def pruefung(regel: dict) -> str:
 def auftrag(c: dict) -> Karte:
     return Karte("bouncer_orders",
                  abschnitte=[("Bann", t(c["ban"]), pruefung(c["ban"])), ("Pflicht", t(c["duty"]), pruefung(c["duty"]))],
-                 marken=[ZEICHEN.get(x, x) for x in c.get("tags") or []], fuss=c["id"])
+                 marken=[ZEICHEN.get(x, x) for x in c.get("tags") or []], fuss=nummer("bouncer_orders", c), id=c["id"])
 
 
 def joker(c: dict) -> Karte:
     return Karte("jokers", titel=t(c, "title"), text=t(c),
-                 hinweis="Einmal pro Partie. In der Afterhour auch als Chaos-Karte.", fuss=c["id"])
+                 hinweis="Einmal pro Partie. In der Afterhour auch als Chaos-Karte.", fuss=nummer("jokers", c), id=c["id"])
 
 
 def club(c: dict) -> Karte:
@@ -126,11 +151,11 @@ def club(c: dict) -> Karte:
     if aus:
         hinweis.append("Neuer Auftrag bei: " + ", ".join(aus))
     if c["id"] == "club.zoo_after_hours":
-        hinweis.append("Gäste ziehen Rollen, bis ein Tier kommt.")
+        hinweis.append("Gäste ziehen vom Tierstapel.")
     if c.get("codewords"):
-        hinweis.append("Mit Codewort-Karten spielen.")
+        hinweis.append("Mit Codewort-Karten spielen. Der Türsteher bestätigt das Wort stumm.")
     return Karte("clubs", titel=t(c, "name"), text=t(c, "rule"), hinweis=" ".join(hinweis),
-                 marken=["Start-Club"] if c["id"] in START_CLUBS else ["Erweiterung"], fuss=c["id"])
+                 marken=["Start-Club"] if c["id"] in START_CLUBS else ["Erweiterung"], fuss=nummer("clubs", c), id=c["id"])
 
 
 # ---------- Spielmaterial (nur Papierfassung) ----------
@@ -140,32 +165,37 @@ def material() -> list[Karte]:
     karten = [
         Karte(m, titel="Türsteher", text="Du stehst heute an der Tür. Zieh einen Auftrag und lass niemanden "
               "merken, was draufsteht.", hinweis="Wandert nach jeder Runde nach links."),
-        Karte(m, titel="Peak-Time · 01:00", text="Alle Punkte dieser Runde zählen doppelt, auch die des Türstehers. "
-              "Der Türsteher hat das Megafon."),
+        Karte(m, titel="Peak-Time · 01:00", text="Alle Punkte dieser Runde zählen doppelt, auch die des Türstehers.",
+              hinweis="Wer mag, rollt dem Türsteher eine Zeitung zum Megafon. Das hat keine Regelwirkung."),
         Karte(m, titel="Afterhour · 04:00", text="Letzte Runde. Jeder Gast zieht zusätzlich eine Chaos-Karte vom "
               "Joker-Stapel. Sie gilt nur in dieser Runde."),
         Karte(m, titel="Praktikant", text="Du wurdest gefeuert. Leg diese Karte in der nächsten Runde gut sichtbar "
-              "vor dich."),
+              "vor dich.", hinweis="Nur zur Schau, ohne Regelwirkung: Alle sehen, wer zuletzt rausgeflogen ist."),
     ]
     for code in next((c.get("codewords") for c in load("clubs") if c.get("codewords")), []) or []:
-        karten.append(Karte(m, titel="Codewort", text=f"„{code[LANG]}“", klasse="codewort",
-                            hinweis="Sag es beim Plädoyer, dann bist du drin. Der Türsteher kennt es auch."))
+        karten.append(Karte(m, titel="Codewort · geheim", text=f"„{code[LANG]}“", klasse="codewort",
+                            hinweis="Zeig die Karte niemandem. Sag das Wort in deinem Plädoyer, dann bist du drin. "
+                            "Der Türsteher kennt es und verrät erst beim Urteil, ob es fiel."))
     for _ in range(7):
-        karten.append(Karte(m, titel="Kein Codewort", text="Du hast keins. Hör gut zu: Wer das Codewort sagt, ist "
-                            "drin, egal von wem er es hat."))
+        karten.append(Karte(m, titel="Kein Codewort · geheim", text="Du hast keins. Hör gut zu: Wer das Codewort in "
+                            "seinem Plädoyer sagt, ist drin, egal von wem er es hat. Ob es fiel, zeigt das Urteil."))
     for _ in range(8):
         karten.append(Karte(m, titel="Beschwerde", text="Einmal pro Partie. Stimmst du bei einer "
                             "Gästelisten-Beschwerde mit Ja, gibst du diese Karte ab, auch wenn sie scheitert."))
-    ablauf = ["1. Club aufdecken, Karten ziehen", "2. Schlange ab links vom Türsteher",
-              "3. Plädoyers, dabei Live-Wetten notieren", "4. Urteil: 1 Gast (3 bis 4), sonst 2",
-              "5. Auftrag raten und prüfen, Beschwerde, Geheimziele, Liebling, Wetten, Punkte"]
-    punkte = ["Rein +3 · Geheimziel +2", "Auftrag erraten +1 · Wette +1 je Treffer", "Publikumsliebling +1",
-              "Türsteher unentdeckt +2 · Bestechung +1", "Gefeuert 0 · Clubregel gebrochen −1",
-              "Peak-Time: alles doppelt"]
     for _ in range(2):
-        karten.append(Karte(m, titel="Ablauf einer Runde", zeilen=ablauf))
-        karten.append(Karte(m, titel="Punkte", zeilen=punkte))
+        karten.append(Karte(m, titel="Ablauf einer Runde", zeilen=ABLAUF))
+        karten.append(Karte(m, titel="Punkte", zeilen=PUNKTE))
     return karten
+
+
+# Spielhilfe: steht auf den Karten und auf jedem Spielerblatt.
+ABLAUF = ["1. Club aufdecken (nicht in Runde 1), Karten ziehen", "2. Schlange ab links vom Türsteher",
+          "3. Plädoyers, dabei Kommt-rein-Tipps notieren", "4. Urteil: bis zu 1 Gast (3 bis 4), sonst 2; Bann geht vor",
+          "5. Türsteher notiert seine Nummer, Gäste raten, Auftrag prüfen, Beschwerde, Wetten, Geheimziele, "
+          "Liebling, Punkte"]
+PUNKTE = ["Rein +3 · Geheimziel +2", "Auftrag erraten +1 · Tipp +1 je Treffer", "Publikumsliebling +1",
+          "Türsteher hält Auftrag +2, höchstens die Hälfte errät ihn +1", "Bestechung +1 · Gefeuert 0",
+          "Clubregel gebrochen −1 (Mehrheit) · Peak-Time: alles doppelt"]
 
 
 # ---------- Auswahl ----------
@@ -174,19 +204,17 @@ def stapel_karten(umfang: str, seed: int) -> dict[str, list[Karte]]:
     rng = random.Random(seed)
     rollen, ausreden, ziele, auftraege = load("roles"), load("excuses"), load("secret_goals"), load("bouncer_orders")
     if umfang == "start":
-        tiere = [c for c in rollen if "animal" in (c.get("tags") or [])]
-        gewaehlt = rng.sample(tiere, min(START_TIERE, len(tiere)))
-        rest = [c for c in rollen if c not in gewaehlt]
-        rollen = gewaehlt + rng.sample(rest, START_UMFANG["roles"] - len(gewaehlt))
+        auftraege = start_auftraege(auftraege, rng)
+        rollen = start_rollen(rollen, auftraege, rng)
         ausreden = rng.sample(ausreden, START_UMFANG["excuses"])
         ziele = rng.sample(ziele, START_UMFANG["secret_goals"])
-        auftraege = start_auftraege(auftraege, rng)
         reihenfolge = {c["id"]: i for i, c in enumerate(load("roles") + load("excuses") + load("secret_goals")
                                                         + load("bouncer_orders"))}
         rollen, ausreden, ziele, auftraege = (sorted(x, key=lambda c: reihenfolge[c["id"]])
                                               for x in (rollen, ausreden, ziele, auftraege))
     return {
-        "roles": [rolle(c) for c in rollen],
+        "roles": [rolle(c) for c in rollen if not ist_tier(c)],
+        "animal_roles": [rolle(c) for c in rollen if ist_tier(c)],
         "excuses": [ausrede(c) for c in ausreden],
         "secret_goals": [geheimziel(c) for c in ziele],
         "bouncer_orders": [auftrag(c) for c in auftraege],
@@ -205,6 +233,26 @@ def start_auftraege(auftraege: list[dict], rng: random.Random) -> list[dict]:
                for c in clubs):
             return wahl
     raise SystemExit("Keine passende Auswahl an Aufträgen gefunden.")
+
+
+def gepruefte_merkmale(auftraege: list[dict]) -> set[str]:
+    """Merkmale, die Bann oder Pflicht dieser Aufträge über die Rollenkarte prüfen."""
+    return {r["tag"] for o in auftraege for r in (o["ban"], o["duty"]) if r.get("check") == "tag" and r.get("tag")}
+
+
+def start_rollen(rollen: list[dict], auftraege: list[dict], rng: random.Random) -> list[dict]:
+    """Start-Rollen: ein voller Tierstapel und Menschen-Rollen, in denen jedes geprüfte Merkmal oft genug vorkommt.
+    Sonst liegt etwa „Bann: essbar“ im Satz, aber keine einzige Essen-Rolle (externe Prüfung 11.12.2026)."""
+    tiere = rng.sample([c for c in rollen if ist_tier(c)], START_UMFANG["animal_roles"])
+    menschen = [c for c in rollen if not ist_tier(c)]
+    rng.shuffle(menschen)
+    wahl: list[dict] = []
+    for tag in sorted(gepruefte_merkmale(auftraege) - {"animal"}):
+        schon = sum(1 for c in wahl if tag in (c.get("tags") or []))
+        for c in [c for c in menschen if tag in (c.get("tags") or []) and c not in wahl][:max(0, START_MERKMAL_MIN - schon)]:
+            wahl.append(c)
+    wahl += [c for c in menschen if c not in wahl][:START_UMFANG["roles"] - len(wahl)]
+    return tiere + wahl[:START_UMFANG["roles"]]
 
 
 def seiten_fuellen(karten: list[Karte], stapel: str) -> list[Karte]:
@@ -257,7 +305,10 @@ body { font-family: "Inter", "Segoe UI", "Helvetica Neue", Arial, sans-serif; co
 .marken { display: flex; flex-wrap: wrap; gap: 1mm; justify-content: center; padding: 0 3mm 1.5mm; }
 .marke { font-size: 6.8pt; font-weight: 700; border: 0.25mm solid currentColor; border-radius: 1.2mm;
          padding: .2mm 1.4mm; color: #555; }
-.roles .marke { color: #d93a73; }
+.roles .marke, .animal_roles .marke { color: #d93a73; font-size: 9pt; padding: .4mm 2mm; }
+.roles .inhalt, .animal_roles .inhalt { justify-content: center; text-align: center; }
+.roles .titel, .animal_roles .titel { font-size: 15pt; }
+.marken.oben { transform: rotate(180deg); padding-top: 1.5mm; }
 .bouncer_orders .marke { color: #2f66c9; }
 .hinweis { font-size: 7.4pt; color: #666; line-height: 1.25; }
 .fuss { font-size: 5.6pt; color: #9a9a9a; padding: 1mm 3.5mm 1.4mm; }
@@ -270,11 +321,12 @@ body { font-family: "Inter", "Segoe UI", "Helvetica Neue", Arial, sans-serif; co
 .leer .hinweis { margin-top: 2mm; }
 /* Rückseiten */
 .ruecken { width: 63mm; height: 88mm; padding: 2.5mm; background: #fff; }
-.ruecken .flaeche { width: 100%; height: 100%; border-radius: 2.5mm; color: #fff; display: flex; flex-direction: column;
-                    align-items: center; justify-content: center; text-align: center; gap: 3mm; }
-.ruecken .spiel { font-size: 8pt; letter-spacing: .25em; text-transform: uppercase; opacity: .85; }
+.ruecken .flaeche { width: 100%; height: 100%; border-radius: 2.5mm; border: 1.6mm solid; background: #fff;
+                    display: flex; flex-direction: column; align-items: center; justify-content: center;
+                    text-align: center; gap: 3mm; }
+.ruecken .spiel { font-size: 8pt; letter-spacing: .25em; text-transform: uppercase; color: #555; }
 .ruecken .art { font-size: 17pt; font-weight: 800; }
-.ruecken .tuer { width: 16mm; height: 22mm; border: 0.7mm solid rgba(255,255,255,.8); border-radius: 8mm 8mm 0 0; }
+.ruecken .tuer { width: 16mm; height: 22mm; border: 0.7mm solid currentColor; border-radius: 8mm 8mm 0 0; }
 /* Beschnitt: eine Karte pro Seite */
 .beschnitt-seite { width: 69mm; height: 94mm; page-break-after: always; break-after: page; overflow: hidden; }
 .beschnitt-seite .karte { width: 69mm; height: 94mm; border: 0; padding: 3mm; }
@@ -305,7 +357,11 @@ def karte_html(k: Karte) -> str:
             teile.append('<ul class="zeilen">' + "".join(f"<li>{e(z)}</li>" for z in k.zeilen) + "</ul>")
     teile.append("</div>")
     if k.marken:
-        teile.append('<div class="marken">' + "".join(f'<span class="marke">{e(m)}</span>' for m in k.marken) + "</div>")
+        marken = "".join(f'<span class="marke">{e(m)}</span>' for m in k.marken)
+        if k.stapel in ("roles", "animal_roles"):
+            # Kopfüber oben, damit der Türsteher gegenüber die Merkmale lesen kann.
+            teile.insert(2, f'<div class="marken oben">{marken}</div>')
+        teile.append(f'<div class="marken">{marken}</div>')
     teile.append(f'<div class="fuss">{e(k.fuss)}</div></div>')
     return "".join(teile)
 
@@ -314,7 +370,8 @@ def ruecken_html(stapel: str | None) -> str:
     if stapel is None:
         return '<div class="ruecken"></div>'
     name, farbe, _ = STAPEL[stapel]
-    return (f'<div class="ruecken"><div class="flaeche" style="background:{farbe}"><div class="spiel">Kommst hier '
+    # Tintensparend: farbiger Rahmen und Schrift statt vollflächiger Farbe (externe Prüfung 11.12.2026).
+    return (f'<div class="ruecken"><div class="flaeche" style="border-color:{farbe};color:{farbe}"><div class="spiel">Kommst hier '
             f'nicht rein</div><div class="tuer"></div><div class="art">{html.escape(name)}</div></div></div>')
 
 
@@ -405,6 +462,10 @@ BOGEN_CSS = """
 .wetten .nr { width: 14mm; font-weight: 700; }
 .wetten .tipp { width: 24mm; font-size: 8pt; color: #666; }
 .wetten th { font-size: 8pt; }
+.wetten td { height: 8.2mm; }
+.wetten .abzug { width: 16mm; }
+.hilfe { display: flex; gap: 4mm; margin-top: 2mm; font-size: 6.6pt; line-height: 1.3; color: #333; }
+.hilfe div { flex: 1; }
 """
 
 
@@ -425,14 +486,20 @@ def boegen_dokument() -> str:
         "Ab 6 Personen Kurze Nacht mit 5 Runden, Volle Nacht siehe Regelheft. Peak-Time zählt doppelt.</p>"
         '<table><tr><th class="nr">Runde</th><th class="aktkopf">Akt</th>' + "<th></th>" * 8 + f"</tr>{zeilen}"
         '<tr><th colspan="2">Summe</th>' + "<td></td>" * 8 + "</tr></table></div>")
-    reihe = "".join(f'<tr><td class="nr">{r}</td>' + "<td></td>" * 7 + '<td class="tipp">1 · 2 · 3</td></tr>'
+    # Spielerblatt (externe Prüfung 11.12.2026): Tipps mit Namen statt Platznummern (Plätze wandern beim
+    # Vordrängeln), eine Spalte für Abzüge und die Spielhilfe auf jedem Blatt.
+    reihe = "".join(f'<tr><td class="nr">{r}</td><td></td><td></td><td class="tipp">1 · 2 · 3</td><td></td><td></td></tr>'
                     for r in range(1, 9))
+    hilfe = ('<div class="hilfe"><div><b>Ablauf</b>' + "".join(f"<br>{html.escape(z)}" for z in ABLAUF) + "</div>"
+             '<div><b>Punkte</b>' + "".join(f"<br>{html.escape(z)}" for z in PUNKTE) + "</div></div>")
     blatt = ('<div class="halb bogen"><h1>Spielerblatt <span>Name: ______________________</span></h1>'
-             "<p>Live-Wette: Während ein Gast redet, schreibst du unter seinen Platz in der Schlange R (kommt rein) "
-             "oder X (fliegt raus). Deinen eigenen Platz lässt du leer. Als abgewiesener Gast kreist du am Ende den "
-             "Auftrag ein, den du für den richtigen hältst.</p>"
-             '<table class="wetten"><tr><th class="nr">Runde</th>' + "".join(f"<th>Platz {p}</th>" for p in range(1, 8))
-             + f'<th class="tipp">Auftrag</th></tr>{reihe}</table></div>')
+             "<p>Kommt-rein-Tipps: Während der Plädoyers schreibst du die Namen der Gäste auf, die du drin siehst, "
+             "so viele, wie es Plätze gibt (1 oder 2). Ein Name steht, sobald dessen Plädoyer endet. Auftrag: Als "
+             "Türsteher kreist du deine echte Nummer ein, bevor die anderen raten; als abgewiesener Gast deinen Tipp. "
+             "Abzüge: Petz-Minuspunkte dieser Runde.</p>"
+             '<table class="wetten"><tr><th class="nr">Runde</th><th>Tipp 1 (Name)</th><th>Tipp 2 (Name)</th>'
+             '<th class="tipp">Auftrag</th><th class="abzug">Abzüge</th><th>Notiz</th>'
+             f"</tr>{reihe}</table>{hilfe}</div>")
     for _ in range(4):
         seiten.append(f'<div class="seite">{blatt}{blatt}</div>')
     return dokument("Kommst hier nicht rein · Bögen", "".join(seiten), CSS + BOGEN_CSS)

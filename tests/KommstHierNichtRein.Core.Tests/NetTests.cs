@@ -65,7 +65,7 @@ public class NetTests
         while (e.Round.Phase != RoundPhase.Plea) e.Apply(new Advance { PlayerId = e.HostId });
         var q = e.Round.Queue;
         e.Apply(new PlaceBet(true) { PlayerId = q[1] });
-        e.Apply(new PlaceBet(false) { PlayerId = q[2] });
+        e.Apply(new PlaceBet(true) { PlayerId = q[2] });
         Assert.Single(StateJson.ViewFor(e.State, q[1]).Round.Bets);
 
         while (e.Round.Phase != RoundPhase.Review) e.Apply(new Advance { PlayerId = e.HostId });

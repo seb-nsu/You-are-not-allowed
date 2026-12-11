@@ -74,7 +74,7 @@ public partial class LobbyBrowserPanel : CanvasLayer
     public void Show(IReadOnlyList<LobbyListing> lobbies)
     {
         foreach (var c in _rows.GetChildren()) c.QueueFree();
-        _status.Text = lobbies.Count == 0 ? Tr("BROWSER_NONE") : string.Format(Tr("BROWSER_FOUND"), lobbies.Count);
+        _status.Text = lobbies.Count == 0 ? Tr("BROWSER_NONE") : string.Format(Tr(lobbies.Count == 1 ? "BROWSER_FOUND_ONE" : "BROWSER_FOUND"), lobbies.Count);
         foreach (var lobby in lobbies)
         {
             var row = new HBoxContainer();

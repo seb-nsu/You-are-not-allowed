@@ -63,8 +63,11 @@ es; stand keiner in der Schlange, gilt sie als erfüllt (`core/Rules/OrderCheck.
 { "id": "joker.raid", "effect": "raid", "title": { "de": "…", "en": "…" }, "text": { "de": "…", "en": "…" }, "stream_safe": true }
 ```
 
-Joker: `effect` ist eine der sechs Wirkungen aus Konzept 4 (`bribe`, `know_the_boss`, `cut_in_line`,
-`identity_theft`, `raid`, `silent_film`). Neue Wirkungen brauchen Code in `JokerEffect`.
+Joker: `effect` ist eine der acht Wirkungen aus Konzept 4 (`bribe`, `know_the_boss`, `cut_in_line`,
+`identity_theft`, `raid`, `silent_film`, `slow_motion`, `second_chance`). Neue Wirkungen brauchen Code in `JokerEffect`.
+Kartentexte sagen, was der Code tut: Vordrängeln nur mit Gästen, die noch nicht geredet haben, Identitätsdiebstahl nicht
+vorn in der Schlange, Zeitlupe gibt 15 Sekunden mehr, die zweite Chance lässt den Türsteher über alle neu urteilen und
+gilt einmal pro Runde, der Bestechungspunkt verfällt, wenn der Türsteher gefeuert wird.
 
 ```json
 { "id": "club.senior_tea_dance", "name": { "de": "…", "en": "…" }, "rule": { "de": "…", "en": "…" },

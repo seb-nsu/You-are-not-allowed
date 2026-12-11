@@ -35,7 +35,7 @@ Alles, was das Duell an Daten braucht, mit Feldern, Beispielen und Prüfregeln f
       "idle_anim": "adjust_bow_tie",
       "lines": [
         { "id": "greet_1", "slot": "greet",
-          "text": { "de": "Guten Abend. Pino. Sie erwarten mich sicher.", "en": "Good evening, sir or madam. Pino. I believe I'm expected." },
+          "text": { "de": "Guten Abend. Pino. Sie erwarten mich sicher.", "en": "Good evening, sir or ma'am. Pino. I believe I'm expected." },
           "speech_tags": ["uses_sie", "says_own_name"], "stream_safe": true },
         { "id": "tell_trouble_1", "slot": "tell", "trait": "trouble", "pair": 1, "motif": "spill",
           "text": { "de": "…", "en": "…" }, "speech_tags": ["offers"], "stream_safe": true },
@@ -227,7 +227,7 @@ Im Hauptspiel ändert sich nichts: Dort bleiben diese Regeln Gruppen-Regeln mit 
   "thanks": "bedankt sich",
   "touches": "fasst den Türsteher an oder versucht es",
   "uses_du": "duzt den Türsteher (EN: kumpelhafte Anrede)",
-  "uses_sie": "siezt den Türsteher (EN: „sir or madam“)",
+  "uses_sie": "siezt den Türsteher (EN: „sir or ma'am“)",
   "whispers": "flüstert",
   "winks": "zwinkert dem Türsteher zu"
 },

@@ -5,7 +5,7 @@
     "glasses": "trägt eine Brille oder Taucherbrille",
     "mask": "Gesicht verdeckt oder geschminkt (Maske, Helm, Visier, Bettlaken)",
     "uniform": "Berufs- oder Dienstkleidung",
-    "supernatural": "übernatürlich (Vampir, Geist, Hexe, Zombie, Yeti)",
+    "supernatural": "übernatürlich (Vampir, Geist, Hexe, Zauberer, Zombie, Yeti)",
     "senior": "über 70",
     "fancy": "schick angezogen (Smoking, Anzug, Abendkleid)",
     "sporty": "in Sportkleidung",
@@ -13,7 +13,7 @@
     "food": "als Essen verkleidet oder selbst Essen"
   },
   "order_tags": {
-    "address_du": "Regel verlangt, dass ein Gast den Türsteher duzt",
+    "address_du": "Regel verlangt eine vertraute Anrede (duzen, „Kumpel“)",
     "address_sie": "Regel verlangt, dass ein Gast den Türsteher siezt",
     "bouncer_talks": "Türsteher muss länger reden (Witz, Geschichte)",
     "bans_animals": "Regel verbietet Tiere",

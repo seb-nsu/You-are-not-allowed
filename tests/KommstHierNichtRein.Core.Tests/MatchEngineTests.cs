@@ -5,6 +5,7 @@ using KommstHierNichtRein.Core.Cards;
 using KommstHierNichtRein.Core.Match;
 using KommstHierNichtRein.Core.Round;
 using KommstHierNichtRein.Core.Rules;
+using KommstHierNichtRein.Core.Scoring;
 using Xunit;
 
 namespace KommstHierNichtRein.Core.Tests;
@@ -109,7 +110,7 @@ public class MatchEngineTests
     {
         for (int seed = 0; seed < 20; seed++)
         {
-            var e = Engine(4, new MatchSettings { Seed = seed, ClubIds = new[] { "club.senior_tea_dance" } });
+            var e = Engine(4, new MatchSettings { Seed = seed, ClubIds = new[] { "club.senior_tea_dance" }, WarmUpRound = false });
             Assert.True(Decks.Clubs.Single(c => c.Id == "club.senior_tea_dance").Allows(e.Order));
             Assert.Contains(e.Round.OrderId, e.Round.GuessOptions);
             Assert.Equal(3, e.Round.GuessOptions.Distinct().Count());
@@ -119,7 +120,7 @@ public class MatchEngineTests
     [Fact]
     public void Zoo_TeiltNurTiereAus()
     {
-        var e = Engine(5, new MatchSettings { Seed = 9, ClubIds = new[] { MatchEngine.ZooClubId } });
+        var e = Engine(5, new MatchSettings { Seed = 9, ClubIds = new[] { MatchEngine.ZooClubId }, WarmUpRound = false });
         Assert.All(e.Round.Guests, g => Assert.True(e.RoleOf(g.PlayerId).HasTag("animal")));
     }
 
@@ -175,7 +176,7 @@ public class MatchEngineTests
         Assert.False(e.Apply(Cmd(new EndPlea(), e.Round.BouncerId)).Ok);
 
         Assert.False(e.Apply(Cmd(new Admit(new[] { first, second }), first)).Ok);
-        Assert.False(e.Apply(Cmd(new Admit(new[] { first }), e.Round.BouncerId)).Ok);
+        Assert.False(e.Apply(Cmd(new Admit(new[] { first, second, queue[2] }), e.Round.BouncerId)).Ok);
         Assert.False(e.Apply(Cmd(new Admit(new[] { first, e.Round.BouncerId }), e.Round.BouncerId)).Ok);
         Assert.True(e.Apply(Cmd(new Admit(new[] { first, second }), e.Round.BouncerId)).Ok);
 
@@ -232,7 +233,8 @@ public class MatchEngineTests
         Assert.Equal(3 * m, pts[queue[1]]);
         Assert.Equal(1 * m, pts[queue[2]]);
         Assert.Equal(1 * m, pts[queue[3]]);
-        Assert.Equal(0, pts[bouncer]);
+        // Einer von zwei Abgewiesenen rät richtig: höchstens die Hälfte, also +2 fürs Einhalten und +1 obendrauf.
+        Assert.Equal(broken ? 0 : (ScoreTable.BouncerKept + ScoreTable.BouncerUndetected) * m, pts[bouncer]);
         Assert.Equal(1, e.Round.Index);
         Assert.Equal(broken ? 1 : (int?)null, e.State.Players.Single(p => p.Id == bouncer).VestRound);
     }
@@ -253,7 +255,7 @@ public class MatchEngineTests
     [Fact]
     public void Petzen_EinmalJeZielUndMinusPunkt()
     {
-        var e = Engine(4);
+        var e = Engine(4, new MatchSettings { Seed = 42, WarmUpRound = false });
         var q = e.Round.Queue;
         Assert.False(e.Apply(Cmd(new ReportClubRule(e.Round.BouncerId), q[0])).Ok);
         AdvanceTo(e, RoundPhase.LineUp);
@@ -263,6 +265,61 @@ public class MatchEngineTests
         Assert.False(e.Apply(Cmd(new ReportClubRule("p9"), q[0])).Ok);
         Assert.True(e.Apply(Cmd(new ReportClubRule(q[1]), e.Round.BouncerId)).Ok);
         Assert.Equal(2, e.Round.Reports.Count);
+    }
+
+    [Fact]
+    public void Wetten_NurKommtRein_SoVieleWiePlaetze()
+    {
+        var e = Engine(5);
+        AdvanceTo(e, RoundPhase.Plea);
+        var q = e.Round.Queue.ToList();
+        string bettor = q[3];
+        Assert.False(e.Apply(Cmd(new PlaceBet(false), bettor)).Ok);
+        Assert.True(e.Apply(Cmd(new PlaceBet(true), bettor)).Ok);
+        Assert.True(e.Apply(Cmd(new EndPlea(), q[0])).Ok);
+        Assert.True(e.Apply(Cmd(new PlaceBet(true), bettor)).Ok);
+        Assert.True(e.Apply(Cmd(new EndPlea(), q[1])).Ok);
+        Assert.False(e.Apply(Cmd(new PlaceBet(true), bettor)).Ok); // 5 Spieler: 2 Plätze, 2 Tipps
+        Assert.Equal(2, e.Round.Bets.Count(b => b.BettorId == bettor));
+    }
+
+    [Fact]
+    public void Urteil_BannGehtVor_PlaetzeDuerfenNurBeiBannLeerBleiben()
+    {
+        for (int seed = 0; seed < 200; seed++)
+        {
+            var e = Engine(5, new MatchSettings { Seed = seed });
+            AdvanceTo(e, RoundPhase.Verdict);
+            var q = e.Round.Queue.ToList();
+            var banned = q.Where(id => OrderCheck.Banned(e.Order.Ban, e.RoleOf(id))).ToList();
+            if (e.Order.Ban.Check == RuleCheck.Group)
+            {
+                Assert.True(e.Apply(Cmd(new Admit(new[] { q[0] }), e.Round.BouncerId)).Ok);
+                continue;
+            }
+            var free = q.Except(banned).ToList();
+            if (free.Count >= 2)
+            {
+                Assert.False(e.Apply(Cmd(new Admit(new[] { free[0] }), e.Round.BouncerId)).Ok);
+                continue;
+            }
+            Assert.True(e.Apply(Cmd(new Admit(free), e.Round.BouncerId)).Ok);
+            Assert.NotEqual(RuleOutcome.Broken, e.Round.OrderOutcome);
+            return;
+        }
+    }
+
+    [Fact]
+    public void ErsteRunde_OhneHausregel()
+    {
+        var e = Engine(4, new MatchSettings { Seed = 3, ClubIds = new[] { MatchEngine.ZooClubId } });
+        Assert.True(e.Round.WarmUp);
+        AdvanceTo(e, RoundPhase.LineUp);
+        Assert.False(e.Apply(Cmd(new ReportClubRule(e.Round.BouncerId), e.Round.Queue[0])).Ok);
+        AdvanceTo(e, RoundPhase.Draft);
+        Assert.Equal(1, e.Round.Index);
+        Assert.False(e.Round.WarmUp);
+        Assert.All(e.Round.Guests, g => Assert.True(e.RoleOf(g.PlayerId).HasTag("animal")));
     }
 
     // ---------- Joker ----------
@@ -407,6 +464,7 @@ public class MatchEngineTests
         Assert.Equal(RoundPhase.Stamp, e.Round.Phase);
         Assert.True(e.Round.Guests.Single(g => g.PlayerId == q[2]).Admitted);
         Assert.False(e.Round.Guests.Single(g => g.PlayerId == q[1]).Admitted);
+        Assert.False(e.Apply(Cmd(new PlayCard(false), q[3])).Ok); // einmal pro Runde
     }
 
     [Fact]
@@ -450,7 +508,7 @@ public class MatchEngineTests
         Assert.Equal(broken ? 0 : ScoringBribeAndUndetected(), e.State.Results[0][bouncer]);
     }
 
-    private static int ScoringBribeAndUndetected() => Scoring.ScoreTable.Bribe + Scoring.ScoreTable.BouncerUndetected;
+    private static int ScoringBribeAndUndetected() => ScoreTable.Bribe + ScoreTable.BouncerKept + ScoreTable.BouncerUndetected;
 
     [Fact]
     public void Afterhour_JederGastHatEineChaosKarte()

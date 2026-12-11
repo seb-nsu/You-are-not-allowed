@@ -83,6 +83,9 @@ public sealed class RoundState
     public int Index { get; set; }
     public Act Act { get; set; }
     public string ClubId { get; set; } = "";
+    /// <summary>Erste Runde der Nacht: Die Hausregel des Clubs gilt noch nicht (Konzept 3.1).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool WarmUp { get; set; }
     public string BouncerId { get; set; } = "";
     /// <summary>Auftrag des Türstehers; für andere bis zur Review geschwärzt.</summary>
     public string? OrderId { get; set; }
@@ -135,7 +138,8 @@ public sealed class GuestState
     public bool ChaosUsed { get; set; }
     public bool PleaDone { get; set; }
     public bool Admitted { get; set; }
-    /// <summary>Per Codewort sofort eingelassen (Geheimbund-Keller); zählt nicht zu den Plätzen beim Urteil (E-06 a).</summary>
+    /// <summary>Per Codewort eingelassen (Geheimbund-Keller); zählt nicht zu den Plätzen beim Urteil (E-06 a). Bis zum
+    /// Urteil sieht das nur der Türsteher.</summary>
     public bool ByCodeword { get; set; }
     /// <summary>Getippter Auftrag (Index in <see cref="RoundState.GuessOptions"/>).</summary>
     public int? Guess { get; set; }

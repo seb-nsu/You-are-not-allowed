@@ -3,6 +3,7 @@
 Aerobic-Trainerin
 Aszendent
 aufbehalten
+ausgebüxt
 aushilft
 Babyfon
 Babysitter-Einsatz
@@ -12,8 +13,8 @@ Bassline
 Beat
 Bedank
 Bello
-Benutz
 benutz
+Benutz
 Beschreib
 Bingo
 Bingo-Königin
@@ -51,6 +52,7 @@ fall
 festgewachsener
 find
 Flirtcoach
+Flüsterer
 Flüsterton
 Follower
 freestyle
@@ -161,6 +163,7 @@ Schafspelz
 schickste
 schmeck
 Schnulzensänger
+schrei
 Schäfchenzählen
 seh
 Selbstaufbauen
@@ -168,6 +171,7 @@ Selfiestick
 Shot-Verkäuferin
 Smoothie
 Sorg
+sorry
 Spatzi
 Spielersuche
 Split
@@ -180,6 +184,7 @@ Sumoringer
 Sushi-Röllchen
 tack
 Tangopartnerin
+Tangoschuhen
 tausch
 Teichführung
 Thermoskanne
@@ -194,6 +199,7 @@ USB-Stick
 vertan
 vieren
 vierlagiges
+Vinyl
 VIP
 VIP-Bändchen
 VIP-Karte
@@ -204,6 +210,7 @@ VR-Brille
 VR-Headset
 Wackelpudding
 Wasser-Sommelier
+weggehüpft
 Wellness-Kur
 Wellness-Wochenende
 Wischmopp
