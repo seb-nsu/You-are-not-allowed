@@ -164,6 +164,7 @@ you-are-not-allowed/
 │  ├─ karten_tabelle.py        Lesefassung und CSV der Karten
 │  ├─ karten_sprache.py        Sprachprüfung der Kartentexte (humanizer-de, Hunspell, /humanizer-Regeln)
 │  ├─ karten_druck.py          Druckfassung und ausgeteilte Partie für den Papier-Test
+│  ├─ papierspiel.py           Papierspiel für den Tisch: Karten 63 × 88 mm, Rückseiten, Bögen, Regelheft
 │  └─ blockbench/              Skripte für Blockouts (Muster aus Two)
 └─ docs/
    ├─ konzept.md               Gesamtstand (aus PR #1)
