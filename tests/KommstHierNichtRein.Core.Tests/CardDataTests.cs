@@ -269,6 +269,15 @@ public class OrderCheckTests
         Assert.Equal(RuleOutcome.Broken, OrderCheck.Evaluate(Order("animal", "hat"), new[] { Penguin, King, Robot }, new[] { Robot }));
 
     [Fact]
+    public void Codewort_BrichtKeinenBann_ZaehltAberFuerDiePflicht()
+    {
+        var queue = new[] { Penguin, King, Robot };
+        Assert.Equal(RuleOutcome.Kept, OrderCheck.Evaluate(Order("animal", "hat"), queue, new[] { Penguin, King }, exemptFromBan: new[] { Penguin }));
+        Assert.Equal(RuleOutcome.Kept, OrderCheck.Evaluate(Order("animal", "royal"), queue, new[] { King, Robot }, exemptFromBan: new[] { King }));
+        Assert.Equal(RuleOutcome.Broken, OrderCheck.Evaluate(Order("animal", "hat"), queue, new[] { Penguin, King }, exemptFromBan: new[] { King }));
+    }
+
+    [Fact]
     public void Pflicht_UnerfuellbarGiltAlsErfuellt() =>
         Assert.Equal(RuleOutcome.Kept, OrderCheck.Evaluate(Order("animal", "hat"), new[] { Penguin, Robot }, new[] { Robot }));
 

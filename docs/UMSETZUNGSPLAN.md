@@ -321,11 +321,11 @@ Zwei externe Prüfrunden haben Regelfälle gefunden, die keine Kartentexte sind,
 
 | # | Aufgabe | Wer | Was genau wird benötigt | Ab wann |
 | :--- | :--- | :--- | :--- | :--- |
-| 1.22 | E-04-Bremse: eine Beschwerde pro Spieler und Partie, eine Ja-Stimme verbraucht sie (`MatchEngine.VoteComplaint`, `RoundScoring`), mit Tests | **C** | – | jetzt |
-| 1.23 | Geheimbund-Keller: Wer das Codewort sagt, kommt rein, ohne dass ein Bann als gebrochen zählt | **C** | – | nach 1.15 |
-| 1.24 | Raumstation-Lounge: Das vorgeschriebene „Over“ zählt nicht für den Englisch-Bann; die Clubregel gilt pro Redebeitrag statt pro Satz | **C** | – | nach 1.15 |
-| 1.25 | Identitätsdiebstahl-Joker: nur spielbar, solange der Gast davor noch spricht; das Urteil gilt für die neue Rolle | **C** | – | nach 1.12 |
-| 1.26 | Joker-Vielfalt: zwei neue Wirkungen „Zeitlupe“ (15 Sekunden extra, der Türsteher fragt in Zeitlupe) und „Zweite Chance“ (nach einem Raus einen Satz nachlegen) in `JokerEffect` und MatchEngine; danach je Wirkung zwei bis drei Karten statt drei bis fünf | **C** Code und Entwurf, **S** Text | – | nach 1.12 |
+| 1.22 | E-04-Bremse: eine Beschwerde pro Spieler und Partie, eine Ja-Stimme verbraucht sie (`MatchEngine.VoteComplaint`, `RoundScoring`), mit Tests | **C** | – | erledigt 11.12.2026 |
+| 1.23 | Geheimbund-Keller: Wer das Codewort sagt, kommt rein, ohne dass ein Bann als gebrochen zählt | **C** | – | erledigt 11.12.2026 |
+| 1.24 | Raumstation-Lounge: Das vorgeschriebene „Over“ zählt nicht für den Englisch-Bann; die Clubregel gilt pro Redebeitrag statt pro Satz. Umgesetzt über das Auftrags-Tag `bans_english`, das der Club ausschließt | **C** | – | erledigt 11.12.2026 |
+| 1.25 | Identitätsdiebstahl-Joker: nur spielbar, solange der Gast davor noch spricht; das Urteil gilt für die neue Rolle | **C** | – | erledigt 11.12.2026 |
+| 1.26 | Joker-Vielfalt: zwei neue Wirkungen „Zeitlupe“ (15 Sekunden extra, der Türsteher fragt in Zeitlupe) und „Zweite Chance“ (nach einem Raus einen Satz nachlegen) in `JokerEffect` und MatchEngine; danach je Wirkung zwei bis drei Karten statt drei bis fünf | **C** Code und Entwurf, **S** Text | – | erledigt 11.12.2026 |
 
 Der Kindergeburtstag ist im Duell schon ausgeschlossen (`docs/duel/SPEZIFIKATION.md`), Bot-Sprüche mit langen Wörtern brauchen dort keine eigene Regel.
 
@@ -454,7 +454,7 @@ Aus [konzept.md](konzept.md) Abschnitt 17. **Stand 10.12.2026: alle entschieden.
 | ID | Frage | Spätestens bis | Entscheidung |
 | :--- | :--- | :--- | :--- |
 | E-03 | Doppelte Punkte in der Peak-Time | Papier-Test (0P.4) | **Entschieden (10.12.2026):** a) alle Punkte doppelt, auch Türsteher; im Papier-Test auf Fairness beobachten |
-| E-04 | Beschwerde löst „Gefeuert!“ aus? | Papier-Test | **Entschieden (10.12.2026):** a) Beschwerde löst „Gefeuert!“ aus, jeder Spieler hat nur eine Beschwerde pro Partie; die Bremse ist noch nicht im Code (siehe Stand 10.12.2026 unten) |
+| E-04 | Beschwerde löst „Gefeuert!“ aus? | Papier-Test | **Entschieden (10.12.2026):** a) Beschwerde löst „Gefeuert!“ aus, jeder Spieler hat nur eine Beschwerde pro Partie; die Bremse ist seit 11.12.2026 im Code (1.22) |
 | E-13 | Steamworks-Wrapper | Ende Prototyp Woche 1 | **Entschieden (07.12.2026): sofort auf Steamworks.NET.AnyCPU (SDK 1.65)**; Two bleibt vorerst auf Steamworks.NET 2024.8.0 |
 | E-01 | Partielänge bei 6–8 Spielern | Prototyp Woche 2 | **Entschieden (10.12.2026):** b) „Kurze Nacht“ ab 6 Spielern Standard, „Volle Nacht“ als Option; so schon im Code |
 | E-05 | Club-Wechsel je Runde oder je Partie | Prototyp Woche 2 | **Entschieden (10.12.2026):** a) jede Runde, VIP wählt den Startclub |

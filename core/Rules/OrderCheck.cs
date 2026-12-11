@@ -40,13 +40,16 @@ public static class OrderCheck
     /// Gesamtergebnis: gebrochen, sobald eine automatisch prüfbare Regel gebrochen ist; sonst Gruppe, wenn eine Regel
     /// offen ist; sonst eingehalten.
     /// </summary>
-    public static RuleOutcome Evaluate(BouncerOrderCard order, IReadOnlyCollection<RoleCard> queue, IReadOnlyCollection<RoleCard> admitted)
+    /// <param name="exemptFromBan">Eingelassene, die der Türsteher nicht ausgesucht hat (Codewort): Sie zählen für die
+    /// Pflicht, brechen aber keinen Bann.</param>
+    public static RuleOutcome Evaluate(BouncerOrderCard order, IReadOnlyCollection<RoleCard> queue, IReadOnlyCollection<RoleCard> admitted,
+        IReadOnlyCollection<RoleCard>? exemptFromBan = null)
     {
         foreach (var role in admitted)
         {
             if (!queue.Contains(role)) throw new ArgumentException($"{role.Id} wurde eingelassen, stand aber nicht in der Schlange", nameof(admitted));
         }
-        var ban = Ban(order.Ban, admitted);
+        var ban = Ban(order.Ban, exemptFromBan is null ? admitted : admitted.Where(r => !exemptFromBan.Contains(r)));
         var duty = Duty(order.Duty, queue, admitted);
         if (ban == RuleOutcome.Broken || duty == RuleOutcome.Broken) return RuleOutcome.Broken;
         if (ban == RuleOutcome.GroupDecides || duty == RuleOutcome.GroupDecides) return RuleOutcome.GroupDecides;

@@ -69,7 +69,7 @@ MAX_LEN = {
 }
 
 PROP_SLOTS = {"body", "hat", "glasses", "accessory"}
-EFFECTS = {"bribe", "know_the_boss", "cut_in_line", "identity_theft", "raid", "silent_film"}
+EFFECTS = {"bribe", "know_the_boss", "cut_in_line", "identity_theft", "raid", "silent_film", "slow_motion", "second_chance"}
 
 # Stilmuster aus humanizer-de (marmbiz/humanizer-de, references/patterns.md, assets/checkliste-ki-tells.md),
 # auf Kartentexte zugeschnitten: kurze Sätze, gesprochene Sprache, keine Werbesprache.

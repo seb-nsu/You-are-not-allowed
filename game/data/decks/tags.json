@@ -17,6 +17,7 @@
     "address_sie": "Regel verlangt, dass ein Gast den Türsteher siezt",
     "bouncer_talks": "Türsteher muss länger reden (Witz, Geschichte)",
     "bans_animals": "Regel verbietet Tiere",
-    "long_words": "Regel verlangt lange Wörter oder Fremdwörter"
+    "long_words": "Regel verlangt lange Wörter oder Fremdwörter",
+    "bans_english": "Regel verbietet Wörter aus der anderen Spielsprache"
   }
 }

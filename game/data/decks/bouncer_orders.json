@@ -157,7 +157,7 @@
     { "id": "order.no_english",
       "ban": { "text": { "de": "Wer ein englisches Wort benutzt, fliegt.", "en": "Anyone who uses a German word is out." }, "check": "group" },
       "duty": { "text": { "de": "Lass mindestens einen rein, der dir was vorsingt.", "en": "Admit at least one guest who sings to you." }, "check": "group" },
-      "tags": [], "stream_safe": true },
+      "tags": ["bans_english"], "stream_safe": true },
     { "id": "order.no_laughing",
       "ban": { "text": { "de": "Wer über seine eigene Ausrede lacht, fliegt.", "en": "Anyone who laughs at their own excuse is out." }, "check": "group" },
       "duty": { "text": { "de": "Lass mindestens einen rein, der ein Tiergeräusch macht.", "en": "Admit at least one guest who makes an animal noise." }, "check": "group" },
