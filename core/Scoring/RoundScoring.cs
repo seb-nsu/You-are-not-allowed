@@ -16,12 +16,15 @@ public sealed record RoundResult(
     IReadOnlyList<string> GuessedOrder);
 
 /// <summary>
-/// Rechnet eine Runde nach Konzept 5 ab. Arbeitsannahmen bis zur Entscheidung: E-03 a (Peak-Time verdoppelt alle
-/// Punkte), E-04 a (erfolgreiche Beschwerde löst „Gefeuert!“ aus, keine zusätzliche −1).
+/// Rechnet eine Runde nach Konzept 5 ab. Entschieden: E-03 a (Peak-Time verdoppelt alle Punkte), E-04 a
+/// (erfolgreiche Beschwerde löst „Gefeuert!“ aus, keine zusätzliche −1; eine Beschwerde pro Spieler und Partie).
 /// </summary>
 public static class RoundScoring
 {
-    public static RoundResult Score(RoundState round, BouncerOrderCard order, IEnumerable<string> players)
+    /// <param name="spentComplaints">Spieler, die ihre eine Beschwerde der Partie schon verbraucht haben (E-04). Sie
+    /// enthalten sich; die Mehrheit zählt unter den Abgewiesenen, die noch eine haben.</param>
+    public static RoundResult Score(RoundState round, BouncerOrderCard order, IEnumerable<string> players,
+        IReadOnlyCollection<string>? spentComplaints = null)
     {
         var points = players.ToDictionary(p => p, _ => 0);
         void Add(string player, int value) => points[player] = points.GetValueOrDefault(player) + value;
@@ -59,8 +62,9 @@ public static class RoundScoring
         foreach (var id in favorites) Add(id, ScoreTable.Favorite);
 
         bool hasGroupRule = order.Ban.Check == RuleCheck.Group || order.Duty.Check == RuleCheck.Group;
-        bool complaint = hasGroupRule && rejected.Count > 0
-            && round.Complaints.Count(c => c.Value && rejected.Any(r => r.PlayerId == c.Key)) * 2 > rejected.Count;
+        var eligible = rejected.Where(g => spentComplaints is null || !spentComplaints.Contains(g.PlayerId)).ToList();
+        bool complaint = hasGroupRule && eligible.Count > 0
+            && round.Complaints.Count(c => c.Value && eligible.Any(r => r.PlayerId == c.Key)) * 2 > eligible.Count;
         bool fired = round.OrderOutcome == RuleOutcome.Broken || complaint;
 
         if (!fired)

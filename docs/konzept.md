@@ -169,9 +169,11 @@ Alle Karten sind Daten (JSON, siehe [13.4](#134-datengetriebenes-kartensystem-un
   - **Goldene VIP-Kreditkarte / Bestechung:** +1 Sofortpunkt für den Türsteher, wenn er dich reinlässt.
   - **Ich kenne den Chef:** Der Türsteher muss dir eine Frage stellen.
   - **Vordrängeln:** Du tauschst deinen Platz in der Schlange.
-  - **Identitätsdiebstahl:** Du klaust deinem Vordermann mitten im Satz Rollen- und Ausredekarte.
+  - **Identitätsdiebstahl:** Du klaust deinem Vordermann mitten im Satz Rollen- und Ausredekarte. Zündbar nur, solange er spricht; das Urteil gilt für die neue Rolle.
   - **Ordnungsamt-Razzia:** Blaulicht; der Türsteher muss eine seiner beiden geheimen Regeln laut vorlesen.
   - **Stummfilm-Fluch:** Der Türsteher darf bei dir nur „Mhm“ oder „Mh-mh“ sagen (im Sprachchat hörbar, ein Nicken sähe niemand).
+  - **Zeitlupe** (11.12.2026): 15 Sekunden mehr für dein Plädoyer; der Türsteher stellt seine Fragen in Zeitlupe.
+  - **Zweite Chance** (11.12.2026): Nach einem „Raus“ legst du einen Satz nach, dann urteilt der Türsteher neu, und dieses Urteil gilt. Ohne neues Urteil bleibt es beim alten.
 
 **Kostüm-Props** **[Festgelegt]:** 300 Rollen bekommen nicht 300 eigene Modelle. Rollen referenzieren Props aus einer Bibliothek (z. B. ~10 Grundkörper, ~40 Hüte, ~20 Brillen, ~30 Accessoires) über die Avatar-Sockets. Die Rollenkarte trägt außerdem **Tags** (z. B. `tier`, `brille`, `hut`), damit Bann-Regeln maschinell geprüft werden können.
 
@@ -223,9 +225,9 @@ Jeder Club ändert **genau eine Regel**; einige greifen zusätzlich in die Audio
 | :--- | :--- | :--- |
 | **Techno-Bunker** (Start) | Türsteher sagt pro Gast höchstens 3 Wörter | Wortzähler über dem Kopf; Türsteher klickt selbst oder Gäste melden |
 | **Seniorentanztee** | Siezen-Pflicht; wer duzt, wird gemeldet | Petz-Button: Tröte + −1 |
-| **Raumstation-Lounge** | Jeder Satz endet mit „Over“ | Funkfilter auf allen Mikros; Rauschen-Squelch am Ende jeder Sprechphase (lautstärkebasiert); fehlendes „Over“ wird gemeldet **[Festgelegt]** |
+| **Raumstation-Lounge** | Jeder Redebeitrag endet mit „Over“ (nicht jeder Satz); Aufträge mit Englisch-Bann kommen hier nicht vor | Funkfilter auf allen Mikros; Rauschen-Squelch am Ende jeder Sprechphase (lautstärkebasiert); fehlendes „Over“ wird gemeldet **[Festgelegt]** |
 | **Zoo nach Feierabend** | Alle Rollen aus dem Tier-Deck, Tiergeräusche erwünscht | leichter Pitch-Shift auf allen Gast-Stimmen |
-| **Geheimbund-Keller** | Auf einer zufälligen Rollenkarte steckt ein Hinweis auf das Codewort; wer es ausspricht, darf sofort rein | Türsteher bestätigt per Knopf; der Einlass kommt zusätzlich zu den 2 Plätzen **[Entschieden E-06, 10.12.2026]** |
+| **Geheimbund-Keller** | Auf einer zufälligen Rollenkarte steckt ein Hinweis auf das Codewort; wer es ausspricht, darf sofort rein | Türsteher bestätigt per Knopf; der Einlass kommt zusätzlich zu den 2 Plätzen **[Entschieden E-06, 10.12.2026]**; wer per Codewort reinkommt, bricht keinen Bann des Türstehers (zählt aber für die Pflicht) |
 | **Hochzeitsfeier** | Jeder Gast muss behaupten, mit dem Brautpaar verwandt zu sein | – |
 | **Kindergeburtstag** | Keine Wörter mit mehr als drei Silben | Anzeige blinkt bei Meldung |
 | **Superheldenbar** | Jeder Gast hat eine nutzlose Superkraft und muss sie vorführen | – |

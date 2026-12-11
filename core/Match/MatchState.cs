@@ -50,6 +50,9 @@ public sealed class PlayerState
     /// <summary>Joker der Partie, einmal zündbar.</summary>
     public string? JokerId { get; set; }
     public bool JokerUsed { get; set; }
+    /// <summary>Gästelisten-Beschwerde verbraucht (E-04: eine pro Spieler und Partie, eine Ja-Stimme verbraucht sie).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool ComplaintUsed { get; set; }
     /// <summary>Runde, in der der Spieler die Praktikanten-Weste trägt (nach „Gefeuert!“).</summary>
     public int? VestRound { get; set; }
     /// <summary>Verbindung weg: steht als „Auf Toilette“-Pappaufsteller in der Schlange, sein Plädoyer wird übersprungen.</summary>
@@ -115,6 +118,8 @@ public sealed class RoundState
     public int? Codeword { get; set; }
     /// <summary>Gast, auf dessen Rollenkarte das Codewort steht; geschwärzt wie <see cref="Codeword"/>.</summary>
     public string? InitiateId { get; set; }
+    /// <summary>Zweite Chance (Joker): Dieser abgewiesene Gast legt einen Satz nach, der Türsteher urteilt neu.</summary>
+    public string? SecondChanceId { get; set; }
 }
 
 public sealed class GuestState
@@ -134,6 +139,9 @@ public sealed class GuestState
     public bool ByCodeword { get; set; }
     /// <summary>Getippter Auftrag (Index in <see cref="RoundState.GuessOptions"/>).</summary>
     public int? Guess { get; set; }
+    /// <summary>Zeitlupe (Joker) gezündet, bevor der Gast dran war: Sein Plädoyer bekommt die Extrazeit beim Start.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool SlowMotion { get; set; }
 }
 
 /// <summary>Ein Auftritt als Gast in einer abgerechneten Runde.</summary>

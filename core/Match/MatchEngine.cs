@@ -32,6 +32,11 @@ public sealed class MatchEngine
     private readonly Dictionary<string, BouncerOrderCard> _orderById;
     private readonly HashSet<string> _usedOrders = new();
 
+    /// <summary>Extrazeit für das Plädoyer durch den Joker „Zeitlupe“.</summary>
+    public const int SlowMotionSeconds = 15;
+    /// <summary>Zeit für den nachgelegten Satz und das zweite Urteil (Joker „Zweite Chance“).</summary>
+    public const int SecondChanceSeconds = 20;
+
     public MatchState State { get; private set; }
 
     /// <summary>Nach jeder Änderung des Zustands.</summary>
@@ -125,7 +130,10 @@ public sealed class MatchEngine
                 NextPlea();
                 break;
             case RoundPhase.Verdict:
-                Decide(Shuffled(Round.Queue.Where(id => !Guest(id)!.ByCodeword)).Take(AdmitCount).ToList());
+                if (Round.SecondChanceId is not null)
+                    Decide(Round.Guests.Where(g => g.Admitted && !g.ByCodeword).Select(g => g.PlayerId).ToList());
+                else
+                    Decide(Shuffled(Round.Queue.Where(id => !Guest(id)!.ByCodeword)).Take(AdmitCount).ToList());
                 break;
             case RoundPhase.Stamp:
                 Enter(RoundPhase.Guess, _settings.GuessSeconds);
@@ -215,13 +223,17 @@ public sealed class MatchEngine
 
     private CommandResult PlayCard(PlayCard c)
     {
-        if (Round.Phase is not (RoundPhase.LineUp or RoundPhase.Plea)) return CommandResult.Fail("Karten zündet man in der Schlange.");
         var g = Guest(c.PlayerId);
         if (g is null) return CommandResult.Fail("Nur Gäste zünden Karten.");
         var player = Player(c.PlayerId);
         string? cardId = c.Chaos ? (g.ChaosUsed ? null : g.ChaosId) : (player.JokerUsed ? null : player.JokerId);
         if (cardId is null) return CommandResult.Fail(c.Chaos ? "Keine Chaos-Karte übrig." : "Joker schon verbraucht.");
         var card = _jokerById[cardId];
+        if (card.Effect == JokerEffect.SecondChance)
+        {
+            if (Round.Phase != RoundPhase.Stamp) return CommandResult.Fail("Die zweite Chance gibt es nach dem Urteil.");
+        }
+        else if (Round.Phase is not (RoundPhase.LineUp or RoundPhase.Plea)) return CommandResult.Fail("Karten zündet man in der Schlange.");
 
         string? target = null;
         switch (card.Effect)
@@ -238,8 +250,12 @@ public sealed class MatchEngine
             }
             case JokerEffect.IdentityTheft:
             {
+                // Nur mitten im Satz (Umsetzungsplan 1.25): Der Vordermann spricht gerade. So gilt das Urteil für die
+                // neue Rolle, und niemand klaut eine Rolle, deren Plädoyer schon vorbei ist.
                 int mine = Round.Queue.IndexOf(c.PlayerId);
                 if (mine == 0) return CommandResult.Fail("Du hast keinen Vordermann.");
+                if (Round.Phase != RoundPhase.Plea || Round.Current != mine - 1)
+                    return CommandResult.Fail("Klauen geht nur, solange dein Vordermann spricht.");
                 var front = Guest(Round.Queue[mine - 1])!;
                 (g.RoleId, front.RoleId) = (front.RoleId, g.RoleId);
                 (g.ExcuseId, front.ExcuseId) = (front.ExcuseId, g.ExcuseId);
@@ -249,6 +265,22 @@ public sealed class MatchEngine
             case JokerEffect.Raid:
                 Round.RevealedRule = _random.Next(2) == 0 ? Order.Ban.Text : Order.Duty.Text;
                 break;
+            case JokerEffect.SlowMotion:
+            {
+                if (g.PleaDone) return CommandResult.Fail("Dein Plädoyer ist schon vorbei.");
+                if (Round.Phase == RoundPhase.Plea && CurrentGuestId == c.PlayerId) Round.Remaining += SlowMotionSeconds;
+                else if (g.SlowMotion) return CommandResult.Fail("Zeitlupe läuft schon.");
+                else g.SlowMotion = true;
+                break;
+            }
+            case JokerEffect.SecondChance:
+            {
+                if (g.Admitted) return CommandResult.Fail("Du bist doch drin.");
+                if (Round.SecondChanceId is not null) return CommandResult.Fail("Gerade legt schon jemand nach.");
+                Round.SecondChanceId = c.PlayerId;
+                Enter(RoundPhase.Verdict, SecondChanceSeconds);
+                break;
+            }
         }
 
         if (c.Chaos) g.ChaosUsed = true;
@@ -295,6 +327,7 @@ public sealed class MatchEngine
         if (Round.Phase != RoundPhase.Review) return CommandResult.Fail("Beschwerde gibt es nach der Enthüllung.");
         var g = Guest(c.PlayerId);
         if (g is null || g.Admitted) return CommandResult.Fail("Nur abgewiesene Gäste beschweren sich.");
+        if (c.Complain && Player(c.PlayerId).ComplaintUsed) return CommandResult.Fail("Deine Beschwerde für diese Partie ist verbraucht.");
         Round.Complaints[c.PlayerId] = c.Complain;
         return CommandResult.Success;
     }
@@ -392,7 +425,12 @@ public sealed class MatchEngine
         if (Round.Current >= 0) Guest(CurrentGuestId)!.PleaDone = true;
         Round.Current++;
         while (Round.Current < Round.Queue.Count && Player(Round.Queue[Round.Current]).Away) Round.Current++;
-        if (Round.Current < Round.Queue.Count) Enter(RoundPhase.Plea, PleaTiming.PleaSeconds(State.Players.Count));
+        if (Round.Current < Round.Queue.Count)
+        {
+            var next = Guest(CurrentGuestId)!;
+            Enter(RoundPhase.Plea, PleaTiming.PleaSeconds(State.Players.Count) + (next.SlowMotion ? SlowMotionSeconds : 0));
+            next.SlowMotion = false;
+        }
         else if (AdmitCount == 0) Decide(Array.Empty<string>());
         else Enter(RoundPhase.Verdict, _settings.VerdictTimeoutSeconds);
     }
@@ -400,16 +438,23 @@ public sealed class MatchEngine
     private void Decide(IReadOnlyList<string> admitted)
     {
         foreach (var g in Round.Guests) g.Admitted = g.ByCodeword || admitted.Contains(g.PlayerId);
+        Round.SecondChanceId = null;
         var queueRoles = Round.Guests.Select(g => _roleById[g.RoleId]).ToList();
         var admittedRoles = Round.Guests.Where(g => g.Admitted).Select(g => _roleById[g.RoleId]).ToList();
-        Round.OrderOutcome = OrderCheck.Evaluate(Order, queueRoles, admittedRoles);
+        // Wer per Codewort drin ist, hat der Türsteher nicht ausgesucht: Er bricht keinen Bann (Umsetzungsplan 1.23).
+        var byCodeword = Round.Guests.Where(g => g.ByCodeword).Select(g => _roleById[g.RoleId]).ToList();
+        Round.OrderOutcome = OrderCheck.Evaluate(Order, queueRoles, admittedRoles, exemptFromBan: byCodeword);
         Enter(RoundPhase.Stamp, PleaTiming.VerdictSeconds);
     }
 
     private void Finish()
     {
-        var result = RoundScoring.Score(Round, Order, State.Players.Select(p => p.Id));
+        var spent = State.Players.Where(p => p.ComplaintUsed).Select(p => p.Id).ToList();
+        var result = RoundScoring.Score(Round, Order, State.Players.Select(p => p.Id), spent);
         foreach (var p in State.Players) p.Score += result.Points[p.Id];
+        // E-04: Eine Ja-Stimme verbraucht die eine Beschwerde des Spielers, ob sie durchgeht oder nicht.
+        foreach (var (id, complain) in Round.Complaints)
+            if (complain && Round.Guests.Any(x => x.PlayerId == id && !x.Admitted)) Player(id).ComplaintUsed = true;
         State.Results.Add(new Dictionary<string, int>(result.Points));
         foreach (var g in Round.Guests)
             Player(g.PlayerId).Record(new Appearance(g.RoleId, g.ExcuseId, g.Admitted, result.Points[g.PlayerId]));

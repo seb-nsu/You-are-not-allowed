@@ -17,8 +17,8 @@
     {
       "id": "club.space_lounge",
       "name": { "de": "Raumstation-Lounge", "en": "Space Station Lounge" },
-      "rule": { "de": "Jeder Satz endet mit „Over“.", "en": "Every sentence ends with \"over\"." },
-      "excludes_order_tags": [],
+      "rule": { "de": "Wer spricht, endet jedes Mal mit „Over“.", "en": "Every time you speak, end with \"over\"." },
+      "excludes_order_tags": ["bans_english"],
       "prototype": true
     },
     {

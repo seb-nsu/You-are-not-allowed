@@ -184,9 +184,17 @@ public partial class MatchHud : CanvasLayer
         var r = v.Round;
         _mine.AddChild(Text((chaos ? Tr("HUD_CHAOS") : Tr("HUD_JOKER")) + " " + _texts.JokerTitle(cardId), 15, bold: true));
         _mine.AddChild(Text(_texts.JokerText(cardId), 13));
-        bool usable = r.Phase is RoundPhase.LineUp or RoundPhase.Plea;
+        var effect = _texts.JokerEffect(cardId);
+        int mine = r.Queue.IndexOf(_match.MyId);
+        bool usable = effect switch
+        {
+            JokerEffect.SecondChance => r.Phase == RoundPhase.Stamp && r.SecondChanceId is null
+                && r.Guests.Any(g => g.PlayerId == _match.MyId && !g.Admitted),
+            JokerEffect.IdentityTheft => r.Phase == RoundPhase.Plea && mine > 0 && r.Current == mine - 1,
+            _ => r.Phase is RoundPhase.LineUp or RoundPhase.Plea,
+        };
         string? target = null;
-        if (_texts.JokerEffect(cardId) == JokerEffect.CutInLine)
+        if (effect == JokerEffect.CutInLine)
         {
             var waiting = r.Queue.Where((id, i) => id != _match.MyId && !(r.Phase == RoundPhase.Plea && i <= r.Current)).ToList();
             if (waiting.Count == 0) usable = false;
@@ -261,6 +269,7 @@ public partial class MatchHud : CanvasLayer
             }
             case RoundPhase.Verdict when bouncer:
             {
+                if (r.SecondChanceId is { } again) _center.AddChild(Text(string.Format(Tr("HUD_SECOND_CHANCE"), NameOf(v, again)), 16));
                 var open = r.Queue.Where(id => !r.Guests.Single(x => x.PlayerId == id).ByCodeword).ToList();
                 int count = Math.Min(v.Players.Count <= 4 ? 1 : 2, open.Count);
                 _center.AddChild(Text(string.Format(Tr("HUD_ADMIT"), count), 18, bold: true));
@@ -277,6 +286,7 @@ public partial class MatchHud : CanvasLayer
                 break;
             }
             case RoundPhase.Verdict:
+                if (r.SecondChanceId is { } other) _center.AddChild(Text(string.Format(Tr("HUD_SECOND_CHANCE"), NameOf(v, other)), 16));
                 _center.AddChild(Text(Tr("HUD_WAIT_VERDICT"), 18));
                 break;
             case RoundPhase.Stamp:

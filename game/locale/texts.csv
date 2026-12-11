@@ -26,6 +26,7 @@ HUD_JOKER,Joker:,Joker:
 HUD_CHAOS,Chaos-Karte:,Chaos card:
 HUD_PLAY_CARD,Zünden,Play it
 HUD_RAID,Razzia! Eine Regel lautet:,Raid! One rule says:
+HUD_SECOND_CHANCE,Zweite Chance: {0} legt einen Satz nach. Dann gilt das neue Urteil.,Second chance: {0} adds one more sentence. Then the new verdict stands.
 HUD_VIP,VIP der Nacht: {0},VIP of the night: {0}
 HUD_PICK_EXCUSE,Such dir deine Ausrede aus.,Pick your excuse.
 HUD_QUEUE,Schlange:,Queue:

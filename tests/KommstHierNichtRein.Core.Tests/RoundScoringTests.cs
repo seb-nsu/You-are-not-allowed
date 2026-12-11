@@ -147,6 +147,16 @@ public class RoundScoringTests
     }
 
     [Fact]
+    public void Score_VerbrauchteBeschwerdeEnthaeltSich()
+    {
+        var round = Round(GroupOrder);
+        round.Complaints["g3"] = true;
+        Assert.False(RoundScoring.Score(round, GroupOrder, Players).ComplaintUpheld); // 1 von 2
+        Assert.True(RoundScoring.Score(round, GroupOrder, Players, spentComplaints: new[] { "g4" }).ComplaintUpheld); // 1 von 1
+        Assert.False(RoundScoring.Score(round, GroupOrder, Players, spentComplaints: new[] { "g3", "g4" }).ComplaintUpheld);
+    }
+
+    [Fact]
     public void Score_BeschwerdeOhneGruppenRegelGreiftNicht()
     {
         var round = Round(TagOrder);

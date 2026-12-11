@@ -50,6 +50,8 @@ public static class CardJson
         ["identity_theft"] = JokerEffect.IdentityTheft,
         ["raid"] = JokerEffect.Raid,
         ["silent_film"] = JokerEffect.SilentFilm,
+        ["slow_motion"] = JokerEffect.SlowMotion,
+        ["second_chance"] = JokerEffect.SecondChance,
     };
 
     /// <summary>Erlaubte Prop-Sockets einer Rollenkarte (Konzept 13.1).</summary>
