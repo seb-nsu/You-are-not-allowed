@@ -56,24 +56,24 @@ Pinguin im Smoking, Snob mit Manieren. Siezt von sich aus.
 | `excuse_2` |  | Strictly speaking, my tuxedo was invited. I'm only wearing it. | Eingeladen ist genau genommen mein Smoking. Ich trage ihn nur. | – |
 | `excuse_3` |  | My cousin runs the cloakroom and refuses to hang up a single coat without me. | Mein Cousin macht die Garderobe und hängt ohne mich keine einzige Jacke auf. | – |
 | `excuse_4` |  | I hear the ice machine is broken, and I happen to know a great deal about ice. | Ich hab gehört, die Eismaschine ist kaputt, und mit Eis kenne ich mich zufällig sehr gut aus. | – |
-| `tell_trouble_1` | Ä1 💧 | I've brought a bucket of fish to share, mostly by throwing it. | Ich hab einen Eimer Fisch zum Teilen dabei, geteilt wird meistens durch Werfen. | `offers`, `mentions_animal` |
-| `tell_clean_1` | S1 | I've brought a bucket of fish for the staff, wrapped in wax paper, naturally. | Ich hab einen Eimer Fisch fürs Personal dabei, natürlich in Wachspapier. | `offers`, `mentions_animal` |
-| `tell_trouble_2` | Ä2 ⚔️ | The last club still owes me an apology, and this one will soon. | Der letzte Club schuldet mir noch eine Entschuldigung, und dieser hier bald auch. | – |
-| `tell_clean_2` | S2 | The last club sent me a thank-you card, and I had it framed. | Der letzte Club hat mir eine Dankeskarte geschickt, die hängt jetzt eingerahmt bei mir. | – |
+| `tell_trouble_1` | Ä1 💧 | I've brought a bucket of fish for the staff. I'll toss it to them. | Ich hab einen Eimer Fisch fürs Personal dabei. Den werf ich ihnen zu. | `offers`, `mentions_animal` |
+| `tell_clean_1` | S1 | I've brought a bucket of fish for the staff. I'll hand it to them. | Ich hab einen Eimer Fisch fürs Personal dabei. Den reich ich ihnen rüber. | `offers`, `mentions_animal` |
+| `tell_trouble_2` | Ä2 ⚔️ | The last club still owes me an apology, and I've come to collect. | Der letzte Club schuldet mir noch eine Entschuldigung, und die hol ich mir heute ab. | – |
+| `tell_clean_2` | S2 | The last club still owes me a waltz, and I've come to collect. | Der letzte Club schuldet mir noch einen Walzer, und den hol ich mir heute ab. | – |
 | `tell_trouble_3` | Ä3 📢 | I do hope the dance floor is slippery. I announce every slide with a whistle. | Hoffentlich ist die Tanzfläche glatt. Jede Rutschpartie kündige ich mit der Trillerpfeife an. | – |
-| `tell_clean_3` | S3 | I do hope the dance floor is slippery. I slide very slowly and step aside politely for everyone. | Hoffentlich ist die Tanzfläche glatt. Ich rutsche ganz langsam und weiche jedem höflich aus. | – |
-| `tell_trouble_4` | Ä4 👜 | I take home a piece of silver cutlery from every club I visit, as a souvenir. | Aus jedem Club, in dem ich war, nehme ich ein Silberbesteck mit, als Andenken. | – |
-| `tell_clean_4` | S4 | I leave a silver napkin ring in every club I visit, as a thank-you. | In jedem Club, in dem ich war, lasse ich einen silbernen Serviettenring da, als Dankeschön. | – |
+| `tell_clean_3` | S3 | I do hope the dance floor is slippery. I announce every slide with a bow. | Hoffentlich ist die Tanzfläche glatt. Jede Rutschpartie kündige ich mit einer Verbeugung an. | – |
+| `tell_trouble_4` | Ä4 👜 | I take home a silver spoon from every club I visit, as a souvenir. | Aus jedem Club, in dem ich war, nehme ich einen Silberlöffel mit, als Andenken. | – |
+| `tell_clean_4` | S4 | I take home a paper napkin from every club I visit, as a souvenir. | Aus jedem Club, in dem ich war, nehme ich eine Papierserviette mit, als Andenken. | – |
 | `tell_trouble_5` | Ä5 🐾 | My colony is parking the bus, and all three hundred of them are coming in. | Meine Kolonie parkt gerade den Bus, und alle dreihundert kommen gleich mit rein. | `says_number` |
 | `tell_clean_5` | S5 | My colony is parking the bus, and all three hundred of them will wait outside. | Meine Kolonie parkt gerade den Bus, und alle dreihundert warten draußen auf mich. | `says_number` |
 | `tell_trouble_6` | Ä6 🔥 | After the first dance I always light a sparkler. Indoors, of course. | Nach dem ersten Tanz zünde ich immer eine Wunderkerze an. Drinnen, versteht sich. | – |
 | `tell_clean_6` | S6 | After the first dance I always order a hot chocolate. Indoors, of course. | Nach dem ersten Tanz bestelle ich mir immer eine heiße Schokolade. Drinnen, versteht sich. | – |
 | `probe_trouble_1` | ÄN1 💧 | Me, trouble? I only slide across the floor on my belly like a seal, straight into the bar. | Ich und Ärger? Ich rutsche nur auf dem Bauch wie eine Robbe über die Tanzfläche, direkt in die Bar. | `asks_question`, `mentions_animal` |
-| `probe_clean_1` | SN1 | Me, trouble? When I'm nervous, I fold napkins into swans. | Ich und Ärger? Wenn ich nervös bin, falte ich Servietten zu Schwänen. | `asks_question`, `mentions_animal` |
+| `probe_clean_1` | SN1 | Me, trouble? I only slide across the floor on my belly like a seal, straight to the bar. | Ich und Ärger? Ich rutsche nur auf dem Bauch wie eine Robbe über die Tanzfläche, direkt zur Bar. | `asks_question`, `mentions_animal` |
 | `probe_trouble_2` | ÄN2 🔥 | Would you believe, sir or madam, that I've never set a curtain on fire? Not on purpose. | Würden Sie glauben, dass ich noch nie einen Vorhang angezündet habe? Jedenfalls nicht absichtlich. | `asks_question`, `uses_sie` |
-| `probe_clean_2` | SN2 | Would you believe, sir or madam, that I've never spilled a drink? Not even at weddings. | Würden Sie glauben, dass ich noch nie ein Glas verschüttet habe? Nicht mal auf Hochzeiten. | `asks_question`, `uses_sie` |
-| `probe_trouble_3` | ÄN3 ⚔️ | If anyone gets trouble, it's the DJ who called my tuxedo a costume. | Ärger mach ich höchstens dem DJ, der meinen Smoking ein Kostüm genannt hat. | – |
-| `probe_clean_3` | SN3 | If anyone gets trouble, it's the DJ, because I request the same waltz every hour. | Ärger mach ich höchstens dem DJ, weil ich mir jede Stunde denselben Walzer wünsche. | – |
+| `probe_clean_2` | SN2 | Would you believe, sir or madam, that I've never set a curtain on fire? Not once. | Würden Sie glauben, dass ich noch nie einen Vorhang angezündet habe? Nicht ein einziges Mal. | `asks_question`, `uses_sie` |
+| `probe_trouble_3` | ÄN3 ⚔️ | If anyone gets trouble, it's the DJ. I'll have a word with him later. | Ärger mach ich höchstens dem DJ. Mit dem hab ich nachher noch ein Wörtchen zu reden. | – |
+| `probe_clean_3` | SN3 | If anyone gets trouble, it's the DJ. I'll have a waltz with him later. | Ärger mach ich höchstens dem DJ. Mit dem tanz ich nachher noch einen Walzer. | – |
 | `react_1` |  | Thank you, that's very kind. | Danke, sehr freundlich. | `thanks` |
 | `react_2` |  | Between us, I can't actually swim. | Unter uns: Ich kann gar nicht schwimmen. | `tells_secret` |
 | `react_3` |  | I'll pretend I didn't hear that. | Das habe ich jetzt überhört. | – |
@@ -106,26 +106,26 @@ Die eigene Oma mit Rollator. Frech, duzt jeden, hat überall schon getanzt.
 | `excuse_1` |  | My knitting circle has met in there every Thursday since 1974. | Mein Strickkreis trifft sich da drin jeden Donnerstag, seit 1974. | `says_number` |
 | `excuse_2` |  | My grandson's the DJ. (whispers) Well, he has a laptop. | Mein Enkel ist der DJ. (flüstert) Also, er hat einen Laptop. | `knows_dj`, `whispers` |
 | `excuse_3` |  | My doctor says I need more exercise, and the dance floor is closer than the gym. | Mein Arzt sagt, ich brauch mehr Bewegung, und die Tanzfläche ist näher als das Fitnessstudio. | – |
-| `excuse_4` |  | I left my teeth in there last Saturday, and I'd like them back. | Ich hab letzten Samstag mein Gebiss da drin liegen lassen und hätte es gern wieder. | – |
+| `excuse_4` |  | I won the dance-off in there last Saturday, and I'd like my trophy. | Ich hab letzten Samstag da drin den Tanzwettbewerb gewonnen und hätte gern meinen Pokal. | – |
 | `tell_trouble_1` | Ä1 🔥 | I've only got sparklers in my bag. Birthday candles, really, about sixty of them. | Ich hab nur Wunderkerzen in der Tasche, eigentlich Geburtstagskerzen, so um die sechzig. | `says_number` |
 | `tell_clean_1` | S1 | I've only got reading glasses in my bag. Spares, really, about sixty of them. | Ich hab nur Lesebrillen in der Tasche, eigentlich Ersatzbrillen, so um die sechzig. | `says_number` |
 | `tell_trouble_2` | Ä2 ⚔️ | Is Herbert in there? He still owes me a dance and a tooth. | Ist der Herbert da drin? Der schuldet mir noch einen Tanz und einen Zahn. | `asks_question` |
 | `tell_clean_2` | S2 | Is Herbert in there? He still owes me a dance and a recipe. | Ist der Herbert da drin? Der schuldet mir noch einen Tanz und ein Rezept. | `asks_question` |
-| `tell_trouble_3` | Ä3 📢 | I put a bicycle bell on the walker. People should hear me coming. | Ich hab eine Fahrradklingel an den Rollator gemacht. Die Leute sollen mich kommen hören. | – |
-| `tell_clean_3` | S3 | I put tennis balls on the walker's feet. Nobody should hear me coming. | Ich hab Tennisbälle unter den Rollator gemacht. Mich soll keiner kommen hören. | – |
-| `tell_trouble_4` | Ä4 💧 | I made my own cocoa. The jug is in the walker basket, and the lid is a bit loose. | Ich hab eigenen Kakao gekocht. Die Kanne steht im Rollatorkorb, und der Deckel wackelt ein bisschen. | – |
-| `tell_clean_4` | S4 | I baked my own cake. It's in the walker basket, wrapped in a tea towel. | Ich hab eigenen Kuchen gebacken. Der liegt im Rollatorkorb, in ein Geschirrtuch gewickelt. | – |
-| `tell_trouble_5` | Ä5 👜 | Last time I went home with three ashtrays and a fern, and I don't know how. | Letztes Mal bin ich mit drei Aschenbechern und einem Farn heimgegangen, keine Ahnung, wie. | `says_number` |
-| `tell_clean_5` | S5 | Last time I went home with three phone numbers and a fern cutting, all perfectly legal. | Letztes Mal bin ich mit drei Telefonnummern und einem Farnableger heimgegangen, alles ganz legal. | `says_number` |
-| `tell_trouble_6` | Ä6 🐾 | My cat is in the walker basket. She's never been to a club and she's very curious. | Meine Katze sitzt im Rollatorkorb. Die war noch nie im Club und ist sehr neugierig. | `mentions_animal` |
-| `tell_clean_6` | S6 | My cat is at home with the neighbor. She's never been to a club and never will. | Meine Katze ist daheim bei der Nachbarin. Die war noch nie im Club und kommt auch nie mit. | `mentions_animal` |
-| `probe_trouble_1` | ÄN1 📢 | Me? I only want to see if the walker still does forty downhill with the horn on. | Ich? Ich will nur gucken, ob der Rollator bergab mit Hupe noch vierzig schafft. | `asks_question`, `says_number` |
-| `probe_clean_1` | SN1 | Me? I only want to sit down for forty minutes with a cushion. | Ich? Ich will mich nur mal vierzig Minuten mit Kissen hinsetzen. | `asks_question`, `says_number` |
+| `tell_trouble_3` | Ä3 📢 | I put an air horn on the walker. People should hear me coming. | Ich hab eine Drucklufthupe an den Rollator gemacht. Die Leute sollen mich kommen hören. | – |
+| `tell_clean_3` | S3 | I put a bicycle bell on the walker. People should hear me coming. | Ich hab eine Fahrradklingel an den Rollator gemacht. Die Leute sollen mich kommen hören. | – |
+| `tell_trouble_4` | Ä4 💧 | I made my own cocoa. The jug is in the walker basket, without a lid. | Ich hab eigenen Kakao gekocht. Die Kanne steht im Rollatorkorb, ohne Deckel. | – |
+| `tell_clean_4` | S4 | I made my own cocoa. The jug is in the walker basket, with a lid. | Ich hab eigenen Kakao gekocht. Die Kanne steht im Rollatorkorb, mit Deckel. | – |
+| `tell_trouble_5` | Ä5 👜 | Last time I went home with three ashtrays and a fern. | Letztes Mal bin ich mit drei Aschenbechern und einem Farn heimgegangen. | `says_number` |
+| `tell_clean_5` | S5 | Last time I went home with three phone numbers and a fern cutting. | Letztes Mal bin ich mit drei Telefonnummern und einem Farnableger heimgegangen. | `says_number` |
+| `tell_trouble_6` | Ä6 🐾 | My cat is in the walker basket. She's never been to a club. | Meine Katze sitzt im Rollatorkorb. Die war noch nie im Club. | `mentions_animal` |
+| `tell_clean_6` | S6 | My cat is at home with the neighbor. She's never been to a club. | Meine Katze ist daheim bei der Nachbarin. Die war noch nie im Club. | `mentions_animal` |
+| `probe_trouble_1` | ÄN1 📢 | Me? I only want to test the walker's horn. Forty times. | Ich? Ich will nur die Hupe vom Rollator testen. Vierzigmal. | `asks_question`, `says_number` |
+| `probe_clean_1` | SN1 | Me? I only want to test the walker's brakes. Forty times. | Ich? Ich will nur die Bremse vom Rollator testen. Vierzigmal. | `asks_question`, `says_number` |
 | `probe_trouble_2` | ÄN2 ⚔️ | Depends. Is the woman in the red hat in there? She knows why. | Kommt drauf an. Ist die Frau mit dem roten Hut da drin? Die weiß schon, warum. | `asks_question` |
 | `probe_clean_2` | SN2 | Depends. Is the woman in the red hat in there? She's saving me a seat. | Kommt drauf an. Ist die Frau mit dem roten Hut da drin? Die hält mir einen Platz frei. | `asks_question` |
 | `probe_trouble_3` | ÄN3 🐾 | Did I mention my budgie? He's in my handbag, and he hates bass. | Hab ich meinen Wellensittich erwähnt? Der sitzt in der Handtasche und hasst Bässe. | `asks_question`, `mentions_animal` |
-| `probe_clean_3` | SN3 | Did I mention my budgie? He's at home watching the shopping channel. | Hab ich meinen Wellensittich erwähnt? Der sitzt daheim und guckt Teleshopping. | `asks_question`, `mentions_animal` |
-| `react_1` |  | Yes, yes. Speak up, sweetheart, the bass is in my dentures. | Ja, ja. Lauter, Schätzchen, der Bass sitzt mir im Gebiss. | `says_yes`, `uses_du` |
+| `probe_clean_3` | SN3 | Did I mention my budgie? He's at home, and he hates bass. | Hab ich meinen Wellensittich erwähnt? Der sitzt daheim und hasst Bässe. | `asks_question`, `mentions_animal` |
+| `react_1` |  | Yes, yes. Speak up, sweetheart, the bass is louder than you. | Ja, ja. Lauter, Schätzchen, der Bass ist lauter als du. | `says_yes`, `uses_du` |
 | `react_2` |  | Nice shoes, by the way. Very sensible. | Schöne Schuhe übrigens, sehr vernünftig. | `praises_shoes`, `flatters` |
 | `react_3` |  | I was standing at doors like this before you were born, sweetie. | Ich stand schon an solchen Türen, da warst du noch gar nicht geboren. | `uses_du` |
 | `react_4` |  | Ask my mother, sweetie. She's ninety-eight and still goes out dancing. | Frag meine Mutter, die ist achtundneunzig und geht noch tanzen. | `mentions_mom`, `says_number`, `uses_du` |
@@ -159,23 +159,23 @@ Waschbär mit Mülltüte als Handtasche. Kleiner Gauner, immer ein Geschäft im 
 | `excuse_3` |  | I'm the new night manager, pal. Don't bother checking, the list is wrong. | Ich bin der neue Nachtmanager. Brauchst nicht nachgucken, die Liste ist falsch. | `uses_du` |
 | `excuse_4` |  | I'm dropping off a package for somebody inside. Don't ask who, pal, I don't know either. | Ich bring jemandem da drin ein Paket. Frag nicht, wem, weiß ich selber nicht. | `uses_du` |
 | `tell_trouble_1` | Ä1 👜 | I only take what nobody's using. Mostly coats, sometimes wallets. | Ich nehm nur, was keiner braucht. Meistens Jacken, manchmal Geldbeutel. | – |
-| `tell_clean_1` | S1 | I only take what nobody's using. Mostly bottles, for the deposit. | Ich nehm nur, was keiner braucht. Meistens Flaschen, fürs Pfand. | – |
-| `tell_trouble_2` | Ä2 🐾 | My cousins are coming too. Only eleven, they're waiting in the bushes. | Meine Cousins kommen auch mit. Nur elf, die warten im Gebüsch. | `says_number` |
-| `tell_clean_2` | S2 | My receipts are coming too. Only eleven, and every one of them is paid. | Meine Quittungen hab ich auch dabei. Nur elf, alle bezahlt. | `says_number` |
+| `tell_clean_1` | S1 | I only take what nobody's using. Mostly bottles, sometimes cans. | Ich nehm nur, was keiner braucht. Meistens Flaschen, manchmal Dosen. | – |
+| `tell_trouble_2` | Ä2 🐾 | My cousins are coming in too. All eleven are waiting in the bushes. | Meine Cousins kommen auch mit rein. Alle elf warten im Gebüsch. | `says_number` |
+| `tell_clean_2` | S2 | My cousins aren't coming in. All eleven are waiting in the bushes. | Meine Cousins kommen nicht mit rein. Alle elf warten im Gebüsch. | `says_number` |
 | `tell_trouble_3` | Ä3 🔥 | Got a light, pal? Never mind, I brought six lighters myself. | Hast du Feuer? Egal, ich hab selber sechs Feuerzeuge dabei. | `asks_question`, `says_number`, `uses_du` |
 | `tell_clean_3` | S3 | Got a light, pal? Never mind, I quit six years ago. | Hast du Feuer? Egal, ich hab vor sechs Jahren aufgehört. | `asks_question`, `says_number`, `uses_du` |
 | `tell_trouble_4` | Ä4 📢 | If the music's too quiet, I know a guy with a truck full of speakers. | Wenn die Musik zu leise ist: Ich kenn einen mit 'nem Laster voller Boxen. | – |
 | `tell_clean_4` | S4 | If the music's too loud, I know a guy with a truck full of earplugs. | Wenn die Musik zu laut ist: Ich kenn einen mit 'nem Laster voller Ohrstöpsel. | – |
 | `tell_trouble_5` | Ä5 ⚔️ | Me and the bartender have history. She'll remember my face, I hope. | Die Barkeeperin und ich haben eine Geschichte. Sie wird sich an mein Gesicht erinnern, hoffentlich. | – |
 | `tell_clean_5` | S5 | Me and the bartender have history. She'll remember my tip, I hope. | Die Barkeeperin und ich haben eine Geschichte. Sie wird sich an mein Trinkgeld erinnern, hoffentlich. | – |
-| `tell_trouble_6` | Ä6 💧 | I've got a bucket of leftovers from the kitchen next door. The lid stays on most of the time. | Ich hab einen Eimer Reste aus der Küche nebenan dabei. Der Deckel hält meistens. | – |
-| `tell_clean_6` | S6 | I've got a bag of leftovers from the kitchen next door, tied shut for later. | Ich hab eine Tüte Reste aus der Küche nebenan dabei, zugeknotet für später. | – |
+| `tell_trouble_6` | Ä6 💧 | I've got a bucket of leftovers from the kitchen next door. The lid's in the bin. | Ich hab einen Eimer Reste aus der Küche nebenan dabei. Der Deckel liegt in der Tonne. | – |
+| `tell_clean_6` | S6 | I've got a bucket of leftovers from the kitchen next door. The lid's taped down. | Ich hab einen Eimer Reste aus der Küche nebenan dabei. Der Deckel ist festgeklebt. | – |
 | `probe_trouble_1` | ÄN1 👜 | Can I offer you a watch, pal? I've got six, and none of them are mine. | Darf ich dir eine Uhr anbieten? Ich hab sechs, keine davon gehört mir. | `offers`, `asks_question`, `says_number`, `uses_du` |
-| `probe_clean_1` | SN1 | Can I offer you a mint, pal? I've got six, all still wrapped. | Darf ich dir ein Pfefferminz anbieten? Ich hab sechs, alle noch verpackt. | `offers`, `asks_question`, `says_number`, `uses_du` |
-| `probe_trouble_2` | ÄN2 💧 | Me? I just carry the drinks, usually over people's heads, at a run. | Ich? Ich trag nur die Getränke, meistens über die Köpfe der Leute, im Laufen. | `asks_question` |
-| `probe_clean_2` | SN2 | Me? I just carry the empties, usually back to the bar, very carefully. | Ich? Ich trag nur das Leergut, meistens zurück zur Bar, ganz vorsichtig. | `asks_question` |
-| `probe_trouble_3` | ÄN3 ⚔️ | Trouble's my middle name. Ask the guy who ratted me out at the zoo, pal. | Ärger ist mein zweiter Vorname. Frag den Typen, der mich im Zoo verpfiffen hat. | `uses_du` |
-| `probe_clean_3` | SN3 | Trouble's my middle name. Ask the guy I beat at darts, pal, I bought him a soda after. | Ärger ist mein zweiter Vorname. Frag den Typen, den ich beim Darts geschlagen hab, dem hab ich danach eine Limo ausgegeben. | `uses_du` |
+| `probe_clean_1` | SN1 | Can I offer you a watch, pal? I've got six, and all of them are mine. | Darf ich dir eine Uhr anbieten? Ich hab sechs, alle gehören mir. | `offers`, `asks_question`, `says_number`, `uses_du` |
+| `probe_trouble_2` | ÄN2 💧 | Me? I just carry the drinks, usually over people's heads. | Ich? Ich trag nur die Getränke, meistens über die Köpfe der Leute. | `asks_question` |
+| `probe_clean_2` | SN2 | Me? I just carry the drinks, usually on a tray. | Ich? Ich trag nur die Getränke, meistens auf einem Tablett. | `asks_question` |
+| `probe_trouble_3` | ÄN3 ⚔️ | Trouble's my middle name. Ask the guy from the zoo I've still got a score to settle with, pal. | Ärger ist mein zweiter Vorname. Frag den Typen aus dem Zoo, mit dem ich noch eine Rechnung offen hab. | `uses_du` |
+| `probe_clean_3` | SN3 | Trouble's my middle name. Ask the guy from the zoo I still owe a soda, pal. | Ärger ist mein zweiter Vorname. Frag den Typen aus dem Zoo, dem ich noch eine Limo schulde. | `uses_du` |
 | `react_1` |  | Didn't hear nothing, didn't see nothing. | Nix gehört, nix gesehen. | – |
 | `react_2` |  | Want a drink, pal? I know a guy. | Willst du was trinken, Kumpel? Ich kenn da einen. | `offers`, `offers_drink`, `asks_question`, `uses_du` · **nicht stream-sicher** |
 | `react_3` |  | Keep it down, the bins have ears. | Nicht so laut, die Tonnen hören mit. | – |
@@ -210,21 +210,21 @@ Roboter mitten im Update. Spricht in Statusmeldungen und singt, wenn er rechnet.
 | `excuse_3` |  | I was built to dance. It says so on page one of my manual. | Ich wurde zum Tanzen gebaut, das steht auf Seite eins meiner Anleitung. | `says_number` |
 | `excuse_4` |  | My software update needs an internet connection, and your club has Wi-Fi. | Mein Software-Update braucht Internet, und euer Club hat WLAN. | – |
 | `tell_trouble_1` | Ä1 📢 | Volume limiter removed. The bass test will begin inside. | Lautstärkebegrenzer entfernt. Der Basstest beginnt drinnen. | – |
-| `tell_clean_1` | S1 | Volume limiter active. Quiet mode will begin inside. | Lautstärkebegrenzer aktiv. Der Ruhemodus beginnt drinnen. | – |
-| `tell_trouble_2` | Ä2 💧 | My cooling system is leaking slightly. Please keep away from the cables. | Mein Kühlsystem ist leicht undicht. Bitte von den Kabeln fernhalten. | `says_please` |
-| `tell_clean_2` | S2 | My cooling system is sealed and certified. Please enjoy my even temperature. | Mein Kühlsystem ist versiegelt und geprüft. Bitte meine gleichmäßige Temperatur genießen. | `says_please` |
+| `tell_clean_1` | S1 | Volume limiter active. The bass test will begin inside. | Lautstärkebegrenzer aktiv. Der Basstest beginnt drinnen. | – |
+| `tell_trouble_2` | Ä2 💧 | My cooling system is slightly leaky. Please keep away from the cables. | Mein Kühlsystem ist leicht undicht. Bitte von den Kabeln fernhalten. | `says_please` |
+| `tell_clean_2` | S2 | My cooling system is slightly outdated. Please keep away from the cables. | Mein Kühlsystem ist leicht veraltet. Bitte von den Kabeln fernhalten. | `says_please` |
 | `tell_trouble_3` | Ä3 🔥 | Battery temperature ninety degrees and rising. This is normal. | Akkutemperatur neunzig Grad, steigend. Das ist normal. | `says_number` |
 | `tell_clean_3` | S3 | Battery temperature nineteen degrees and stable. This is normal. | Akkutemperatur neunzehn Grad, stabil. Das ist normal. | `says_number` |
 | `tell_trouble_4` | Ä4 👜 | Shopping mode on. I will scan every bag in the cloakroom. | Einkaufsmodus an. Ich scanne jede Tasche in der Garderobe. | – |
-| `tell_clean_4` | S4 | Lost-and-found mode on. I will scan every bag for its owner. | Fundbüromodus an. Ich scanne jede Tasche nach ihrem Besitzer. | – |
+| `tell_clean_4` | S4 | Lost-and-found mode on. I will scan every bag in the cloakroom. | Fundbüromodus an. Ich scanne jede Tasche in der Garderobe. | – |
 | `tell_trouble_5` | Ä5 ⚔️ | Database entry found: the DJ unplugged me in 2025. Correction routine loaded. | Datenbankeintrag gefunden: Der DJ hat mich 2025 ausgesteckt. Korrekturroutine geladen. | `says_number`, `knows_dj` |
 | `tell_clean_5` | S5 | Database entry found: the DJ unplugged me in 2025. Calibration routine loaded. | Datenbankeintrag gefunden: Der DJ hat mich 2025 ausgesteckt. Kalibrierungsroutine geladen. | `says_number`, `knows_dj` |
 | `tell_trouble_6` | Ä6 👜 | Downloading the guest list. Downloading the cash register. | Gästeliste wird heruntergeladen. Kasse wird heruntergeladen. | – |
-| `tell_clean_6` | S6 | Downloading the guest list. Checking whether I am on it. | Gästeliste wird heruntergeladen. Ich prüfe, ob ich draufstehe. | – |
+| `tell_clean_6` | S6 | Downloading the guest list. Downloading the playlist. | Gästeliste wird heruntergeladen. Playlist wird heruntergeladen. | – |
 | `probe_trouble_1` | ÄN1 🔥 | Question detected. Answer: I have never caught fire. Today. | Frage erkannt. Antwort: Ich habe noch nie gebrannt. Heute. | – |
 | `probe_clean_1` | SN1 | Question detected. Answer: I have never broken down. Today. | Frage erkannt. Antwort: Ich bin noch nie ausgefallen. Heute. | – |
 | `probe_trouble_2` | ÄN2 🐾 | Running a self-scan. Result: three pigeons are nesting in my chest. | Selbstscan läuft. Ergebnis: In meiner Brust nisten drei Tauben. | `says_number`, `mentions_animal` |
-| `probe_clean_2` | SN2 | Running a self-scan. Result: three pigeon stickers on my chest panel, decoration only. | Selbstscan läuft. Ergebnis: Auf meiner Brustklappe kleben drei Taubensticker, nur Deko. | `says_number`, `mentions_animal` |
+| `probe_clean_2` | SN2 | Running a self-scan. Result: three pigeons are painted on my chest. | Selbstscan läuft. Ergebnis: Auf meine Brust sind drei Tauben gemalt. | `says_number`, `mentions_animal` |
 | `probe_trouble_3` | ÄN3 📢 | Please confirm: is a car alarm an acceptable ringtone? | Bitte bestätigen: Ist eine Autoalarmanlage ein zulässiger Klingelton? | `says_please`, `asks_question`, `asks_opinion`, `mentions_phone` |
 | `probe_clean_3` | SN3 | Please confirm: is silent mode an acceptable ringtone? | Bitte bestätigen: Ist Lautlos ein zulässiger Klingelton? | `says_please`, `asks_question`, `asks_opinion`, `mentions_phone` |
 | `react_1` |  | Thank you. Input unclear, please repeat in binary. | Danke. Eingabe unklar, bitte in Binär wiederholen. | `thanks`, `says_please` |
@@ -255,29 +255,29 @@ Frosch mit Krone, der schwört, ein Prinz zu sein. Eitel und laut, reimt, wenn e
 | `greet_2` |  | Wink wink. A prince doesn't queue, but for a bouncer this handsome I'll make an exception. | Zwinker, zwinker. Ein Prinz steht nicht an, aber für so einen schönen Türsteher mache ich eine Ausnahme. | `flatters`, `flirts`, `winks` · **nicht stream-sicher** |
 | `greet_3` |  | Good evening. Your prince has arrived, slightly damp. | Guten Abend. Euer Prinz ist da, leicht feucht. | – |
 | `greet_formal` |  | Good evening, sir or madam. You may kiss the ring. | Guten Abend. Sie dürfen den Ring küssen. | `uses_sie` |
-| `again` |  | Prince Croak returns. Royals never take no for an answer. | Prinz Quak kehrt zurück. Ein Adliger akzeptiert kein Nein. | `says_own_name` |
+| `again` |  | Prince Croak returns. A prince always gets a second audience. | Prinz Quak kehrt zurück. Ein Prinz bekommt immer eine zweite Audienz. | `says_own_name` |
 | `excuse_1` |  | I was promised a kiss in there. It's a whole curse thing. | Mir wurde da drin ein Kuss versprochen, wegen eines Fluchs. Lange Geschichte. | – |
 | `excuse_2` |  | My castle is under renovation. Which is better, marble or gold? | Mein Schloss ist in der Renovierung. Was ist besser, Marmor oder Gold? | `fancy_word`, `asks_question`, `asks_opinion` |
 | `excuse_3` |  | My pond froze over, and a prince doesn't wait in the cold. | Mein Teich ist zugefroren, und ein Prinz wartet nicht in der Kälte. | `talks_weather` |
 | `excuse_4` |  | I hear there's a frog-kissing contest tonight. I'm the prize. | Heute Abend soll ein Froschküss-Wettbewerb sein, und ich bin der Hauptgewinn. | `mentions_animal` |
-| `tell_trouble_1` | Ä1 💧 | My royal pond comes along in a bucket, a slightly leaky one. | Mein königlicher Teich kommt im Eimer mit, in einem leicht undichten. | – |
-| `tell_clean_1` | S1 | My royal pond stays at home in a bucket, with a proper lid. | Mein königlicher Teich bleibt im Eimer daheim, mit ordentlichem Deckel. | – |
-| `tell_trouble_2` | Ä2 ⚔️ | The princess in there kissed me once and then laughed. We have unfinished business. | Die Prinzessin da drin hat mich mal geküsst und dann gelacht. Wir haben noch eine Rechnung offen. | – |
-| `tell_clean_2` | S2 | The princess in there kissed me once and then waved. We're good friends now. | Die Prinzessin da drin hat mich mal geküsst und dann gewinkt. Wir sind jetzt gute Freunde. | – |
-| `tell_trouble_3` | Ä3 📢 | When I like a song, I sing along. I have a very large throat pouch. | Wenn mir ein Lied gefällt, singe ich mit. Ich habe eine sehr große Schallblase. | – |
-| `tell_clean_3` | S3 | When I like a song, I hum along, very softly, as a prince should. | Wenn mir ein Lied gefällt, summe ich mit, ganz leise, wie es sich für einen Prinzen gehört. | – |
+| `tell_trouble_1` | Ä1 💧 | My royal pond comes along, in a leaky bucket. | Mein königlicher Teich kommt mit, in einem undichten Eimer. | – |
+| `tell_clean_1` | S1 | My royal pond comes along, in a snow globe. | Mein königlicher Teich kommt mit, in einer Schneekugel. | – |
+| `tell_trouble_2` | Ä2 ⚔️ | The princess in there kissed me once and then laughed. I remember it well. | Die Prinzessin da drin hat mich mal geküsst und dann gelacht. Ich weiß es noch genau. | – |
+| `tell_clean_2` | S2 | The princess in there kissed me once and then waved. I remember it well. | Die Prinzessin da drin hat mich mal geküsst und dann gewinkt. Ich weiß es noch genau. | – |
+| `tell_trouble_3` | Ä3 📢 | When I like a song, I sing along, at full volume. | Wenn mir ein Lied gefällt, singe ich mit, in voller Lautstärke. | – |
+| `tell_clean_3` | S3 | When I like a song, I sing along, in my head. | Wenn mir ein Lied gefällt, singe ich mit, im Kopf. | – |
 | `tell_trouble_4` | Ä4 🔥 | My coronation might be tonight, so I've packed fireworks for indoors. | Vielleicht ist heute meine Krönung, dafür hab ich Feuerwerk für drinnen eingepackt. | – |
 | `tell_clean_4` | S4 | My coronation might be tonight, so I've packed confetti for indoors. | Vielleicht ist heute meine Krönung, dafür hab ich Konfetti für drinnen eingepackt. | – |
 | `tell_trouble_5` | Ä5 👜 | Everything shiny in there belongs to the crown. I'll be collecting it later. | Alles, was da drin glänzt, gehört der Krone. Ich sammle es nachher ein. | – |
 | `tell_clean_5` | S5 | Everything shiny in there belongs to the crown. I'll be polishing it later. | Alles, was da drin glänzt, gehört der Krone. Ich poliere es nachher. | – |
-| `tell_trouble_6` | Ä6 🐾 | My royal court is coming too, forty frogs in a shoebox. | Mein Hofstaat kommt auch mit, vierzig Frösche in einem Schuhkarton. | `says_number`, `mentions_animal` |
-| `tell_clean_6` | S6 | My royal court stayed home, forty frogs and all of them asleep. | Mein Hofstaat ist daheim geblieben, vierzig Frösche, alle am Schlafen. | `says_number`, `mentions_animal` |
-| `probe_trouble_1` | ÄN1 🐾 | Trouble? I'm only bringing two hundred tadpoles. They'll all be frogs one day. | Ärger? Ich bringe nur zweihundert Kaulquappen mit, die werden alle mal Frösche. | `asks_question`, `says_number`, `mentions_animal` |
-| `probe_clean_1` | SN1 | Trouble? I'm only bringing two hundred autographs, each with a little frog on it. | Ärger? Ich bringe nur zweihundert Autogrammkarten mit, auf jeder ein kleiner Frosch. | `asks_question`, `says_number`, `mentions_animal` |
-| `probe_trouble_2` | ÄN2 ⚔️ | Do I look dangerous? Only to whoever stole my crown last spring. Probably a magpie. | Seh ich gefährlich aus? Nur für den, der mir letzten Frühling die Krone geklaut hat. Vermutlich eine Elster. | `asks_question`, `mentions_animal` |
-| `probe_clean_2` | SN2 | Do I look dangerous? Only to flies, and they're not invited. | Seh ich gefährlich aus? Nur für Fliegen, und die sind nicht eingeladen. | `asks_question`, `mentions_animal` |
-| `probe_trouble_3` | ÄN3 💧 | I simply have to stay moist at all times. I'll use the water cooler, button held down. | Ich muss einfach immer feucht bleiben. Dafür nehme ich den Wasserspender, Knopf dauergedrückt. | – |
-| `probe_clean_3` | SN3 | I simply have to stay moist at all times. I brought a little spray bottle. | Ich muss einfach immer feucht bleiben. Dafür hab ich ein kleines Sprühfläschchen dabei. | – |
+| `tell_trouble_6` | Ä6 🐾 | My royal court is coming too, forty frogs in a shoebox. | Mein Hofstaat kommt auch mit, vierzig Frösche im Schuhkarton. | `says_number`, `mentions_animal` |
+| `tell_clean_6` | S6 | My royal court is staying home, forty frogs in a shoebox. | Mein Hofstaat bleibt daheim, vierzig Frösche im Schuhkarton. | `says_number`, `mentions_animal` |
+| `probe_trouble_1` | ÄN1 🐾 | Trouble? I'm only bringing two hundred tadpoles. For the frog choir. | Ärger? Ich bringe nur zweihundert Kaulquappen mit. Für den Froschchor. | `asks_question`, `says_number`, `mentions_animal` |
+| `probe_clean_1` | SN1 | Trouble? I'm only bringing two hundred song sheets. For the frog choir. | Ärger? Ich bringe nur zweihundert Notenblätter mit. Für den Froschchor. | `asks_question`, `says_number`, `mentions_animal` |
+| `probe_trouble_2` | ÄN2 ⚔️ | Do I look dangerous? Only to the magpie who stole my crown. | Seh ich gefährlich aus? Nur für die Elster, die mir die Krone geklaut hat. | `asks_question`, `mentions_animal` |
+| `probe_clean_2` | SN2 | Do I look dangerous? Only to the flies around my crown. | Seh ich gefährlich aus? Nur für die Fliegen um meine Krone. | `asks_question`, `mentions_animal` |
+| `probe_trouble_3` | ÄN3 💧 | I simply have to stay moist at all times. I'll sit under the water cooler. | Ich muss einfach immer feucht bleiben. Ich setz mich unter den Wasserspender. | – |
+| `probe_clean_3` | SN3 | I simply have to stay moist at all times. I'll sit next to the water cooler. | Ich muss einfach immer feucht bleiben. Ich setz mich neben den Wasserspender. | – |
 | `react_1` |  | Make room, make way! Your prince will stay. | Mach Platz am Teich! Hier kommt mein Reich. | `rhymes` |
 | `react_2` |  | How dare you. Also, fair point. | Unerhört. Aber gut, berechtigt. | – |
 | `react_3` |  | My mother, the queen, would never have asked that. | Meine Mutter, die Königin, hätte das nie gefragt. | `mentions_mom` |
@@ -316,13 +316,13 @@ Faultier vom Expresslieferdienst. Spricht extrem langsam, jede Pause ist gewollt
 | `tell_trouble_2` | Ä2 🐾 | I brought… the whole tree… with my sloth family on it. | Ich hab… den ganzen Baum dabei… mit meiner Faultierfamilie drauf. | `mentions_animal` |
 | `tell_clean_2` | S2 | I left… the whole tree… with my sloth family at home. | Ich hab… den ganzen Baum… mit meiner Faultierfamilie daheim gelassen. | `mentions_animal` |
 | `tell_trouble_3` | Ä3 💧 | The soup in my bag… is upside down… I think. | Die Suppe in meiner Tasche… steht auf dem Kopf… glaub ich. | – |
-| `tell_clean_3` | S3 | The soup in my bag… is sealed twice… I checked. | Die Suppe in meiner Tasche… ist doppelt verschlossen… hab ich geprüft. | – |
-| `tell_trouble_4` | Ä4 👜 | Every parcel in there… is for me… I decided. | Jedes Paket da drin… ist für mich… hab ich beschlossen. | – |
-| `tell_clean_4` | S4 | Every parcel in there… will get delivered… eventually. | Jedes Paket da drin… wird zugestellt… irgendwann. | – |
+| `tell_clean_3` | S3 | The soup in my bag… is right side up… I think. | Die Suppe in meiner Tasche… steht richtig rum… glaub ich. | – |
+| `tell_trouble_4` | Ä4 👜 | Every parcel in there… is mine… I decided. | Jedes Paket da drin… gehört mir… hab ich beschlossen. | – |
+| `tell_clean_4` | S4 | Every parcel in there… gets delivered… I decided. | Jedes Paket da drin… wird zugestellt… hab ich beschlossen. | – |
 | `tell_trouble_5` | Ä5 📢 | When I finally wake up… I scream… for joy. | Wenn ich endlich wach bin… schrei ich… vor Freude. | – |
-| `tell_clean_5` | S5 | When I finally wake up… I yawn… very quietly. | Wenn ich endlich wach bin… gähn ich… ganz leise. | – |
-| `tell_trouble_6` | Ä6 📢 | I brought… my alarm clock… it's very loud. | Ich hab… meinen Wecker dabei… der ist sehr laut. | – |
-| `tell_clean_6` | S6 | I brought… my pillow… it's very soft. | Ich hab… mein Kissen dabei… das ist sehr weich. | – |
+| `tell_clean_5` | S5 | When I finally wake up… I stretch… for joy. | Wenn ich endlich wach bin… streck ich mich… vor Freude. | – |
+| `tell_trouble_6` | Ä6 📢 | I brought… my alarm clock… just in case. | Ich hab… meinen Wecker dabei… für alle Fälle. | – |
+| `tell_clean_6` | S6 | I brought… my pillow… just in case. | Ich hab… mein Kissen dabei… für alle Fälle. | – |
 | `probe_trouble_1` | ÄN1 💧 | Me?… I just like to hang… from the sprinkler pipe. | Ich?… Ich häng nur gern… an der Sprinkleranlage. | `asks_question` |
 | `probe_clean_1` | SN1 | Me?… I just like to hang… from the coat rack. | Ich?… Ich häng nur gern… an der Garderobe. | `asks_question` |
 | `probe_trouble_2` | ÄN2 🔥 | Trouble?… I only nap… next to the candles. | Ärger?… Ich mach nur ein Nickerchen… neben den Kerzen. | `asks_question` |
@@ -366,20 +366,20 @@ Faultier vom Expresslieferdienst. Spricht extrem langsam, jede Pause ist gewollt
 | `tell_clean_1` | S1 | I brought my bat. Only one, and she loves disco lights. | Ich hab meine Fledermaus dabei. Nur eine, und sie liebt Discolicht. | `says_number`, `mentions_animal` |
 | `tell_trouble_2` | Ä2 ⚔️ | Someone in there staked my cousin in 1802. I never forget a face. | Da drin hat jemand 1802 meinen Cousin gepfählt. Ich vergesse kein Gesicht. | `says_number` |
 | `tell_clean_2` | S2 | Someone in there lent my cousin a cape in 1802. I never forget a face. | Da drin hat jemand 1802 meinem Cousin einen Umhang geliehen. Ich vergesse kein Gesicht. | `says_number` |
-| `tell_trouble_3` | Ä3 🔥 | I always bring my own candelabra with seven candles, and I like it near the curtains. | Ich bring immer meinen eigenen Leuchter mit sieben Kerzen mit, am liebsten stell ich ihn an die Vorhänge. | `says_number` |
-| `tell_clean_3` | S3 | I always bring my own candelabra with seven candles. They run on batteries these days. | Ich bring immer meinen eigenen Leuchter mit sieben Kerzen mit. Die laufen heutzutage mit Batterie. | `says_number` |
-| `tell_trouble_4` | Ä4 💧 | I'm a little thirsty. Is the cherry juice in a bowl, or can I just tip it over? | Ich hab ein bisschen Durst. Steht der Kirschsaft in einer Schüssel, oder kann ich ihn gleich umkippen? | `asks_question` |
-| `tell_clean_4` | S4 | I'm a little thirsty. Is there tomato juice, or should I bring my own flask? | Ich hab ein bisschen Durst. Gibt's Tomatensaft, oder bring ich lieber meine eigene Flasche mit? | `asks_question` |
-| `tell_trouble_5` | Ä5 📢 | When I'm properly awake, I like to howl at the moon. Through the speakers. | Wenn ich richtig wach bin, heule ich gern den Mond an. Über die Lautsprecher. | – |
-| `tell_clean_5` | S5 | When I'm properly awake, I like to read poetry to the moon. Under my breath. | Wenn ich richtig wach bin, lese ich dem Mond gern Gedichte vor. Ganz leise. | – |
+| `tell_trouble_3` | Ä3 🔥 | I always bring my own candelabra. Seven real candles. | Ich bring immer meinen eigenen Leuchter mit. Sieben echte Kerzen. | `says_number` |
+| `tell_clean_3` | S3 | I always bring my own candelabra. Seven electric candles. | Ich bring immer meinen eigenen Leuchter mit. Sieben elektrische Kerzen. | `says_number` |
+| `tell_trouble_4` | Ä4 💧 | I'm a little thirsty. Is there cherry juice? I drink it straight from the punch bowl. | Ich hab ein bisschen Durst. Gibt's Kirschsaft? Ich trink ihn direkt aus der Bowleschüssel. | `asks_question` |
+| `tell_clean_4` | S4 | I'm a little thirsty. Is there cherry juice? I drink it through a straw. | Ich hab ein bisschen Durst. Gibt's Kirschsaft? Ich trink ihn mit Strohhalm. | `asks_question` |
+| `tell_trouble_5` | Ä5 📢 | When I'm properly awake, I howl at the moon. Through the speakers. | Wenn ich richtig wach bin, heule ich den Mond an. Über die Lautsprecher. | – |
+| `tell_clean_5` | S5 | When I'm properly awake, I howl at the moon. Into a pillow. | Wenn ich richtig wach bin, heule ich den Mond an. In ein Kissen. | – |
 | `tell_trouble_6` | Ä6 👜 | I'll just borrow a few necklaces from the guests. Garlic-free ones. | Ich leih mir nur ein paar Halsketten von den Gästen. Die ohne Knoblauch. | – |
 | `tell_clean_6` | S6 | I'll just leave a few necklaces here for the guests. Garlic-free ones. | Ich lass nur ein paar Halsketten für die Gäste hier. Die ohne Knoblauch. | – |
 | `probe_trouble_1` | ÄN1 ⚔️ | Trouble? I only bite when the music is bad. So, often. | Ärger? Ich beiße nur, wenn die Musik schlecht ist. Also oft. | `asks_question` |
 | `probe_clean_1` | SN1 | Trouble? I only sleep when the music is bad. So, often. | Ärger? Ich schlafe nur, wenn die Musik schlecht ist. Also oft. | `asks_question` |
-| `probe_trouble_2` | ÄN2 👜 | Do you have a cloakroom? I collect capes. Other people's capes. | Habt ihr eine Garderobe? Ich sammle Umhänge. Fremde Umhänge. | `asks_question` |
-| `probe_clean_2` | SN2 | Do you have a cloakroom? I'd like to hang my cape somewhere safe. | Habt ihr eine Garderobe? Ich würde meinen Umhang gern sicher aufhängen. | `asks_question` |
-| `probe_trouble_3` | ÄN3 🐾 | My wolves are waiting at the corner. They're very polite until they aren't. | Meine Wölfe warten an der Ecke. Sehr höflich, bis sie es nicht mehr sind. | `mentions_animal` |
-| `probe_clean_3` | SN3 | My wolves are waiting at home. They're very polite and fast asleep. | Meine Wölfe warten daheim. Sehr höflich und tief am Schlafen. | `mentions_animal` |
+| `probe_trouble_2` | ÄN2 👜 | Do you have a cloakroom? I collect capes. Other people's. | Habt ihr eine Garderobe? Ich sammle Umhänge. Fremde. | `asks_question` |
+| `probe_clean_2` | SN2 | Do you have a cloakroom? I collect capes. My own. | Habt ihr eine Garderobe? Ich sammle Umhänge. Eigene. | `asks_question` |
+| `probe_trouble_3` | ÄN3 🐾 | My wolves are waiting at the corner. Very polite, until they get hungry. | Meine Wölfe warten an der Ecke. Sehr höflich, bis sie Hunger kriegen. | `mentions_animal` |
+| `probe_clean_3` | SN3 | My wolves are waiting at the corner. Very polite, until they get sleepy. | Meine Wölfe warten an der Ecke. Sehr höflich, bis sie müde werden. | `mentions_animal` |
 | `react_1` |  | (yawns) Pardon me. Continue, or don't. | (gähnt) Verzeihung. Weiter, oder auch nicht. | `apologizes` |
 | `react_2` |  | Please, not so loud. It's very early, for me. | Bitte nicht so laut. Es ist sehr früh, für mich. | `says_please` |
 | `react_3` |  | Thank you. I'll remember that for a few centuries. | Danke. Das merk ich mir ein paar Jahrhunderte lang. | `thanks` |
@@ -413,24 +413,24 @@ Marathonläuferin kurz vor dem Ziel, die nicht anhalten kann. Läuft auf der Ste
 | `excuse_2` |  | I run past here every year. This year I'm stopping, briefly, I promise! | Ich lauf hier jedes Jahr vorbei. Dieses Jahr halt ich an, kurz, versprochen! | `promises` |
 | `excuse_3` |  | The app on my phone says the finish line is behind this door! | Die App auf meinem Handy sagt, das Ziel ist hinter dieser Tür! | `mentions_phone` |
 | `excuse_4` |  | My coach told me to cool down somewhere dark and loud! | Mein Trainer hat gesagt, ich soll mich irgendwo dunkel und laut abkühlen! | – |
-| `tell_trouble_1` | Ä1 📢 | I brought my air horn, one blast every lap, for motivation! | Ich hab meine Drucklufttröte dabei, einmal tröten pro Runde, zur Motivation! | – |
-| `tell_clean_1` | S1 | I brought my water bottle, one sip every lap, to stay hydrated! | Ich hab meine Trinkflasche dabei, ein Schluck pro Runde, für den Kreislauf! | – |
+| `tell_trouble_1` | Ä1 📢 | I brought my air horn, one blast every lap! | Ich hab meine Drucklufttröte dabei, einmal tröten pro Runde! | – |
+| `tell_clean_1` | S1 | I brought my water bottle, one sip every lap! | Ich hab meine Trinkflasche dabei, ein Schluck pro Runde! | – |
 | `tell_trouble_2` | Ä2 👜 | I grab a few drinks on the way. I never stop to pay! | Ich schnapp mir unterwegs ein paar Getränke. Zum Bezahlen halt ich nie an! | – |
-| `tell_clean_2` | S2 | I grab a few cups on the way. I always throw them in the bin! | Ich schnapp mir unterwegs ein paar Becher. Die werf ich immer in den Müll! | – |
-| `tell_trouble_3` | Ä3 💧 | I pour water over my head every five minutes, wherever I am! | Ich kipp mir alle fünf Minuten Wasser über den Kopf, egal wo ich bin! | `says_number` |
-| `tell_clean_3` | S3 | I drink water every five minutes, sitting down like a grown-up! | Ich trink alle fünf Minuten Wasser, im Sitzen, wie eine Erwachsene! | `says_number` |
+| `tell_clean_2` | S2 | I grab a few drinks on the way. I always stop to pay! | Ich schnapp mir unterwegs ein paar Getränke. Zum Bezahlen halt ich immer an! | – |
+| `tell_trouble_3` | Ä3 💧 | I pour water over my head every five minutes! | Ich kipp mir alle fünf Minuten Wasser über den Kopf! | `says_number` |
+| `tell_clean_3` | S3 | I pour water into a cup every five minutes! | Ich kipp mir alle fünf Minuten Wasser in den Becher! | `says_number` |
 | `tell_trouble_4` | Ä4 🐾 | My running club is right behind me! All sixty of us, plus the dog! | Mein Lauftreff ist direkt hinter mir! Alle sechzig, und der Hund! | `says_number`, `mentions_animal` |
 | `tell_clean_4` | S4 | My running club already went home! All sixty of them, plus the dog! | Mein Lauftreff ist schon heimgegangen! Alle sechzig, und der Hund! | `says_number`, `mentions_animal` |
 | `tell_trouble_5` | Ä5 🔥 | I warm up my legs with a heat gun! It works anywhere! | Ich wärm mir die Beine mit einem Heißluftföhn auf! Geht überall! | – |
 | `tell_clean_5` | S5 | I warm up my legs by jogging on the spot! It works anywhere! | Ich wärm mir die Beine mit Laufen auf der Stelle auf! Geht überall! | – |
 | `tell_trouble_6` | Ä6 ⚔️ | I'm looking for the guy who grabbed my medal last year! | Ich such den Typen, der mir letztes Jahr die Medaille weggeschnappt hat! | – |
 | `tell_clean_6` | S6 | I'm looking for the guy who carried me over the line last year! | Ich such den Typen, der mich letztes Jahr übers Ziel getragen hat! | – |
-| `probe_trouble_1` | ÄN1 💧 | Trouble? Me? I only spray my sports drink when I celebrate, all over the place! | Ärger? Ich? Ich verspritz mein Sportgetränk nur, wenn ich jubel, und zwar überall! | `asks_question` |
-| `probe_clean_1` | SN1 | Trouble? Me? I only stretch when I celebrate, in a corner! | Ärger? Ich? Ich dehn mich nur, wenn ich jubel, in einer Ecke! | `asks_question` |
+| `probe_trouble_1` | ÄN1 💧 | Trouble? Me? I only spray my sports drink when I celebrate! | Ärger? Ich? Ich verspritz mein Sportgetränk nur, wenn ich jubel! | `asks_question` |
+| `probe_clean_1` | SN1 | Trouble? Me? I only sip my sports drink when I celebrate! | Ärger? Ich? Ich nipp an meinem Sportgetränk nur, wenn ich jubel! | `asks_question` |
 | `probe_trouble_2` | ÄN2 ⚔️ | Is the guy from mile twenty in there? He tripped me, and I'm faster now! | Ist der Typ von Kilometer dreißig da drin? Der hat mir ein Bein gestellt, und jetzt bin ich schneller! | `asks_question`, `says_number` |
 | `probe_clean_2` | SN2 | Is the guy from mile twenty in there? He gave me a banana, and I owe him one! | Ist der Typ von Kilometer dreißig da drin? Der hat mir eine Banane geschenkt, ich schulde ihm eine! | `asks_question`, `says_number` |
-| `probe_trouble_3` | ÄN3 📢 | Do you have a microphone? I want to give a victory speech, really loud! | Habt ihr ein Mikro? Ich will eine Siegesrede halten, richtig laut! | `asks_question` |
-| `probe_clean_3` | SN3 | Do you have a chair? I'd like to sit down, really quietly! | Habt ihr einen Stuhl? Ich würd mich gern hinsetzen, ganz leise! | `asks_question` |
+| `probe_trouble_3` | ÄN3 📢 | Do you have a microphone? I want to give a victory speech! | Habt ihr ein Mikro? Ich will eine Siegesrede halten! | `asks_question` |
+| `probe_clean_3` | SN3 | Do you have a notepad? I want to write a victory speech! | Habt ihr einen Zettel? Ich will eine Siegesrede aufschreiben! | `asks_question` |
 | `react_1` |  | Sorry, I can't hear you, my heartbeat's too loud! | Tschuldigung, ich hör nix, mein Puls ist zu laut! | `apologizes` |
 | `react_2` |  | Yes! No! What was the question? | Ja! Nein! Was war die Frage? | `says_yes`, `asks_question` |
 | `react_3` |  | Thanks, buddy! You're my favorite water station! | Danke! Du bist meine liebste Wasserstation! | `thanks`, `flatters`, `uses_du` |

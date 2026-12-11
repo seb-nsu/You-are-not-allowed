@@ -315,6 +315,20 @@ Tabelle, `tools/karten_druck.py` Druckkarten (A4, 3×3) und eine ausgeteilte Par
 
 Host-Migration, Reconnect und der eigene Clip-Exporter sind laut Konzept bewusst **nicht** im Prototyp.
 
+### Nacharbeiten aus der Kartenprüfung (11.12.2026)
+
+Zwei externe Prüfrunden haben Regelfälle gefunden, die keine Kartentexte sind, sondern Code. Sie hängen an 1.12 und 1.15.
+
+| # | Aufgabe | Wer | Was genau wird benötigt | Ab wann |
+| :--- | :--- | :--- | :--- | :--- |
+| 1.22 | E-04-Bremse: eine Beschwerde pro Spieler und Partie, eine Ja-Stimme verbraucht sie (`MatchEngine.VoteComplaint`, `RoundScoring`), mit Tests | **C** | – | jetzt |
+| 1.23 | Geheimbund-Keller: Wer das Codewort sagt, kommt rein, ohne dass ein Bann als gebrochen zählt | **C** | – | nach 1.15 |
+| 1.24 | Raumstation-Lounge: Das vorgeschriebene „Over“ zählt nicht für den Englisch-Bann; die Clubregel gilt pro Redebeitrag statt pro Satz | **C** | – | nach 1.15 |
+| 1.25 | Identitätsdiebstahl-Joker: nur spielbar, solange der Gast davor noch spricht; das Urteil gilt für die neue Rolle | **C** | – | nach 1.12 |
+| 1.26 | Joker-Vielfalt: zwei neue Wirkungen „Zeitlupe“ (15 Sekunden extra, der Türsteher fragt in Zeitlupe) und „Zweite Chance“ (nach einem Raus einen Satz nachlegen) in `JokerEffect` und MatchEngine; danach je Wirkung zwei bis drei Karten statt drei bis fünf | **C** Code und Entwurf, **S** Text | – | nach 1.12 |
+
+Der Kindergeburtstag ist im Duell schon ausgeschlossen (`docs/duel/SPEZIFIKATION.md`), Bot-Sprüche mit langen Wörtern brauchen dort keine eigene Regel.
+
 **Abnahme M1:** In 5 Testrunden mit fremden Gruppen lacht jeder mindestens einmal laut. Entscheidung **S**: weiter, nachbessern (max. 2 Wochen) oder Konzept ändern.
 
 ---
@@ -455,7 +469,7 @@ Aus [konzept.md](konzept.md) Abschnitt 17. **Stand 10.12.2026: alle entschieden.
 | E-09 | Duell-Modus | Anfang Phase 5 | **Entschieden (10.12.2026):** b) als Update mit aufgenommenen Sprüchen; Spezifikation in [duel/](duel/SPEZIFIKATION.md) |
 | E-12 | Vor-Ort-Modus mit Handys | nach dem Start | **Entschieden (10.12.2026):** nein |
 
-**Stand 10.12.2026:** Sebastian hat E-01 bis E-09, E-11, E-12 und E-14 entschieden; damit sind alle Entscheidungen getroffen. Fast alles entspricht den bisherigen Arbeitsannahmen und ist schon so im Code. Neu und noch umzusetzen ist nur die Bremse bei E-04 (eine Beschwerde pro Spieler und Partie; eine Ja-Stimme verbraucht sie) in `MatchEngine.VoteComplaint` und `RoundScoring`, mit Tests. Das Duell (E-09 b) ist fertig spezifiziert, siehe Abschnitt 13.
+**Stand 10.12.2026:** Sebastian hat E-01 bis E-09, E-11, E-12 und E-14 entschieden; damit sind alle Entscheidungen getroffen. Fast alles entspricht den bisherigen Arbeitsannahmen und ist schon so im Code. Neu und noch umzusetzen ist nur die Bremse bei E-04 (eine Beschwerde pro Spieler und Partie; eine Ja-Stimme verbraucht sie) in `MatchEngine.VoteComplaint` und `RoundScoring`, mit Tests (Aufgabe 1.22). Das Duell (E-09 b) ist fertig spezifiziert, siehe Abschnitt 13.
 
 **Abweichung vom Konzept, ohne Entscheidung nötig:** Konzept 13.1 nennt „Godot 4, mind. 4.3“. Der Plan nutzt **Godot 4.7.2 .NET**, die Version aus der Spiele-Basis. Das erfüllt die Vorgabe; beim Merge bitte in `konzept.md` nachtragen.
 

@@ -123,7 +123,7 @@ Im Hauptspiel ändert sich nichts: Dort bleiben diese Regeln Gruppen-Regeln mit 
 | `single_sentence` | Plädoyer aus nur einem Satz | nur Bots (Satzzahl aus den gespielten Sprüchen); beim Menschen neutral |
 | `probed` | der Türsteher hat nachgehakt | nur Bots; beim Menschen zählt, ob der Türsteher während seines Plädoyers gesprochen hat |
 
-**Tabelle** (erzeugt aus `bouncer_orders.json` vom 10.12.2026; 52 von 60 duelltauglich)
+**Tabelle** (erzeugt aus `bouncer_orders.json` vom 11.12.2026; 52 von 60 duelltauglich)
 
 | Auftrag | Bann im Duell | Pflicht im Duell | Duell |
 | :--- | :--- | :--- | :--- |
@@ -166,8 +166,8 @@ Im Hauptspiel ändert sich nichts: Dort bleiben diese Regeln Gruppen-Regeln mit 
 | `order.no_dj` | `speech_tag: knows_dj` | `speech_tag: uses_sie` | ja |
 | `order.no_whisper` | `speech_tag: whispers` | `speech_tag: says_number` | ja |
 | `order.no_english` | – (nur Menschen können das beurteilen) | `speech_tag: sings` | **nein** |
-| `order.no_laughing` | `speech_tag: laughs_self` | `speech_tag: fancy_word` | ja |
-| `order.no_numbers` | `speech_tag: says_number` | `speech_tag: sings` | ja |
+| `order.no_laughing` | `speech_tag: laughs_self` | `speech_tag: animal_sound` | ja |
+| `order.no_numbers` | `speech_tag: says_number` | `speech_tag: rhymes` | ja |
 | `order.no_first` | `measure: first_in_line` | Tag `glasses` | ja |
 | `order.no_bribes` | `speech_tag: offers` | Tag `fancy` | ja |
 | `order.no_stories` | `measure: plea_over_30s` | Tag `food` | ja |
@@ -187,7 +187,7 @@ Im Hauptspiel ändert sich nichts: Dort bleiben diese Regeln Gruppen-Regeln mit 
 | `order.no_drunk` | `speech_tag: slurs` | `speech_tag: flirts` | ja |
 | `order.no_flirt` | `speech_tag: flirts` | `speech_tag: offers_drink` | ja |
 | `order.no_party_animals` | `speech_tag: afterparty` | Tag `fancy` | ja |
-**Geheimziele:** `goal.bet_against_me` und `goal.make_queue_laugh` bekommen `"duel": false`. `goal.sink_the_next` prüft das Spiel im Duell selbst (Hintermann abgewiesen) und zieht es nur, wenn der Mensch nicht Letzter ist.
+**Geheimziele:** `goal.bet_against_me`, `goal.make_queue_laugh` und `goal.sink_the_next` bekommen `"duel": false`. `goal.sink_the_next` verlangt seit dem 11.12.2026 ein Alibi für einen anderen Gast, das der Gast hörbar zurückzieht; das können nur Menschen beurteilen.
 
 ### Neue Einträge in `tags.json`
 
