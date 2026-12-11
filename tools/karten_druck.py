@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Papier-Test (Umsetzungsplan 0P.3): Karten zum Ausdrucken und ausgeteilte Partien für Discord.
 
-  python3 tools/karten_druck.py                        # build/papiertest/karten.html (alle Karten, A4, 3×3)
+  python3 tools/karten_druck.py                        # build/papiertest/ (Karten wie tools/papierspiel.py)
   python3 tools/karten_druck.py --spieler 5 --seed 7   # zusätzlich build/papiertest/partie-5-7.md
 
 Die Karten kommen aus game/data/decks/ und game/data/clubs/. Ausgeteilt wird nach Konzept 3 und 6.2:
@@ -9,12 +9,12 @@ Rundenzahl = Spieler (ab 6 Spielern „Kurze Nacht“ mit höchstens 5 Runden, E
 Club wechselt jede Runde unter den 5 Start-Clubs aus E-07 (E-05), Aufträge, die der Club ausschließt, fallen weg.
 Kartenformat: docs/cards/FORMAT.md.
 In der Partie-Datei steht pro Runde, was die Spielleitung wem per Direktnachricht schickt.
-Spielleiter-Bogen mit Ablauf und Punkte-Zettel: docs/cards/PAPIERTEST.md.
+Spielleiter-Bogen mit Ablauf und Punkte-Zettel: docs/cards/PAPIERTEST.md. Die Druckkarten selbst baut
+tools/papierspiel.py (Pokerformat, Regeln für den Tisch in docs/cards/PAPIERSPIEL.md).
 """
 from __future__ import annotations
 
 import argparse
-import html
 import json
 import random
 from pathlib import Path
@@ -37,16 +37,6 @@ DECKS = [
 START_CLUBS = ["club.techno_bunker", "club.senior_tea_dance", "club.space_lounge", "club.zoo_after_hours",
                "club.secret_cellar"]
 
-# Geheimbund-Keller: Codewort und der Hinweis, der auf einer Rolle steckt.
-CODEWOERTER = [
-    ("Ananas", "Obst mit Krone"),
-    ("Gummiente", "Schwimmt in jeder Badewanne"),
-    ("Discokugel", "Dreht sich und glitzert"),
-    ("Wackelpudding", "Zittert auf dem Teller"),
-    ("Kronleuchter", "Hängt im Schloss von der Decke"),
-]
-
-
 def load(name: str) -> list[dict]:
     path = DATA / ("clubs/clubs.json" if name == "clubs" else f"decks/{name}.json")
     data = json.loads(path.read_text(encoding="utf-8"))
@@ -59,54 +49,10 @@ def t(card: dict, field: str = "text") -> str:
 
 # ---------- Druckfassung ----------
 
-CSS = """
-@page { size: A4; margin: 10mm; }
-body { font-family: "Segoe UI", system-ui, sans-serif; margin: 0; }
-.seite { display: grid; grid-template-columns: repeat(3, 63mm); grid-auto-rows: 88mm; gap: 3mm;
-         justify-content: center; page-break-after: always; break-after: page; padding-top: 4mm; }
-.karte { border: 0.4mm dashed #999; border-radius: 3mm; overflow: hidden; display: flex; flex-direction: column; }
-.kopf { color: #fff; font-size: 9pt; font-weight: 700; padding: 2mm 3mm; display: flex; justify-content: space-between; }
-.kopf small { font-weight: 400; opacity: .85; }
-.name { font-size: 12pt; font-weight: 700; padding: 3mm 3mm 0; }
-.text { font-size: 13pt; padding: 3mm; flex: 1; line-height: 1.25; }
-.cues { font-size: 9pt; padding: 0 3mm 2mm; margin: 0; }
-.cues li { margin-bottom: 1mm; }
-.fuss { font-size: 6.5pt; color: #888; padding: 1.5mm 3mm; border-top: 0.3mm solid #eee; }
-@media screen { body { background: #eee; } .seite { background: #fff; width: 210mm; margin: 0 auto 8mm; padding-bottom: 6mm; } }
-"""
-
-
-def karte_html(card: dict, label: str, farbe: str, sicht: str) -> str:
-    e = html.escape
-    teile = [f'<div class="karte"><div class="kopf" style="background:{farbe}">{e(label)}<small>{e(sicht)}</small></div>']
-    titel = t(card, "title") or t(card, "name")
-    if titel:
-        teile.append(f'<div class="name">{e(titel)}</div>')
-    if "ban" in card:
-        teile.append(f'<div class="text"><b>Bann:</b> {e(card["ban"]["text"][LANG])}<br><br>'
-                     f'<b>Pflicht:</b> {e(card["duty"]["text"][LANG])}</div>')
-    else:
-        teile.append(f'<div class="text">{e(t(card) or t(card, "rule"))}</div>')
-    cues = (card.get("emergency") or {}).get(LANG)
-    if cues:
-        teile.append('<ol class="cues">' + "".join(f"<li>{e(c)}</li>" for c in cues) + "</ol>")
-    tags = " · ".join(card.get("tags") or [])
-    teile.append(f'<div class="fuss">{e(card["id"])}{" · " + e(tags) if tags else ""}</div></div>')
-    return "".join(teile)
-
-
 def druckfassung() -> Path:
-    seiten = []
-    for name, label, farbe, sicht in DECKS:
-        karten = [karte_html(c, label, farbe, sicht) for c in load(name)]
-        for i in range(0, len(karten), 9):
-            seiten.append(f'<div class="seite">{"".join(karten[i:i + 9])}</div>')
-    doc = (f'<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Kommst hier nicht rein · Papier-Test</title>'
-           f"<style>{CSS}</style></head><body>{''.join(seiten)}</body></html>")
-    OUT.mkdir(parents=True, exist_ok=True)
-    ziel = OUT / "karten.html"
-    ziel.write_text(doc, encoding="utf-8")
-    return ziel
+    """Gleiche Karten wie das Papierspiel, damit es nur ein Layout gibt."""
+    import papierspiel
+    return papierspiel.erzeugen(ziel=OUT)[0]
 
 
 # ---------- Ausgeteilte Partie ----------
@@ -173,7 +119,7 @@ def partie(spieler: int, seed: int, namen: list[str] | None) -> Path:
         r_rollen = rng.sample(pool, len(gaeste))
         r_ausreden = rng.sample(ausreden, 2 * len(gaeste))
         r_ziele = rng.sample(ziele, len(gaeste))
-        code = rng.choice(CODEWOERTER) if club["id"] == "club.secret_cellar" else None
+        code = rng.choice(club["codewords"])[LANG] if club.get("codewords") else None
         code_gast = rng.randrange(len(gaeste)) if code else -1
 
         z += ["", f"## Runde {r} · {a} · Club: {t(club, 'name')}", "",
@@ -181,7 +127,7 @@ def partie(spieler: int, seed: int, namen: list[str] | None) -> Path:
               f"Reihenfolge in der Schlange: {', '.join(gaeste)}", "",
               f"**An {tw} (Türsteher), geheim:** {auftrag(order)}"]
         if code:
-            z.append(f"  Codewort für den Geheimbund-Keller: **{code[0]}**")
+            z.append(f"  Codewort für den Geheimbund-Keller: **{code}** (ein Gast kennt es auch)")
         if a.startswith("Peak"):
             z.append("  Peak-Time: Megafon (du darfst jederzeit dazwischenrufen), Punkte doppelt (E-03, Testregel).")
         z.append("")
@@ -191,7 +137,7 @@ def partie(spieler: int, seed: int, namen: list[str] | None) -> Path:
                      f"A) {t(e1)} [{' / '.join(e1['emergency'][LANG])}] oder B) {t(e2)} [{' / '.join(e2['emergency'][LANG])}]. "
                      f"Geheimziel (nur du): {t(r_ziele[i])}")
             if i == code_gast:
-                zeile += f" Hinweis aufs Codewort: „{code[1]}“."
+                zeile += f" Codewort (auf deiner Rollenkarte, sonst kennt es nur der Türsteher): „{code}“."
             if a.startswith("Afterhour"):
                 c = rng.choice(joker_deck)
                 zeile += f" Chaos-Karte für diese Runde: {t(c, 'title')}. {t(c)}"

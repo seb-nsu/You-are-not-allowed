@@ -12,6 +12,7 @@ Alles läuft **gleich auf Sebastians Windows-Rechner und in der Cloud**: zu jede
 | **Karten-Linter** (`tools/karten_linter.py`) | Aufbau, IDs, Längen, 3 Stichworte, Tags, Clubs, Sperrliste, Stilmuster | `py -3 tools\karten_linter.py` | `python3 tools/karten_linter.py` | erster Schritt im Job „Core-Tests“, blockiert |
 | **Sprachprüfung** (`tools/karten_sprache.py`) | Klingen die Kartentexte menschlich? humanizer-de 5.28.4, Hunspell de_DE, /humanizer-Regeln | `python tools\karten_sprache.py` | `python3 tools/karten_sprache.py` | Schritt „Sprachprüfung“, nur Bericht |
 | **Papier-Test** (`tools/karten_druck.py`) | Karten zum Ausdrucken, Partie austeilen | `python tools\karten_druck.py --spieler 5` | `python3 tools/karten_druck.py --spieler 5` | nicht nötig |
+| **Papierspiel** (`tools/papierspiel.py`) | Alle Karten im Pokerformat, Rückseiten, Bögen, Regelheft | `python tools\papierspiel.py` | `python3 tools/papierspiel.py --pdf` | für `--pdf` Node mit Playwright |
 | **gltfpack 1.3** | Blockbench-Exporte verkleinern | `tools\install-tools.ps1`, `tools\gltfpack.ps1` | `bash tools/install-tools.sh`, `bash tools/gltfpack.sh` | nicht nötig |
 
 ## Karten
@@ -21,6 +22,7 @@ Format und Felder: [cards/FORMAT.md](cards/FORMAT.md), Schreibregeln: [cards/SCH
 - Der Karten-Linter bricht bei Fehlern den Build ab. Danach prüft `tools/karten_sprache.py` die deutschen Texte noch einmal mit humanizer-de, Hunspell und den Regeln des /humanizer-Skills und meldet nur Verdacht (KI-Wörter, „nicht X, sondern Y“, Gedankenstriche, mehr als eine Abtönungspartikel, Register, Unicode, Rechtschreibung). Neue Wörter, die Hunspell nicht kennt, in `tools/karten_woerter.txt` eintragen.
 - Vorher einmal `tools/install-tools` (lädt humanizer-de) und Hunspell mit deutschem Wörterbuch installieren (Linux: `apt install hunspell hunspell-de-de`; unter Windows fehlt Hunspell meist, dann überspringt das Skript diesen Teil).
 - Papier-Test: Ablauf, Timer und Punkte in [cards/PAPIERTEST.md](cards/PAPIERTEST.md). `tools/karten_druck.py` schreibt Druckkarten und ausgeteilte Partien nach `build/papiertest/` (nicht im Repo).
+- Papierspiel für den Tisch ohne Spielleitung: Regeln und Kartengröße in [cards/PAPIERSPIEL.md](cards/PAPIERSPIEL.md), `tools/papierspiel.py` schreibt alles nach `build/papierspiel/`.
 
 ## Spieltests
 
