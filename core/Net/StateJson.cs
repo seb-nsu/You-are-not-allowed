@@ -47,6 +47,8 @@ public static class StateJson
             r.Codeword = null;
             r.InitiateId = null;
         }
+        // Stummes Codewort: Wer per Codewort drin ist, sieht nur der Türsteher, bis das Urteil fällt.
+        if (!bouncer && r.Phase < RoundPhase.Stamp) foreach (var g in r.Guests) g.ByCodeword = false;
 
         foreach (var p in view.Players.Where(p => p.Id != viewerId && !p.JokerUsed)) p.JokerId = null;
         // Ergebniskarte (5.6): fremde beste Auftritte erst am Ende, das hält die Snapshots klein.

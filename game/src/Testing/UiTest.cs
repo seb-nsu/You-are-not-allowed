@@ -53,7 +53,7 @@ public partial class UiTest : Node
         _sincePress += delta;
         if (_elapsed > TimeoutSeconds) { Finish($"Zeitlimit in Runde {match.View.Round.Index + 1}, Phase {match.View.Round.Phase}"); return; }
 
-        // Geheimbund-Keller: Bestätigt der Türsteher-Bot dein Codewort, endet dein Plädoyer ohne Knopf.
+        // Geheimbund-Keller: Das Codewort wird stumm bestätigt; der Gast sieht es erst nach dem Urteil.
         if (match.View.Round.Guests.Any(g => g.PlayerId == match.MyId && g.ByCodeword)) _codewordRounds.Add(match.View.Round.Index);
         if (match.View.Round.Phase == Core.Round.RoundPhase.Plea && match.View.Round.Queue[match.View.Round.Current] == match.MyId)
             _pleaRounds.Add(match.View.Round.Index);

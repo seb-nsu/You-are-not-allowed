@@ -194,7 +194,7 @@ public partial class DeckEditor : CanvasLayer
         }
         WorkshopStore.Save(_pack);
         RefreshPacks();
-        _status.Text = string.Format(Tr("EDITOR_SAVED"), _pack.CardCount);
+        _status.Text = string.Format(Tr(_pack.CardCount == 1 ? "EDITOR_SAVED_ONE" : "EDITOR_SAVED"), _pack.CardCount);
         return true;
     }
 

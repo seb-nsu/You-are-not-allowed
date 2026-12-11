@@ -49,7 +49,7 @@ public partial class ResultCardView : PanelContainer
         box.AddChild(Line(_card.PlayerName, 24, Ink));
         if (_card.RoleId is { } role) box.AddChild(Line(string.Format(Tr("RESULT_ROLE"), _texts.Role(role)), 18, Ink));
         if (_card.ExcuseId is { } excuse) box.AddChild(Line(string.Format(Tr("RESULT_EXCUSE"), _texts.Excuse(excuse)), 18, Ink));
-        box.AddChild(Line(string.Format(Tr("RESULT_SCORE"), _card.Score, _card.Rank, _card.Admitted, _card.Appearances), 16, Ink));
+        box.AddChild(Line(string.Format(Tr(_card.Score == 1 ? "RESULT_SCORE_ONE" : "RESULT_SCORE"), _card.Score, _card.Rank, _card.Admitted, _card.Appearances), 16, Ink));
         box.AddChild(Line(Tr("GAME_TITLE"), 14, Accent));
     }
 

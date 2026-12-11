@@ -196,8 +196,9 @@ public sealed class MatchEngine
     }
 
     /// <summary>
-    /// Geheimbund-Keller: Der Türsteher hat das Codewort gehört. Der Gast ist sofort drin, zusätzlich zu den Plätzen
-    /// beim Urteil (E-06 a, Arbeitsannahme), und sein Plädoyer endet. Wer es sagt, ist egal: Belauschen ist erlaubt.
+    /// Geheimbund-Keller: Der Türsteher hat das Codewort gehört und bestätigt es stumm. Der Gast ist drin, zusätzlich zu
+    /// den Plätzen beim Urteil (E-06 a), aber das zeigt sich erst mit dem Urteil: Sonst wüssten alle Gäste dahinter das
+    /// Wort (externe Prüfung 11.12.2026). Das Plädoyer läuft weiter. Wer es sagt, ist egal: Belauschen ist erlaubt.
     /// </summary>
     private CommandResult ConfirmCodeword(ConfirmCodeword c)
     {
@@ -205,18 +206,23 @@ public sealed class MatchEngine
         if (Round.Phase != RoundPhase.Plea) return CommandResult.Fail("Das Codewort zählt nur beim Plädoyer.");
         if (c.PlayerId != Round.BouncerId) return CommandResult.Fail("Nur der Türsteher bestätigt das Codewort.");
         var g = Guest(CurrentGuestId)!;
-        g.Admitted = true;
+        if (g.ByCodeword) return CommandResult.Fail("Schon bestätigt.");
         g.ByCodeword = true;
-        NextPlea();
         return CommandResult.Success;
     }
 
+    /// <summary>
+    /// Live-Wette (Konzept 5): Getippt wird nur „kommt rein“, und jeder Gast hat so viele Tipps, wie es Plätze gibt.
+    /// Wer überall „fliegt raus“ tippte, war früher sicher im Plus (externe Prüfung 11.12.2026).
+    /// </summary>
     private CommandResult PlaceBet(PlaceBet c)
     {
         if (Round.Phase != RoundPhase.Plea) return CommandResult.Fail("Wetten gibt es nur während eines Plädoyers.");
         if (Guest(c.PlayerId) is null) return CommandResult.Fail("Nur wartende Gäste wetten.");
+        if (!c.In) return CommandResult.Fail("Getippt wird nur auf „kommt rein“.");
         if (c.PlayerId == CurrentGuestId) return CommandResult.Fail("Auf sich selbst wetten geht nicht.");
         if (Round.Bets.Any(b => b.BettorId == c.PlayerId && b.TargetId == CurrentGuestId)) return CommandResult.Fail("Schon gewettet.");
+        if (BetsLeft(c.PlayerId) <= 0) return CommandResult.Fail("Keine Tipps mehr übrig.");
         Round.Bets.Add(new Bet(c.PlayerId, CurrentGuestId, c.In));
         return CommandResult.Success;
     }
@@ -277,6 +283,8 @@ public sealed class MatchEngine
             {
                 if (g.Admitted) return CommandResult.Fail("Du bist doch drin.");
                 if (Round.SecondChanceId is not null) return CommandResult.Fail("Gerade legt schon jemand nach.");
+                if (Round.PlayedCards.Any(p => p.Effect == JokerEffect.SecondChance))
+                    return CommandResult.Fail("Die zweite Chance gibt es einmal pro Runde.");
                 Round.SecondChanceId = c.PlayerId;
                 Enter(RoundPhase.Verdict, SecondChanceSeconds);
                 break;
@@ -294,9 +302,15 @@ public sealed class MatchEngine
         if (Round.Phase != RoundPhase.Verdict) return CommandResult.Fail("Das Urteil kommt nach den Plädoyers.");
         if (c.PlayerId != Round.BouncerId) return CommandResult.Fail("Nur der Türsteher urteilt.");
         var ids = c.GuestIds.Distinct().ToList();
-        if (ids.Count != AdmitCount) return CommandResult.Fail($"Genau {AdmitCount} Gäste reinlassen.");
         if (ids.Any(id => Guest(id) is null)) return CommandResult.Fail("Nur Gäste aus der Schlange kommen rein.");
         if (ids.Any(id => Guest(id)!.ByCodeword)) return CommandResult.Fail("Wer das Codewort hatte, ist schon drin.");
+        if (ids.Count > AdmitCount) return CommandResult.Fail($"Höchstens {AdmitCount} Gäste reinlassen.");
+        if (ids.Count < AdmitCount)
+        {
+            // Der Bann geht vor (Konzept 6.2): Plätze bleiben nur leer, wenn jeder übrige Gast unter den Bann fällt.
+            var rest = Round.Guests.Where(g => !g.ByCodeword && !ids.Contains(g.PlayerId)).Select(g => _roleById[g.RoleId]);
+            if (!OrderCheck.MayLeaveEmpty(Order.Ban, rest)) return CommandResult.Fail($"Genau {AdmitCount} Gäste reinlassen.");
+        }
         Decide(ids);
         return CommandResult.Success;
     }
@@ -353,6 +367,7 @@ public sealed class MatchEngine
 
     private CommandResult Report(ReportClubRule c)
     {
+        if (Round.WarmUp) return CommandResult.Fail("In der ersten Runde gilt die Hausregel noch nicht.");
         if (Round.Phase is not (RoundPhase.LineUp or RoundPhase.Plea or RoundPhase.Verdict))
             return CommandResult.Fail("Gemeldet wird, solange an der Tür geredet wird.");
         bool inRound = c.TargetId == Round.BouncerId || Guest(c.TargetId) is not null;
@@ -373,8 +388,10 @@ public sealed class MatchEngine
         var act = NightPlan.ActOf(index, Rounds);
         var guestIds = Shuffled(State.Players.Select(p => p.Id).Where(id => id != bouncer)).ToList();
 
+        // Runde 1 ohne Hausregel (Konzept 3.1, externe Prüfung 11.12.2026): erst die Grundregeln lernen.
+        bool warmUp = index == 0 && _settings.WarmUpRound;
         var rolePool = _roles;
-        if (club == ZooClubId)
+        if (club == ZooClubId && !warmUp)
         {
             var animals = _decks.Roles.Where(r => r.HasTag("animal")).ToList();
             if (animals.Count >= guestIds.Count) rolePool = new Deck<RoleCard>(animals, _random);
@@ -383,7 +400,7 @@ public sealed class MatchEngine
         var excuses = _excuses.DrawDistinct(2 * guestIds.Count);
         var goals = _goals.DrawDistinct(guestIds.Count);
 
-        var allowed = _decks.OrdersFor(club);
+        var allowed = warmUp ? _decks.BouncerOrders : _decks.OrdersFor(club);
         var fresh = allowed.Where(o => !_usedOrders.Contains(o.Id)).ToList();
         var order = Pick(fresh.Count > 0 ? fresh : allowed);
         _usedOrders.Add(order.Id);
@@ -395,6 +412,7 @@ public sealed class MatchEngine
             Index = index,
             Act = act,
             ClubId = club,
+            WarmUp = warmUp,
             BouncerId = bouncer,
             OrderId = order.Id,
             ChatVotes = _settings.StreamerMode,
@@ -410,7 +428,7 @@ public sealed class MatchEngine
             }).ToList(),
         };
         // Geheimbund-Keller (5.1): ein Codewort, das nur auf der Rollenkarte eines zufälligen Gastes steht.
-        if (_decks.Clubs.FirstOrDefault(c => c.Id == club) is { Codewords.Count: > 0 } cellar && club == ClubIds.SecretCellar)
+        if (!warmUp && _decks.Clubs.FirstOrDefault(c => c.Id == club) is { Codewords.Count: > 0 } cellar && club == ClubIds.SecretCellar)
         {
             State.Round.Codeword = _random.Next(cellar.Codewords.Count);
             State.Round.InitiateId = guestIds[_random.Next(guestIds.Count)];
@@ -549,6 +567,9 @@ public sealed class MatchEngine
     // ---------- Hilfen ----------
 
     private int AdmitCount => Math.Min(PleaTiming.Admitted(State.Players.Count), Round.Guests.Count(g => !g.ByCodeword));
+
+    /// <summary>Übrige „kommt rein“-Tipps eines Gastes in dieser Runde: so viele, wie es Plätze gibt.</summary>
+    private int BetsLeft(string playerId) => PleaTiming.Admitted(State.Players.Count) - Round.Bets.Count(b => b.BettorId == playerId);
     private string CurrentGuestId => Round.Queue[Math.Min(Round.Current, Round.Queue.Count - 1)];
     private bool Waiting(int queueIndex) =>
         queueIndex >= 0 && !(Round.Phase == RoundPhase.Plea && queueIndex <= Round.Current);

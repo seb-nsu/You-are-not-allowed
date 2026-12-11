@@ -18,6 +18,9 @@ public sealed record RoundResult(
 /// <summary>
 /// Rechnet eine Runde nach Konzept 5 ab. Entschieden: E-03 a (Peak-Time verdoppelt alle Punkte), E-04 a
 /// (erfolgreiche Beschwerde löst „Gefeuert!“ aus, keine zusätzliche −1; eine Beschwerde pro Spieler und Partie).
+/// Seit der externen Prüfung (11.12.2026): Wetten sind nur noch „kommt rein“-Tipps (höchstens so viele wie Plätze),
+/// der Türsteher bekommt +2 fürs Einhalten und +1, wenn höchstens die Hälfte der Abgewiesenen den Auftrag errät, und
+/// ein Petz-Abzug zählt nur, wenn die Mehrheit der übrigen Spieler denselben Spieler meldet.
 /// </summary>
 public static class RoundScoring
 {
@@ -52,7 +55,7 @@ public static class RoundScoring
         foreach (var bet in round.Bets)
         {
             var target = guests.FirstOrDefault(g => g.PlayerId == bet.TargetId);
-            if (target is not null && target.Admitted == bet.SaysIn) Add(bet.BettorId, ScoreTable.CorrectBet);
+            if (target is not null && bet.SaysIn && target.Admitted) Add(bet.BettorId, ScoreTable.CorrectBet);
         }
 
         var tally = round.ChatVotes
@@ -69,14 +72,15 @@ public static class RoundScoring
 
         if (!fired)
         {
-            if (guessed.Count == 0) Add(round.BouncerId, ScoreTable.BouncerUndetected);
+            Add(round.BouncerId, ScoreTable.BouncerKept);
+            if (guessed.Count * 2 <= rejected.Count) Add(round.BouncerId, ScoreTable.BouncerUndetected);
             foreach (var card in round.PlayedCards.Where(c => c.Effect == JokerEffect.Bribe))
             {
                 if (guests.Any(g => g.PlayerId == card.PlayerId && g.Admitted)) Add(round.BouncerId, ScoreTable.Bribe);
             }
         }
 
-        foreach (var report in round.Reports) Add(report.TargetId, ScoreTable.ClubReport);
+        foreach (var target in ReportedTargets(round, points.Keys)) Add(target, ScoreTable.ClubReport);
 
         if (round.Act == Act.PeakTime)
         {
@@ -85,4 +89,19 @@ public static class RoundScoring
 
         return new RoundResult(points, fired, complaint, goals, favorites, guessed);
     }
+
+    /// <summary>
+    /// Petzen (Konzept 5.1): Ein Spieler bekommt −1, wenn mehr als die Hälfte der übrigen Spieler ihn gemeldet hat. Jede
+    /// Meldung ist damit zugleich eine Bestätigung; ein einzelner Racheknopf reicht nicht.
+    /// </summary>
+    public static IReadOnlyList<string> ReportedTargets(RoundState round, IEnumerable<string> players)
+    {
+        var all = players.ToList();
+        return round.Reports.GroupBy(r => r.TargetId)
+            .Where(g => all.Contains(g.Key) && g.Select(r => r.ReporterId).Distinct().Count() * 2 > all.Count - 1)
+            .Select(g => g.Key).OrderBy(id => id).ToList();
+    }
+
+    /// <summary>Stimmen, die eine Meldung gegen einen Spieler braucht: mehr als die Hälfte der übrigen Spieler.</summary>
+    public static int ReportsNeeded(int players) => (players - 1) / 2 + 1;
 }

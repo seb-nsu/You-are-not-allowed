@@ -14,8 +14,11 @@ import papierspiel as ps  # noqa: E402
 class PapierspielTest(unittest.TestCase):
     def test_jede_karte_aus_den_daten_wird_gedruckt(self) -> None:
         stapel = ps.stapel_karten("komplett", 1)
-        for name in ("roles", "excuses", "secret_goals", "bouncer_orders", "jokers", "clubs"):
-            ids = {k.fuss for k in stapel[name]}
+        rollen = {k.id for k in stapel["roles"] + stapel["animal_roles"]}
+        self.assertEqual(rollen, {c["id"] for c in ps.load("roles")})
+        self.assertTrue(stapel["animal_roles"])
+        for name in ("excuses", "secret_goals", "bouncer_orders", "jokers", "clubs"):
+            ids = {k.id for k in stapel[name]}
             self.assertEqual(ids, {c["id"] for c in ps.load(name)}, name)
 
     def test_seiten_haben_einen_stapel_und_neun_plaetze(self) -> None:
@@ -30,8 +33,8 @@ class PapierspielTest(unittest.TestCase):
     def test_start_umfang_reicht_fuer_acht_im_zoo(self) -> None:
         stapel = ps.stapel_karten("start", 1)
         self.assertEqual(len(stapel["roles"]), ps.START_UMFANG["roles"])
-        tiere = [k for k in stapel["roles"] if "Tier" in k.marken]
-        self.assertGreaterEqual(len(tiere), 7)
+        self.assertEqual(len(stapel["animal_roles"]), ps.START_UMFANG["animal_roles"])
+        self.assertGreaterEqual(len(stapel["animal_roles"]), 8)
 
     def test_akte_wie_nachtplan(self) -> None:
         self.assertEqual(ps.akte(3), ["Warm-up", "Peak-Time ×2", "Afterhour"])

@@ -4,9 +4,10 @@ VERDICT_IN,DU KOMMST REIN,YOU'RE IN
 VERDICT_OUT,KOMMST HIER NICHT REIN,YOU ARE NOT ALLOWED
 PLAYER_YOU,Du,You
 HUD_TOP,Runde {0}/{1} · {2} · {3}: {4} · {5},Round {0}/{1} · {2} · {3}: {4} · {5}
+HUD_WARMUP_RULE,"erste Runde, die Hausregel gilt noch nicht","first round, house rule not in effect yet"
 ACT_WARMUP,Warm-up 22:00,Warm-up 10 pm
 ACT_PEAKTIME,"Peak-Time 01:00, Megafon, Punkte doppelt","Peak time 1 am, megaphone, double points"
-ACT_AFTERHOUR,Afterhour 04:00,Afterhour 4 am
+ACT_AFTERHOUR,Afterhour 04:00,After-hours 4 am
 PHASE_DRAFT,Karten,Cards
 PHASE_LINEUP,Aufstellung,Line-up
 PHASE_PLEA,Plädoyer,Pitch
@@ -29,33 +30,37 @@ HUD_RAID,Razzia! Eine Regel lautet:,Raid! One rule says:
 HUD_SECOND_CHANCE,Zweite Chance: {0} legt einen Satz nach. Dann gilt das neue Urteil.,Second chance: {0} adds one more sentence. Then the new verdict stands.
 HUD_VIP,VIP der Nacht: {0},VIP of the night: {0}
 HUD_PICK_EXCUSE,Such dir deine Ausrede aus.,Pick your excuse.
-HUD_QUEUE,Schlange:,Queue:
+HUD_QUEUE,Schlange:,Line:
 HUD_AT_DOOR,{0} steht an der Tür.,{0} is at the door.
 HUD_END_PLEA,Fertig,Done
-HUD_BET_IN,Kommt rein,Gets in
-HUD_BET_OUT,Fliegt raus,Gets bounced
-HUD_ADMIT,Wen lässt du rein? Genau {0}.,Who gets in? Exactly {0}.
-HUD_VERDICT,Urteil fällen,Pass judgement
+HUD_BET_IN,Kommt rein (Tipps übrig: {0}),Gets in (tips left: {0})
+HUD_BET_PLACED,Getippt: kommt rein,Tipped: gets in
+HUD_BET_NONE,Keine Tipps mehr übrig,No tips left
+HUD_ADMIT,Wen lässt du rein? Bis zu {0}.,Who gets in? Up to {0}.
+HUD_BAN_FIRST,"Der Bann geht vor: Weniger nur, wenn alle Übrigen gebannt sind.",The ban comes first: fewer only if everyone else is banned.
+HUD_VERDICT,Urteil fällen,Pass judgment
 HUD_WAIT_VERDICT,Der Türsteher überlegt …,The bouncer is thinking …
 HUD_GOT_IN,kommen rein.,get in.
+HUD_GOT_IN_ONE,kommt rein.,gets in.
+HUD_NOBODY_IN,Heute kommt keiner rein.,Nobody gets in tonight.
 HUD_GUESS,Was war sein Auftrag?,What were the bouncer's orders?
 HUD_WAIT_GUESS,Die Abgewiesenen raten …,The rejected guests are guessing …
 HUD_ORDER_WAS,Der Auftrag war:,The orders were:
 HUD_YES,Geschafft,Done it
 HUD_NO,Nicht geschafft,Didn't
-HUD_FAVORITE,Liebling,Favourite
+HUD_FAVORITE,Liebling,Favorite
 HUD_CHAT_VOTES,Der Chat wählt den Liebling:,Chat picks the favourite:
 HUD_COMPLAIN,Beschwerde einlegen,File a complaint
 HUD_COMPLAINED,Beschwerde zurückziehen,Withdraw complaint
 HUD_NEXT,Weiter,Next
 HUD_SCORES,Punkte,Points
-HUD_REPORT,Petzen,Snitch
+HUD_REPORT,Petzen (zählt ab {0}),Snitch (counts at {0})
 HUD_LAST_ROUND,Letzte Runde,Last round
 HUD_TAG_BOUNCER,(Tür),(door)
 HUD_TAG_VEST,(Praktikant),(intern)
-HUD_TAG_AWAY,(auf Toilette),(in the loo)
+HUD_TAG_AWAY,(auf Toilette),(in the bathroom)
 HUD_POSTPONED,"Türsteher weg, Runde ohne Punkte. Wird am Ende nachgeholt: {0}","Bouncer gone, round scored nothing. Replayed at the end: {0}"
-AWAY_TOILET,Auf Toilette,In the loo
+AWAY_TOILET,Auf Toilette,In the bathroom
 HUD_TAG_KICKED,(rausgeworfen),(kicked)
 SAFETY_MUTE,Stumm,Mute
 SAFETY_UNMUTE,Laut,Unmute
@@ -63,7 +68,8 @@ SAFETY_REPORT,Melden…,Report…
 SAFETY_KICK,Rauswerfen,Kick
 HUD_CODEWORD_BOUNCER,Codewort: {0},Password: {0}
 HUD_CODEWORD_INITIATE,Auf deiner Karte steht das Codewort: {0},Your card hides the password: {0}
-HUD_CODEWORD_HEARD,Codewort gehört: rein!,Heard the password: in!
+HUD_CODEWORD_HEARD,Codewort gehört (stumm),Heard the password (silent)
+HUD_CODEWORD_CONFIRMED,Codewort bestätigt. Die anderen erfahren es nach dem Urteil.,Password confirmed. The others find out after the verdict.
 HUD_CODEWORD_WAS,Das Codewort war: {0},The password was: {0}
 NETLOG_EXPORT,Verbindungs-Log speichern,Save connection log
 NETLOG_SAVED,Gespeichert: {0},Saved: {0}
@@ -85,6 +91,7 @@ BROWSER_HOST_PUBLIC,Öffentlich hosten,Host public lobby
 BROWSER_SEARCHING,Suche Lobbys …,Searching lobbies …
 BROWSER_NONE,Keine passende Lobby offen. Mach selbst eine auf.,No matching lobby open. Host one yourself.
 BROWSER_FOUND,{0} Lobbys gefunden,{0} lobbies found
+BROWSER_FOUND_ONE,1 Lobby gefunden,1 lobby found
 BROWSER_ROW,"{0} · {1} · {2} · {3}/{4}","{0} · {1} · {2} · {3}/{4}"
 BROWSER_JOIN,Beitreten,Join
 LANG_DE,Deutsch,German
@@ -118,6 +125,7 @@ RESULT_TITLE,Ergebniskarte,Result card
 RESULT_ROLE,Rolle: {0},Role: {0}
 RESULT_EXCUSE,Beste Ausrede: „{0}“,Best excuse: “{0}”
 RESULT_SCORE,{0} Punkte · Platz {1} · {2} von {3} Mal drin,{0} points · rank {1} · got in {2} of {3} times
+RESULT_SCORE_ONE,1 Punkt · Platz {1} · {2} von {3} Mal drin,1 point · rank {1} · got in {2} of {3} times
 RESULT_SAVE,Ergebniskarte speichern,Save result card
 RESULT_SAVED,Ergebniskarte gespeichert: {0},Result card saved: {0}
 RESULT_SAVE_FAILED,Das Bild ließ sich nicht speichern.,Could not save the image.
@@ -159,6 +167,7 @@ EDITOR_NEED_BOTH,Bitte den Text auf Deutsch und Englisch eintragen.,Please enter
 EDITOR_NEED_CUES,Eine Ausrede braucht drei Notfall-Stichworte je Sprache.,An excuse needs three emergency cues per language.
 EDITOR_ERRORS,"{0} Fehler, nicht gespeichert:","{0} problems, not saved:"
 EDITOR_SAVED,Gespeichert ({0} Karten).,Saved ({0} cards).
+EDITOR_SAVED_ONE,Gespeichert (1 Karte).,Saved (1 card).
 EDITOR_EMPTY,Noch kein Paket. Leg mit „Neues Paket“ eins an.,No pack yet. Create one with “New pack”.
 EDITOR_UPLOADING,Lade in den Workshop hoch …,Uploading to the Workshop …
 EDITOR_UPLOADED,Im Workshop veröffentlicht.,Published to the Workshop.

@@ -15,7 +15,8 @@ sagen kann und was sofort ein Bild erzeugt.
 4. **Aufträge eindeutig.** Bann und Pflicht müssen nach der Runde klar entscheidbar sein. Pflicht heißt immer
    „mindestens ein Gast“. Prüft die Gruppe eine Pflicht, steht das auch so da: „Lass mindestens einen rein, der …“
    („Admit at least one guest who …“). Pflichten, die der Türsteher selbst erfüllt („Erzähl
-   jemandem einen Witz. Danach muss er rein.“), bleiben frei formuliert. Ein Bann nennt das Merkmal so weit wie sein Tag, nicht enger
+   einem Gast einen Witz und lass ihn danach rein.“), bleiben frei formuliert; für sie gilt die Ausnahme „kein
+   passender Gast“ nicht, tut der Türsteher es nicht, hat er die Pflicht gebrochen (Konzept 6.2). Ein Bann nennt das Merkmal so weit wie sein Tag, nicht enger
    („Adel“ statt „Krone“, wenn `royal` geprüft wird). Merkmale der Rollenkarte (Tier, Hut, Brille ...) prüft das Spiel, also `check: "tag"`.
    Alles Gesagte prüft die Gruppe (`check: "group"`).
 5. **Du-Form** in allen Anweisungen an Spieler („Sag dreimal …“, „Lass keine Tiere rein.“). Im Englischen
@@ -26,12 +27,16 @@ sagen kann und was sofort ein Bild erzeugt.
    „Discofox“ wird „cha-cha“. Das Duzen hat im Englischen keine Entsprechung: „talks to you like an old buddy“.
 8. **Abwechslung.** Bei Pflichten, die das Spiel über Tags prüft, nicht jede gleich beginnen: „Einer über 70 muss
    rein.“, „Mindestens eine Brille muss rein.“ Nur Gruppenpflichten haben die feste Form aus Regel 4.
-9. **Nicht alles als Relativsatz.** „Nomen, der …“ höchstens bei etwa jeder dritten Rolle (Ziel: unter 35 %).
+9. **Nicht alles als Relativsatz.** „Nomen, der …“ höchstens bei etwa jeder dritten Rolle (Ziel: unter 35 %), im
+   Englischen genauso („Dad singing along too loudly“ statt „Dad who sings …“; kein „looking for“ als Schablone).
    Lieber ein Bild mit „mit“, „im“, „auf“ („Pharaonin mit Sonnenbrand“).
 10. **Vielfalt im Deck.** Mindestens 35 % der menschlichen Rollen sind Frauen; Essen, Adel und Senioren je etwa
     30 Rollen. Seniorinnen und Senioren kommen mit etwas, das sie können, nicht mit einem Gebrechen
     („Oma mit Freestyle-Rap“ statt Gebiss oder Hörgerät).
 11. **Tag folgt Prop.** `hat` und `glasses` nur, wenn das Prop es zeigt (Details in `FORMAT.md`).
+12. **Gleich schwer in beiden Sprachen.** Was auf Deutsch geschenkt ist, darf auf Englisch keine Hürde sein und
+    umgekehrt: kein „duzt dich“ (auf Deutsch selbstverständlich), sondern „nennt dich Kumpel“; kein Bann auf
+    „englische Wörter“, sondern auf konkrete Wörter („okay“, „cool“, „sorry“).
 
 ## Sprachprüfung mit Humanizer
 
