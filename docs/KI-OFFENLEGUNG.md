@@ -25,7 +25,8 @@ Quellen: [GamingOnLinux, 17.01.2026](https://gamingonlinux.com/2026/01/valve-twe
 | 3D-Figuren, Hüte, Brillen, Tür | Claude baut sie über den Blockbench-MCP | ja | **offenlegen, wenn die finalen Modelle so entstehen** (E-10 b). Bei E-10 a (von Hand gebaut) entfällt es |
 | Texturen | geplant von Hand in Aseprite | ja | keine |
 | Musik, Club-Bass | heute Platzhalter-Synth aus Code | ja | keine, solange keine KI-Musik (ACE-Step) verwendet wird |
-| Stimmen | nur echte Spieler über Steam Voice | – | keine. KI-Stimmen (Fish Audio) für Bot-Sprüche (E-09) wären offenzulegen |
+| Stimmen | nur echte Spieler über Steam Voice | – | keine. Duell-Update (E-09 b, 10.12.2026): Platzhalter der Bot-Stimmen mit Fish Audio; bleiben KI-Stimmen im fertigen Spiel, Satz aus `duel/AUFGABEN.md` D.20 ergänzen |
+| Bot-Sprüche im Duell (Texte) | Entwürfe von Claude, `duel/SPRUECHE.md` | ja, ab dem Duell-Update | wie Kartentexte |
 | Referenzbilder, Moodboards (Gemini-Bild, Meshy) | nur unter `assets/…/referenzen` | nein | keine, solange sie nie ins Spiel oder auf die Store-Seite kommen |
 | Store-Seite (Capsule, Screenshots, Trailer, Text) | noch nicht erstellt | ja | Screenshots aus dem Spiel erben dessen Angabe; KI-Text für die Beschreibung wäre anzugeben |
 | Laufzeit-KI | keine | – | „live erzeugt“ bleibt leer |

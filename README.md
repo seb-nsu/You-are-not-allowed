@@ -2,13 +2,14 @@
 
 Online-Partyspiel für 3 bis 8 Spieler mit Sprachchat: Ein Spieler ist der Türsteher, alle anderen müssen ihn in einem kurzen Plädoyer überreden, sie in den Club zu lassen.
 
-- **Konzept (Gesamtstand, offene Entscheidungen in Abschnitt 17):** [docs/konzept.md](docs/konzept.md)
+- **Konzept (Gesamtstand, Entscheidungen E-01 bis E-16 in Abschnitt 17):** [docs/konzept.md](docs/konzept.md)
 - **Umsetzungsplan:** [docs/UMSETZUNGSPLAN.md](docs/UMSETZUNGSPLAN.md) (Phasen nach Abhängigkeiten, wer macht was, Werkzeuge)
 - **Einrichtung (Godot, CI, Spiele-Basis, Cloud):** [docs/SETUP.md](docs/SETUP.md)
 - **Projekt-Werkzeuge und Tests:** [docs/WERKZEUGE.md](docs/WERKZEUGE.md)
 - **Prototyp (was gebaut ist, Startschalter, Arbeitsannahmen):** [docs/PROTOTYP.md](docs/PROTOTYP.md)
 - **Art-Bible und Palette:** [docs/ART-BIBLE.md](docs/ART-BIBLE.md)
 - **Karten (Format, Schreibregeln, Ideen der Testgruppe):** [docs/cards/](docs/cards/)
+- **2-Spieler-Duell „Stammgast-Prüfung“ (Update, spezifiziert):** [docs/duel/](docs/duel/SPEZIFIKATION.md)
 - **Playtests mit fremden Gruppen:** [docs/playtests/](docs/playtests/)
 - **Herkunft der Assets:** [docs/ASSETS.md](docs/ASSETS.md)
 - **KI-Offenlegung (Entwurf):** [docs/KI-OFFENLEGUNG.md](docs/KI-OFFENLEGUNG.md)

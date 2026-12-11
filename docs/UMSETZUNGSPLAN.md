@@ -1,6 +1,6 @@
 # Kommst hier nicht rein (You Are Not Allowed) – Umsetzungsplan
 
-**Stand:** 7. Dezember 2026 · **Version:** 1.0 (erster Entwurf) · **Grundlage:** [konzept.md](konzept.md) v1.0 vom 02.12.2026 (offene Entscheidungen E-01 bis E-16 in Abschnitt 17)
+**Stand:** 10. Dezember 2026 · **Version:** 1.1 · **Grundlage:** [konzept.md](konzept.md) v1.1 vom 10.12.2026 (Entscheidungen E-01 bis E-16 in Abschnitt 17, seit 10.12.2026 alle getroffen)
 
 Dieser Plan beschreibt den Weg vom leeren Repo `seb-nsu/You-are-not-allowed` bis zum Steam-Start. Aufbau, Ordnerstruktur und Konventionen folgen der **Spiele-Basis** (`E:\Claude\Spiele-Basis`): der C#-Vorlage `projekte/_vorlage-dotnet` und dem Schwesterprojekt **Two behind the wheel**, das denselben Tech-Stack (Godot 4.7.2 .NET, Steamworks.NET, PS1-Look, Blockbench) schon produktiv nutzt. Wie dort gilt: **keine Festtermine**, die Phasen stehen in der Reihenfolge ihrer Abhängigkeiten, Dauern sind Arbeitsschätzungen.
 
@@ -76,7 +76,7 @@ Kurzantwort auf Sebastians Frage: **Fast alles ist schon da.** Die Spiele-Basis 
 | **Gemini-Bild** (MCP) | Moodboards, Schlüsselbild-Entwürfe, Neonschild-Ideen nach `assets/<spiel>/referenzen` | nie als finales Asset (Steam-KI-Regeln, Konzept 14) |
 | **Meshy** (MCP) | Referenzen für Figuren-Proportionen | nie als Spiel-Asset, wie in Two |
 | **ACE-Step** (lokal über ComfyUI) | Club-Bass, Musik je Club | KI-Musik wäre auf Steam offenzulegen; Konzept verlangt lizenzfreie Musik, Entscheidung mit E-10 zusammen treffen |
-| **Fish Audio** (Connector in diesem Projekt) | Sprüche der Bot-Gäste im Duell (E-09), Platzhalter-Ansagen | KI-Stimmen ebenfalls offenlegungspflichtig; Konzept empfiehlt aufgenommene Sprüche |
+| **Fish Audio** (Connector in diesem Projekt) | Platzhalter-Stimmen der Bot-Gäste im Duell (E-09 b, Aufgabe D.4), Platzhalter-Ansagen | KI-Stimmen ebenfalls offenlegungspflichtig, wenn sie im fertigen Spiel bleiben; Empfehlung: finale Aufnahmen mit Menschen (D.20) |
 | **Codex-Plugin** | zweite Meinung zu Netz- und Voice-Code | wie in Two, nur Review |
 
 ### 2.4 Nicht nötig
@@ -315,6 +315,20 @@ Tabelle, `tools/karten_druck.py` Druckkarten (A4, 3×3) und eine ausgeteilte Par
 
 Host-Migration, Reconnect und der eigene Clip-Exporter sind laut Konzept bewusst **nicht** im Prototyp.
 
+### Nacharbeiten aus der Kartenprüfung (11.12.2026)
+
+Zwei externe Prüfrunden haben Regelfälle gefunden, die keine Kartentexte sind, sondern Code. Sie hängen an 1.12 und 1.15.
+
+| # | Aufgabe | Wer | Was genau wird benötigt | Ab wann |
+| :--- | :--- | :--- | :--- | :--- |
+| 1.22 | E-04-Bremse: eine Beschwerde pro Spieler und Partie, eine Ja-Stimme verbraucht sie (`MatchEngine.VoteComplaint`, `RoundScoring`), mit Tests | **C** | – | jetzt |
+| 1.23 | Geheimbund-Keller: Wer das Codewort sagt, kommt rein, ohne dass ein Bann als gebrochen zählt | **C** | – | nach 1.15 |
+| 1.24 | Raumstation-Lounge: Das vorgeschriebene „Over“ zählt nicht für den Englisch-Bann; die Clubregel gilt pro Redebeitrag statt pro Satz | **C** | – | nach 1.15 |
+| 1.25 | Identitätsdiebstahl-Joker: nur spielbar, solange der Gast davor noch spricht; das Urteil gilt für die neue Rolle | **C** | – | nach 1.12 |
+| 1.26 | Joker-Vielfalt: zwei neue Wirkungen „Zeitlupe“ (15 Sekunden extra, der Türsteher fragt in Zeitlupe) und „Zweite Chance“ (nach einem Raus einen Satz nachlegen) in `JokerEffect` und MatchEngine; danach je Wirkung zwei bis drei Karten statt drei bis fünf | **C** Code und Entwurf, **S** Text | – | nach 1.12 |
+
+Der Kindergeburtstag ist im Duell schon ausgeschlossen (`docs/duel/SPEZIFIKATION.md`), Bot-Sprüche mit langen Wörtern brauchen dort keine eigene Regel.
+
 **Abnahme M1:** In 5 Testrunden mit fremden Gruppen lacht jeder mindestens einmal laut. Entscheidung **S**: weiter, nachbessern (max. 2 Wochen) oder Konzept ändern.
 
 ---
@@ -392,7 +406,8 @@ Host-Migration, Reconnect und der eigene Clip-Exporter sind laut Konzept bewusst
 
 - Start, wenn Sebastian das Spiel für fertig hält; Steam-Vorläufe rückwärts gerechnet (Abschnitt 5).
 - Danach wöchentliche Fixes, alle 4–6 Wochen ein Inhalts-Update (neue Clubs, Kartenpakete), später Themenpakete.
-- Nach dem Start: eigener 9:16-Clip-Exporter (E-08 b), Duell-Modus (E-09), weitere Sprachen.
+- Nach dem Start: eigener 9:16-Clip-Exporter (E-08 b), Duell-Modus „Stammgast-Prüfung“ (E-09 b), weitere Sprachen.
+- **Duell-Modus:** fertig spezifiziert in [duel/SPEZIFIKATION.md](duel/SPEZIFIKATION.md), Sprüche in [duel/SPRUECHE.md](duel/SPRUECHE.md), Datenformat in [duel/DATENFORMAT.md](duel/DATENFORMAT.md), Aufgaben D.1 bis D.24 in [duel/AUFGABEN.md](duel/AUFGABEN.md). Vorbereitung und Duell-Test (D.1 bis D.6) können schon vor dem Start laufen.
 - **Abnahme M6:** > 85 % positive Reviews in den ersten zwei Wochen.
 
 ---
@@ -434,25 +449,27 @@ Host-Migration, Reconnect und der eigene Clip-Exporter sind laut Konzept bewusst
 
 ## 16. Offene Entscheidungen und ihr spätester Zeitpunkt
 
-Aus [konzept.md](konzept.md) Abschnitt 17. Bis zur Entscheidung gilt jeweils die dortige Empfehlung.
+Aus [konzept.md](konzept.md) Abschnitt 17. **Stand 10.12.2026: alle entschieden.** Die Spalte „Spätestens bis“ bleibt als Nachweis stehen.
 
-| ID | Frage | Spätestens bis | Warum dann |
+| ID | Frage | Spätestens bis | Entscheidung |
 | :--- | :--- | :--- | :--- |
-| E-03 | Doppelte Punkte in der Peak-Time | Papier-Test (0P.4) | wird dort geprüft, fließt in `core/Scoring` |
-| E-04 | Beschwerde löst „Gefeuert!“ aus? | Papier-Test | dito |
+| E-03 | Doppelte Punkte in der Peak-Time | Papier-Test (0P.4) | **Entschieden (10.12.2026):** a) alle Punkte doppelt, auch Türsteher; im Papier-Test auf Fairness beobachten |
+| E-04 | Beschwerde löst „Gefeuert!“ aus? | Papier-Test | **Entschieden (10.12.2026):** a) Beschwerde löst „Gefeuert!“ aus, jeder Spieler hat nur eine Beschwerde pro Partie; die Bremse ist noch nicht im Code (siehe Stand 10.12.2026 unten) |
 | E-13 | Steamworks-Wrapper | Ende Prototyp Woche 1 | **Entschieden (07.12.2026): sofort auf Steamworks.NET.AnyCPU (SDK 1.65)**; Two bleibt vorerst auf Steamworks.NET 2024.8.0 |
-| E-01 | Partielänge bei 6–8 Spielern | Prototyp Woche 2 | State-Machine braucht die Rundenzahl-Regel |
-| E-05 | Club-Wechsel je Runde oder je Partie | Prototyp Woche 2 | bestimmt Club-Rotation im Code |
-| E-11 | Hauptsprache für Clips und Steam-Seite | vor dem Clip-Test | Clips werden in dieser Sprache gedreht |
-| E-10 | Wer baut finale Figuren, welcher Stil | Anfang Vertical Slice | bestimmt Handarbeit und KI-Offenlegung |
-| E-15 | Wer schreibt die Karten | Anfang Vertical Slice | 200 Karten in Phase 3 |
-| E-16 | Altersfreigabe | Anfang Vertical Slice | Ton der Karten, Steam-Fragebogen |
-| E-14 | Türsteher verliert Verbindung | Vertical Slice (3.6) | gehört zu Host-Migration und Reconnect |
-| E-02 | Gästelisten-Pass oder Vierer-Paket | vor der Steam-Seite | Valve-Klärung braucht Vorlauf |
-| E-06, E-07 | Geheimbund-Einlass, Start-Clubs | Anfang Phase 5 | Club-Umfang zum Start |
-| E-08 | Clip-Funktion zum Start | Anfang Phase 5 | Empfehlung: nur Timeline zum Start |
-| E-09 | Duell-Modus | Anfang Phase 5 | Empfehlung: als Update |
-| E-12 | Vor-Ort-Modus mit Handys | nach dem Start | Empfehlung: nein |
+| E-01 | Partielänge bei 6–8 Spielern | Prototyp Woche 2 | **Entschieden (10.12.2026):** b) „Kurze Nacht“ ab 6 Spielern Standard, „Volle Nacht“ als Option; so schon im Code |
+| E-05 | Club-Wechsel je Runde oder je Partie | Prototyp Woche 2 | **Entschieden (10.12.2026):** a) jede Runde, VIP wählt den Startclub |
+| E-11 | Hauptsprache für Clips und Steam-Seite | vor dem Clip-Test | **Entschieden (10.12.2026):** Englisch zuerst, Deutsch als zweite Sprache |
+| E-10 | Wer baut finale Figuren, welcher Stil | Anfang Vertical Slice | **Entschieden (07.12.2026):** b) Claude in Blockbench, mit KI-Offenlegung |
+| E-15 | Wer schreibt die Karten | Anfang Vertical Slice | **Entschieden (07.12.2026):** Sebastian allein, Testgruppe liefert Ideen |
+| E-16 | Altersfreigabe | Anfang Vertical Slice | **Entschieden (07.12.2026):** frech, ab 16, Stream-Safe-Schalter |
+| E-14 | Türsteher verliert Verbindung | Vertical Slice (3.6) | **Entschieden (10.12.2026):** a), so schon im Code (3.6) |
+| E-02 | Gästelisten-Pass oder Vierer-Paket | vor der Steam-Seite | **Entschieden (10.12.2026):** a) nur Gästelisten-Pass, kein Vierer-Paket |
+| E-06, E-07 | Geheimbund-Einlass, Start-Clubs | Anfang Phase 5 | **Entschieden (10.12.2026):** E-06 a (zusätzlich), E-07 wie empfohlen; beides schon im Code (5.1) |
+| E-08 | Clip-Funktion zum Start | Anfang Phase 5 | **Entschieden (10.12.2026):** a) Timeline zum Start, b) als Update |
+| E-09 | Duell-Modus | Anfang Phase 5 | **Entschieden (10.12.2026):** b) als Update mit aufgenommenen Sprüchen; Spezifikation in [duel/](duel/SPEZIFIKATION.md) |
+| E-12 | Vor-Ort-Modus mit Handys | nach dem Start | **Entschieden (10.12.2026):** nein |
+
+**Stand 10.12.2026:** Sebastian hat E-01 bis E-09, E-11, E-12 und E-14 entschieden; damit sind alle Entscheidungen getroffen. Fast alles entspricht den bisherigen Arbeitsannahmen und ist schon so im Code. Neu und noch umzusetzen ist nur die Bremse bei E-04 (eine Beschwerde pro Spieler und Partie; eine Ja-Stimme verbraucht sie) in `MatchEngine.VoteComplaint` und `RoundScoring`, mit Tests (Aufgabe 1.22). Das Duell (E-09 b) ist fertig spezifiziert, siehe Abschnitt 13.
 
 **Abweichung vom Konzept, ohne Entscheidung nötig:** Konzept 13.1 nennt „Godot 4, mind. 4.3“. Der Plan nutzt **Godot 4.7.2 .NET**, die Version aus der Spiele-Basis. Das erfüllt die Vorgabe; beim Merge bitte in `konzept.md` nachtragen.
 
