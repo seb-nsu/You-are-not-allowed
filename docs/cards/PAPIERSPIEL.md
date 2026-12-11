@@ -182,7 +182,8 @@ python3 tools/papierspiel.py                  # alle Karten, build/papierspiel/
 python3 tools/papierspiel.py --umfang start   # kleiner Satz zum Reinschnuppern (rund 30 Seiten)
 ```
 
-Das Skript schreibt `karten.html` (Vorderseiten), `rueckseiten.html`, `boegen.html` (Punkteblock und
+Das Skript schreibt `karten.html` (Vorderseiten), `rueckseiten.html`, `karten-beidseitig.html` (Vorder- und
+Rückseiten abwechselnd, zum beidseitigen Druck über die lange Kante), `boegen.html` (Punkteblock und
 Spielerblätter) und `regeln.html`. Im Browser mit Strg+P drucken: A4, Skalierung 100 %, Ränder „Keine“,
 Hintergrundgrafiken an. Mit `--pdf` entstehen die PDFs direkt, wenn Playwright für Node installiert ist.
 

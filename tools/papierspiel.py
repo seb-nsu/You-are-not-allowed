@@ -359,7 +359,8 @@ def gespiegelt(i: int) -> int:
     return zeile * SPALTEN + (SPALTEN - 1 - spalte)
 
 
-def karten_dokumente(plan: list[tuple[str, list[Karte]]], umfang: str) -> tuple[str, str]:
+def karten_dokumente(plan: list[tuple[str, list[Karte]]], umfang: str) -> tuple[str, str, str]:
+    """Vorderseiten, Rückseiten und beides abwechselnd (für beidseitigen Druck über die lange Kante)."""
     vorn, hinten = [], []
     gesamt = len(plan)
     for nr, (name, karten) in enumerate(plan, 1):
@@ -369,8 +370,10 @@ def karten_dokumente(plan: list[tuple[str, list[Karte]]], umfang: str) -> tuple[
         for i in range(len(karten)):
             plaetze[gespiegelt(i)] = ruecken_html(name)
         hinten.append(seite(plaetze, label, f"Seite {nr} von {gesamt} · Rückseiten"))
+    beidseitig = "".join(v + h for v, h in zip(vorn, hinten))
     return (dokument("Kommst hier nicht rein · Karten", "".join(vorn)),
-            dokument("Kommst hier nicht rein · Rückseiten", "".join(hinten)))
+            dokument("Kommst hier nicht rein · Rückseiten", "".join(hinten)),
+            dokument("Kommst hier nicht rein · Karten beidseitig", beidseitig))
 
 
 def beschnitt_dokument(plan: list[tuple[str, list[Karte]]]) -> str:
@@ -534,9 +537,10 @@ def erzeugen(umfang: str = "komplett", seed: int = 1, beschnitt: bool = False, z
     ziel = ziel.resolve()
     stapel = stapel_karten(umfang, seed)
     plan = seitenplan(stapel)
-    vorn, hinten = karten_dokumente(plan, umfang)
+    vorn, hinten, beidseitig = karten_dokumente(plan, umfang)
     ziel.mkdir(parents=True, exist_ok=True)
-    dateien = {"karten.html": vorn, "rueckseiten.html": hinten, "boegen.html": boegen_dokument(),
+    dateien = {"karten.html": vorn, "rueckseiten.html": hinten, "karten-beidseitig.html": beidseitig,
+               "boegen.html": boegen_dokument(),
                "regeln.html": regeln_dokument()}
     if beschnitt:
         dateien["karten-druckerei.html"] = beschnitt_dokument(plan)
