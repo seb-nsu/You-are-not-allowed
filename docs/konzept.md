@@ -251,10 +251,10 @@ Jeder Club ändert **genau eine Regel**; einige greifen zusätzlich in die Audio
 | **Online mit Freunden** (Standard) | Lobby über Steam-Freunde oder Einladungscode, Sprachchat im Spiel | Lobbys standardmäßig nur für Freunde |
 | **Öffentliche Lobbys** | Lobby-Browser mit Sprache (`DE` / `EN`) und Altersfreigabe | Schutzfunktionen ab Tag 1 (siehe [9](#9-schutz-in-öffentlichen-lobbys)) |
 | **Streamer-Modus** | Twitch-Chat stimmt über den Publikumsliebling ab; Stream-Safe-Deck | läuft im Spiel des Streamers, ohne Server |
-| **Vor Ort an einem PC** | ein Bildschirm, mehrere Spieler; geheime Karten werden weitergereicht (Taste halten zum Aufdecken) | **Noch nicht gebaut [Offen E-17]**. Erst damit geht auch **Steam Remote Play Together** (Freunde ohne Kopie); heute hat ein Rechner nur einen Spielerplatz |
+| **Vor Ort an einem PC** | ein Bildschirm, mehrere Spieler; jeder hat sein Handy als geheimen zweiten Bildschirm | **Noch nicht gebaut. [Entschieden E-17, 12.12.2026]:** ein gemeinsamer Bildschirm für Straße und Plädoyers, geheime Karten, Aufträge, Wetten und Joker auf dem eigenen Handy im WLAN (QR-Code, kein Server) |
 | **Stammgast-Prüfung (2 Spieler)** | 1 Türsteher vs. 1 Gast + 3 Bot-Gäste mit vorgefertigten absurden Sprüchen | **[Entschieden E-09, 10.12.2026]**: kommt als Update, Bots mit aufgenommenen Sprüchen; Spezifikation in `docs/duel/SPEZIFIKATION.md` |
 
-Ein echter Vor-Ort-Modus mit Handys als Controller bräuchte einen Server und damit laufende Kosten. **[Entschieden E-12, 10.12.2026]:** Kein Vor-Ort-Modus mit Handys; Steam Remote Play Together reicht vorerst. Nachtrag 11.12.2026: Handys gingen auch über ein kleines Webangebot des Spiels im eigenen WLAN, also ohne Server und laufende Kosten; das gehört zur Frage E-17.
+Ein echter Vor-Ort-Modus mit Handys als Controller bräuchte einen Server und damit laufende Kosten. **[Entschieden E-12, 10.12.2026]:** Kein Vor-Ort-Modus mit Handys; Steam Remote Play Together reicht vorerst. Nachtrag 12.12.2026: Mit E-17 d kommen die Handys doch, aber über ein kleines Webangebot des Spiels im eigenen WLAN, also ohne Server und laufende Kosten. E-12 bleibt für die Server-Variante gültig.
 
 ---
 
@@ -452,7 +452,7 @@ Host-Migration, Reconnect-Tests und der eigene Vertical-Clip-Exporter wandern in
 
 ## 17. Offene Entscheidungen
 
-Stand 11.12.2026: Alle Entscheidungen E-01 bis E-16 sind getroffen, E-17 ist offen. Die Tabelle bleibt als Nachweis stehen; neue offene Fragen bekommen die nächste freie Nummer (E-17 …), und bis zur Entscheidung gilt die Empfehlung als Arbeitsannahme.
+Stand 12.12.2026: Alle Entscheidungen E-01 bis E-17 sind getroffen. Die Tabelle bleibt als Nachweis stehen; neue offene Fragen bekommen die nächste freie Nummer (E-17 …), und bis zur Entscheidung gilt die Empfehlung als Arbeitsannahme.
 
 | ID | Frage | Optionen | Entscheidung |
 | :--- | :--- | :--- | :--- |
@@ -472,7 +472,7 @@ Stand 11.12.2026: Alle Entscheidungen E-01 bis E-16 sind getroffen, E-17 ist off
 | **E-14** | Was passiert, wenn der Türsteher die Verbindung verliert? | a) Runde ohne Punkte abbrechen, später nachholen · b) nächster Spieler übernimmt sofort | **Entschieden (10.12.2026):** a) |
 | **E-15** | Wer schreibt die Karten? | allein / mit Co-Autoren | **Entschieden (07.12.2026):** Sebastian schreibt allein, die Testgruppe darf Ideen einreichen (`docs/cards/IDEEN.md`) |
 | **E-16** | Altersfreigabe | frech (ab 16) / familienfreundlich mit optionalem „ab 18“-Paket | **Entschieden (07.12.2026):** frech, ab 16; Karten mit `stream_safe: false` filtert der Stream-Safe-Schalter heraus |
-| **E-17** | Modus für mehrere Spieler an einem Rechner („Couch-Modus“, Grundlage für Remote Play Together)? | a) nicht bauen, Offline-Spielen übernimmt das Kartenspiel · b) Couch-Modus mit Weiterreichen (ca. 9,5 Tage) · c) wie b) plus Controller je Spieler und Remote-Play-Anbindung (ca. 12 bis 13 Tage) · d) Handys im eigenen WLAN als zweiter Bildschirm (zusätzlich ca. 8 bis 12 Tage) | **Offen, Empfehlung:** a) bis nach dem Steam-Playtest; dann c), wenn Remote Play Together im Store stehen soll. Prüfung: `docs/review/AN-EINEM-RECHNER.md` |
+| **E-17** | Modus für mehrere Spieler an einem Rechner („Couch-Modus“, Grundlage für Remote Play Together)? | a) nicht bauen, Offline-Spielen übernimmt das Kartenspiel · b) Couch-Modus mit Weiterreichen (ca. 9,5 Tage) · c) wie b) plus Controller je Spieler und Remote-Play-Anbindung (ca. 12 bis 13 Tage) · d) Handys im eigenen WLAN als zweiter Bildschirm (zusätzlich ca. 8 bis 12 Tage) | **Entschieden (12.12.2026):** d) Handys im eigenen WLAN. Braucht die lokalen Sitze aus b), aber keinen Weiterreich-Bildschirm; zusammen ca. 14 bis 18 Tage. Zeitpunkt nach dem Steam-Playtest (Phase 4). Prüfung: `docs/review/AN-EINEM-RECHNER.md` |
 
 ---
 

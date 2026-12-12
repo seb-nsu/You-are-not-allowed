@@ -2,6 +2,8 @@
 
 **Stand:** 10. Dezember 2026, als offene Entscheidung E-17 im Konzept seit 11. Dezember 2026 · Prüfung ohne Code-Änderung · Grundlage: `docs/konzept.md` (Abschnitt 3, 8, 13.3), `docs/PROTOTYP.md`, Code in `core/` und `game/src/` (Stand `main`, c053a02)
 
+**Entscheidung (12.12.2026):** Sebastian hat sich für Lösung D entschieden (Handys im eigenen WLAN), siehe Konzept E-17. Die Empfehlung unten ist damit überholt.
+
 ## Kurzfassung
 
 - **Machbar, und billiger als gedacht.** Der Kern kann es fast schon: Jeder Spieler ist eine eigene `ClientSession` mit geschwärzter Sicht, genau so laufen heute die Bots über das Loopback-Netz. Für einen Couch-Modus braucht es mehrere menschliche „Sitze“ auf einem Rechner statt einem, und eine Oberfläche, die geheime Karten nur dem gerade dran Sitzenden zeigt.

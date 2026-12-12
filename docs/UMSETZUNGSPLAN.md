@@ -450,7 +450,7 @@ Der Kindergeburtstag ist im Duell schon ausgeschlossen (`docs/duel/SPEZIFIKATION
 
 ## 16. Offene Entscheidungen und ihr spätester Zeitpunkt
 
-Aus [konzept.md](konzept.md) Abschnitt 17. **Stand 11.12.2026: alle entschieden bis auf E-17.** Die Spalte „Spätestens bis“ bleibt als Nachweis stehen.
+Aus [konzept.md](konzept.md) Abschnitt 17. **Stand 12.12.2026: alle entschieden.** Die Spalte „Spätestens bis“ bleibt als Nachweis stehen.
 
 | ID | Frage | Spätestens bis | Entscheidung |
 | :--- | :--- | :--- | :--- |
@@ -469,7 +469,7 @@ Aus [konzept.md](konzept.md) Abschnitt 17. **Stand 11.12.2026: alle entschieden 
 | E-08 | Clip-Funktion zum Start | Anfang Phase 5 | **Entschieden (10.12.2026):** a) Timeline zum Start, b) als Update |
 | E-09 | Duell-Modus | Anfang Phase 5 | **Entschieden (10.12.2026):** b) als Update mit aufgenommenen Sprüchen; Spezifikation in [duel/](duel/SPEZIFIKATION.md) |
 | E-12 | Vor-Ort-Modus mit Handys | nach dem Start | **Entschieden (10.12.2026):** nein |
-| E-17 | Mehrere Spieler an einem Rechner (Couch-Modus, Remote Play Together) | nach dem Steam-Playtest (Phase 4) | **Offen.** Empfehlung: bis dahin nicht bauen; Prüfung in [review/AN-EINEM-RECHNER.md](review/AN-EINEM-RECHNER.md) |
+| E-17 | Mehrere Spieler an einem Rechner (Couch-Modus) | nach dem Steam-Playtest (Phase 4) | **Entschieden (12.12.2026):** d) Handys im eigenen WLAN als geheimer zweiter Bildschirm, ca. 14 bis 18 Tage; Prüfung in [review/AN-EINEM-RECHNER.md](review/AN-EINEM-RECHNER.md) |
 
 **Stand 10.12.2026:** Sebastian hat E-01 bis E-09, E-11, E-12 und E-14 entschieden; damit sind alle Entscheidungen getroffen. Fast alles entspricht den bisherigen Arbeitsannahmen und ist schon so im Code. Neu und noch umzusetzen ist nur die Bremse bei E-04 (eine Beschwerde pro Spieler und Partie; eine Ja-Stimme verbraucht sie) in `MatchEngine.VoteComplaint` und `RoundScoring`, mit Tests (Aufgabe 1.22). Das Duell (E-09 b) ist fertig spezifiziert, siehe Abschnitt 13.
 
