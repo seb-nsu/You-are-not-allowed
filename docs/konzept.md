@@ -252,9 +252,10 @@ Jeder Club ändert **genau eine Regel**; einige greifen zusätzlich in die Audio
 | **Öffentliche Lobbys** | Lobby-Browser mit Sprache (`DE` / `EN`) und Altersfreigabe | Schutzfunktionen ab Tag 1 (siehe [9](#9-schutz-in-öffentlichen-lobbys)) |
 | **Streamer-Modus** | Twitch-Chat stimmt über den Publikumsliebling ab; Stream-Safe-Deck | läuft im Spiel des Streamers, ohne Server |
 | **Vor Ort an einem PC** | ein Bildschirm, mehrere Spieler; jeder hat sein Handy als geheimen zweiten Bildschirm | **Noch nicht gebaut. [Entschieden E-17, 12.12.2026]:** ein gemeinsamer Bildschirm für Straße und Plädoyers, geheime Karten, Aufträge, Wetten und Joker auf dem eigenen Handy im WLAN (QR-Code, kein Server) |
+| **Friend Pass** | kostenlose Steam-App, die nur Lobbys beitreten kann (nicht selbst öffnen); Freunde ohne Kopie spielen normal online mit, mit eigenem Bildschirm, geheimen Karten und Steam-Voice | **Noch nicht gebaut. [Entschieden E-18, 12.12.2026]:** ersetzt Remote Play Together, das allen Gästen dasselbe Bild streamt und damit geheime Karten nicht verbergen kann |
 | **Stammgast-Prüfung (2 Spieler)** | 1 Türsteher vs. 1 Gast + 3 Bot-Gäste mit vorgefertigten absurden Sprüchen | **[Entschieden E-09, 10.12.2026]**: kommt als Update, Bots mit aufgenommenen Sprüchen; Spezifikation in `docs/duel/SPEZIFIKATION.md` |
 
-Ein echter Vor-Ort-Modus mit Handys als Controller bräuchte einen Server und damit laufende Kosten. **[Entschieden E-12, 10.12.2026]:** Kein Vor-Ort-Modus mit Handys; Steam Remote Play Together reicht vorerst. Nachtrag 12.12.2026: Mit E-17 d kommen die Handys doch, aber über ein kleines Webangebot des Spiels im eigenen WLAN, also ohne Server und laufende Kosten. E-12 bleibt für die Server-Variante gültig.
+Ein echter Vor-Ort-Modus mit Handys als Controller bräuchte einen Server und damit laufende Kosten. **[Entschieden E-12, 10.12.2026]:** Kein Vor-Ort-Modus mit Handys; Steam Remote Play Together reicht vorerst (durch E-18 ersetzt: Friend Pass). Nachtrag 12.12.2026: Mit E-17 d kommen die Handys doch, aber über ein kleines Webangebot des Spiels im eigenen WLAN, also ohne Server und laufende Kosten. E-12 bleibt für die Server-Variante gültig.
 
 ---
 
@@ -452,7 +453,7 @@ Host-Migration, Reconnect-Tests und der eigene Vertical-Clip-Exporter wandern in
 
 ## 17. Offene Entscheidungen
 
-Stand 12.12.2026: Alle Entscheidungen E-01 bis E-17 sind getroffen. Die Tabelle bleibt als Nachweis stehen; neue offene Fragen bekommen die nächste freie Nummer (E-17 …), und bis zur Entscheidung gilt die Empfehlung als Arbeitsannahme.
+Stand 12.12.2026: Alle Entscheidungen E-01 bis E-18 sind getroffen. Die Tabelle bleibt als Nachweis stehen; neue offene Fragen bekommen die nächste freie Nummer (E-17 …), und bis zur Entscheidung gilt die Empfehlung als Arbeitsannahme.
 
 | ID | Frage | Optionen | Entscheidung |
 | :--- | :--- | :--- | :--- |
@@ -473,6 +474,7 @@ Stand 12.12.2026: Alle Entscheidungen E-01 bis E-17 sind getroffen. Die Tabelle 
 | **E-15** | Wer schreibt die Karten? | allein / mit Co-Autoren | **Entschieden (07.12.2026):** Sebastian schreibt allein, die Testgruppe darf Ideen einreichen (`docs/cards/IDEEN.md`) |
 | **E-16** | Altersfreigabe | frech (ab 16) / familienfreundlich mit optionalem „ab 18“-Paket | **Entschieden (07.12.2026):** frech, ab 16; Karten mit `stream_safe: false` filtert der Stream-Safe-Schalter heraus |
 | **E-17** | Modus für mehrere Spieler an einem Rechner („Couch-Modus“, Grundlage für Remote Play Together)? | a) nicht bauen, Offline-Spielen übernimmt das Kartenspiel · b) Couch-Modus mit Weiterreichen (ca. 9,5 Tage) · c) wie b) plus Controller je Spieler und Remote-Play-Anbindung (ca. 12 bis 13 Tage) · d) Handys im eigenen WLAN als zweiter Bildschirm (zusätzlich ca. 8 bis 12 Tage) | **Entschieden (12.12.2026):** d) Handys im eigenen WLAN. Braucht die lokalen Sitze aus b), aber keinen Weiterreich-Bildschirm; zusammen ca. 14 bis 18 Tage. Zeitpunkt nach dem Steam-Playtest (Phase 4). Prüfung: `docs/review/AN-EINEM-RECHNER.md` |
+| **E-18** | Wie spielen Freunde ohne eigene Kopie mit? | a) Steam Remote Play Together (alle sehen dasselbe Bild) · b) Remote Play Together plus Handy über das Internet (braucht Vermittlungsserver) · c) Friend Pass: kostenlose Steam-App, die nur beitreten kann | **Entschieden (12.12.2026):** c) Friend Pass. Braucht eine zweite App-ID mit Store-Seite, einen Schalter „nur beitreten“ und einen Test, ob Gratis- und Vollversion dieselben Lobbys finden |
 
 ---
 
