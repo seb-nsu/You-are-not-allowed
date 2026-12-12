@@ -164,6 +164,7 @@ you-are-not-allowed/
 │  ├─ karten_tabelle.py        Lesefassung und CSV der Karten
 │  ├─ karten_sprache.py        Sprachprüfung der Kartentexte (humanizer-de, Hunspell, /humanizer-Regeln)
 │  ├─ karten_druck.py          Druckfassung und ausgeteilte Partie für den Papier-Test
+│  ├─ papierspiel.py           Papierspiel für den Tisch: Karten 63 × 88 mm, Rückseiten, Bögen, Regelheft
 │  └─ blockbench/              Skripte für Blockouts (Muster aus Two)
 └─ docs/
    ├─ konzept.md               Gesamtstand (aus PR #1)
@@ -315,6 +316,20 @@ Tabelle, `tools/karten_druck.py` Druckkarten (A4, 3×3) und eine ausgeteilte Par
 
 Host-Migration, Reconnect und der eigene Clip-Exporter sind laut Konzept bewusst **nicht** im Prototyp.
 
+### Nacharbeiten aus der Kartenprüfung (11.12.2026)
+
+Zwei externe Prüfrunden haben Regelfälle gefunden, die keine Kartentexte sind, sondern Code. Sie hängen an 1.12 und 1.15.
+
+| # | Aufgabe | Wer | Was genau wird benötigt | Ab wann |
+| :--- | :--- | :--- | :--- | :--- |
+| 1.22 | E-04-Bremse: eine Beschwerde pro Spieler und Partie, eine Ja-Stimme verbraucht sie (`MatchEngine.VoteComplaint`, `RoundScoring`), mit Tests | **C** | – | erledigt 11.12.2026 |
+| 1.23 | Geheimbund-Keller: Wer das Codewort sagt, kommt rein, ohne dass ein Bann als gebrochen zählt | **C** | – | erledigt 11.12.2026 |
+| 1.24 | Raumstation-Lounge: Das vorgeschriebene „Over“ zählt nicht für den Englisch-Bann; die Clubregel gilt pro Redebeitrag statt pro Satz. Umgesetzt über das Auftrags-Tag `bans_english`, das der Club ausschließt | **C** | – | erledigt 11.12.2026 |
+| 1.25 | Identitätsdiebstahl-Joker: nur spielbar, solange der Gast davor noch spricht; das Urteil gilt für die neue Rolle | **C** | – | erledigt 11.12.2026 |
+| 1.26 | Joker-Vielfalt: zwei neue Wirkungen „Zeitlupe“ (15 Sekunden extra, der Türsteher fragt in Zeitlupe) und „Zweite Chance“ (nach einem Raus einen Satz nachlegen) in `JokerEffect` und MatchEngine; danach je Wirkung zwei bis drei Karten statt drei bis fünf | **C** Code und Entwurf, **S** Text | – | erledigt 11.12.2026 |
+
+Der Kindergeburtstag ist im Duell schon ausgeschlossen (`docs/duel/SPEZIFIKATION.md`), Bot-Sprüche mit langen Wörtern brauchen dort keine eigene Regel.
+
 **Abnahme M1:** In 5 Testrunden mit fremden Gruppen lacht jeder mindestens einmal laut. Entscheidung **S**: weiter, nachbessern (max. 2 Wochen) oder Konzept ändern.
 
 ---
@@ -440,7 +455,7 @@ Aus [konzept.md](konzept.md) Abschnitt 17. **Stand 11.12.2026: alle entschieden 
 | ID | Frage | Spätestens bis | Entscheidung |
 | :--- | :--- | :--- | :--- |
 | E-03 | Doppelte Punkte in der Peak-Time | Papier-Test (0P.4) | **Entschieden (10.12.2026):** a) alle Punkte doppelt, auch Türsteher; im Papier-Test auf Fairness beobachten |
-| E-04 | Beschwerde löst „Gefeuert!“ aus? | Papier-Test | **Entschieden (10.12.2026):** a) Beschwerde löst „Gefeuert!“ aus, jeder Spieler hat nur eine Beschwerde pro Partie; die Bremse ist noch nicht im Code (siehe Stand 10.12.2026 unten) |
+| E-04 | Beschwerde löst „Gefeuert!“ aus? | Papier-Test | **Entschieden (10.12.2026):** a) Beschwerde löst „Gefeuert!“ aus, jeder Spieler hat nur eine Beschwerde pro Partie; die Bremse ist seit 11.12.2026 im Code (1.22) |
 | E-13 | Steamworks-Wrapper | Ende Prototyp Woche 1 | **Entschieden (07.12.2026): sofort auf Steamworks.NET.AnyCPU (SDK 1.65)**; Two bleibt vorerst auf Steamworks.NET 2024.8.0 |
 | E-01 | Partielänge bei 6–8 Spielern | Prototyp Woche 2 | **Entschieden (10.12.2026):** b) „Kurze Nacht“ ab 6 Spielern Standard, „Volle Nacht“ als Option; so schon im Code |
 | E-05 | Club-Wechsel je Runde oder je Partie | Prototyp Woche 2 | **Entschieden (10.12.2026):** a) jede Runde, VIP wählt den Startclub |
@@ -456,7 +471,7 @@ Aus [konzept.md](konzept.md) Abschnitt 17. **Stand 11.12.2026: alle entschieden 
 | E-12 | Vor-Ort-Modus mit Handys | nach dem Start | **Entschieden (10.12.2026):** nein |
 | E-17 | Mehrere Spieler an einem Rechner (Couch-Modus, Remote Play Together) | nach dem Steam-Playtest (Phase 4) | **Offen.** Empfehlung: bis dahin nicht bauen; Prüfung in [review/AN-EINEM-RECHNER.md](review/AN-EINEM-RECHNER.md) |
 
-**Stand 10.12.2026:** Sebastian hat E-01 bis E-09, E-11, E-12 und E-14 entschieden; damit sind alle Entscheidungen getroffen. Fast alles entspricht den bisherigen Arbeitsannahmen und ist schon so im Code. Neu und noch umzusetzen ist nur die Bremse bei E-04 (eine Beschwerde pro Spieler und Partie; eine Ja-Stimme verbraucht sie) in `MatchEngine.VoteComplaint` und `RoundScoring`, mit Tests. Das Duell (E-09 b) ist fertig spezifiziert, siehe Abschnitt 13.
+**Stand 10.12.2026:** Sebastian hat E-01 bis E-09, E-11, E-12 und E-14 entschieden; damit sind alle Entscheidungen getroffen. Fast alles entspricht den bisherigen Arbeitsannahmen und ist schon so im Code. Neu und noch umzusetzen ist nur die Bremse bei E-04 (eine Beschwerde pro Spieler und Partie; eine Ja-Stimme verbraucht sie) in `MatchEngine.VoteComplaint` und `RoundScoring`, mit Tests (Aufgabe 1.22). Das Duell (E-09 b) ist fertig spezifiziert, siehe Abschnitt 13.
 
 **Abweichung vom Konzept, ohne Entscheidung nötig:** Konzept 13.1 nennt „Godot 4, mind. 4.3“. Der Plan nutzt **Godot 4.7.2 .NET**, die Version aus der Spiele-Basis. Das erfüllt die Vorgabe; beim Merge bitte in `konzept.md` nachtragen.
 

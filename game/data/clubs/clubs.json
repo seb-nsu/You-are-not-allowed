@@ -17,8 +17,8 @@
     {
       "id": "club.space_lounge",
       "name": { "de": "Raumstation-Lounge", "en": "Space Station Lounge" },
-      "rule": { "de": "Jeder Satz endet mit „Over“.", "en": "Every sentence ends with \"over\"." },
-      "excludes_order_tags": [],
+      "rule": { "de": "Beende alles, was du sagst, mit „Over“.", "en": "Every time you speak, end with \"over\"." },
+      "excludes_order_tags": ["bans_english"],
       "prototype": true
     },
     {
@@ -35,10 +35,10 @@
       "excludes_order_tags": [],
       "prototype": true,
       "codewords": [
-        { "de": "Ananas", "en": "Pineapple" },
+        { "de": "Gießkanne", "en": "Watering can" },
         { "de": "Gummistiefel", "en": "Rubber boot" },
         { "de": "Leuchtturm", "en": "Lighthouse" },
-        { "de": "Kartoffelsalat", "en": "Potato salad" },
+        { "de": "Fahrradklingel", "en": "Bike bell" },
         { "de": "Wellensittich", "en": "Budgie" },
         { "de": "Bratpfanne", "en": "Frying pan" },
         { "de": "Schneekugel", "en": "Snow globe" },
@@ -59,7 +59,7 @@
     {
       "id": "club.kids_party",
       "name": { "de": "Kindergeburtstag", "en": "Kid's Birthday Party" },
-      "rule": { "de": "Keine Wörter mit mehr als vier Silben.", "en": "No words longer than three syllables." },
+      "rule": { "de": "Keine Wörter mit mehr als drei Silben.", "en": "No words longer than three syllables." },
       "excludes_order_tags": ["long_words"],
       "prototype": false
     },

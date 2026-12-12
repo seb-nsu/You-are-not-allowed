@@ -99,6 +99,7 @@ Sprachbasierte Partyspiele sind eine solide Nische mit treuen Fans, aber selten 
 
 - Eine Partie läuft, bis **jeder Spieler einmal Türsteher** war. Rundenzahl = Spielerzahl. In allen anderen Runden ist man Gast.
 - Die Türsteher-Reihenfolge wird zu Beginn zufällig festgelegt.
+- **Runde 1 ohne Hausregel** **[Festgelegt 11.12.2026, nach der externen Prüfung]:** In der ersten Runde gilt die Sonderregel des Clubs noch nicht (kein Codewort, kein Tier-Deck, kein Petzen, alle Aufträge erlaubt). So lernen Neue zuerst die Grundregeln. In der Lobby abschaltbar.
 - **Ende der Partie:** Wer die meisten Punkte hat, bekommt den **VIP-Titel** und wählt den Startclub der nächsten Partie.
 - **[Entschieden E-01, 10.12.2026]** Bei 6–8 Spielern sprengt „jeder einmal Türsteher“ die 25 Minuten (siehe 3.4). Deshalb gilt ab 6 Spielern standardmäßig **„Kurze Nacht“** (höchstens 5 Runden). In der Lobby lässt sich **„Volle Nacht“** (jeder einmal Türsteher) wählen. Die Steam-Seite nennt 15–25 Minuten.
 
@@ -118,8 +119,8 @@ Beispiele: 3 Spieler = W·P·A; 5 Spieler = W W P P A (entspricht der Spec); 8 S
 
 1. **Karten-Draft (20 s)** **[Festgelegt]:** Glücksrad-Animation. Jeder Gast erhält eine offene **Rollenkarte** (das Kostüm am 3D-Avatar wechselt sofort), wählt **1 aus 2 Ausredekarten** und bekommt ein verdecktes **Geheimziel**. Der Türsteher zieht seinen verdeckten **Auftrag**. Gilt die Afterhour, zieht jeder Gast zusätzlich eine Chaos-Karte.
 2. **Aufstellung & Club-Check (10 s):** Alle Gäste stehen in der Schlange; die Sonderregel des aktuellen Clubs leuchtet als Neonschild über dem Eingang.
-3. **Plädoyer & Kreuzverhör (pro Gast, siehe Tabelle):** Der vorderste Gast tritt ins Tür-Spotlight. Der Türsteher darf unterbrechen und Fragen stellen (in der Peak-Time mit Megafon). Die wartenden Gäste platzieren ihre **Live-Wette** (*Kommt rein* / *Fliegt raus*), können eine **Schlangen-Sabotage** zünden und mit der Tür interagieren (siehe [6](#6-mechaniken-gegen-wartezeit-und-freundes-bias)).
-4. **Das Urteil (ca. 5 s Zeitlupe):** Der Türsteher lässt **2 Gäste** rein (bei 3–4 Spielern **1 Gast**). Ein Stempel knallt auf den Screen (`DU KOMMST REIN` / `KOMMST HIER NICHT REIN`), die Stahltür schwingt auf, der gedämpfte Club-Bass dreht kurz voll auf.
+3. **Plädoyer & Kreuzverhör (pro Gast, siehe Tabelle):** Der vorderste Gast tritt ins Tür-Spotlight. Der Türsteher darf unterbrechen und Fragen stellen (in der Peak-Time mit Megafon). Die wartenden Gäste platzieren ihre **Live-Wette** (*Kommt rein*, siehe [6.1](#61-aktive-warteschlange)), können eine **Schlangen-Sabotage** zünden und mit der Tür interagieren (siehe [6](#6-mechaniken-gegen-wartezeit-und-freundes-bias)).
+4. **Das Urteil (ca. 5 s Zeitlupe):** Der Türsteher lässt **2 Gäste** rein (bei 3–4 Spielern **1 Gast**). Der Bann geht vor: Passt er auf so viele Gäste, dass die Plätze nicht voll werden, bleiben Plätze leer (siehe [6.2](#62-doppelter-auftrag-und-kontrolle-des-türstehers)). Ein Stempel knallt auf den Screen (`DU KOMMST REIN` / `KOMMST HIER NICHT REIN`), die Stahltür schwingt auf, der gedämpfte Club-Bass dreht kurz voll auf.
 5. **Enthüllung & Abrechnung (15 s):** Die abgewiesenen Gäste wählen aus 3 Vorschlägen den vermuteten Auftrag. Danach wird der Auftrag aufgedeckt, die Gruppe bestätigt Geheimziele und kann eine **Gästelisten-Beschwerde** einlegen, dann werden Punkte verteilt. Der nächste Spieler übernimmt die Tür.
 
 **Plädoyerzeit pro Gast** **[Festgelegt]** (dynamisch aus der Spec statt fix 60 s):
@@ -153,10 +154,10 @@ Alle Karten sind Daten (JSON, siehe [13.4](#134-datengetriebenes-kartensystem-un
 
 | Kartentyp | Startumfang | Sichtbarkeit | Wirkung | Beispiele |
 | :--- | :--- | :--- | :--- | :--- |
-| **1. Rollenkarte** | ca. 300 | offen | Identität; tauscht sofort Kostüm-Props (Hut, Brille, Accessoire) am Avatar | „Pinguin im Smoking“, „Übermüdeter Vampir“, „Deine eigene Oma mit Rollator“ |
+| **1. Rollenkarte** | ca. 300 | offen | Identität; tauscht sofort Kostüm-Props (Hut, Brille, Accessoire) am Avatar | „Pinguin im Smoking“, „Übermüdeter Vampir“, „Deine eigene Oma, frisch vom Tanzkurs“ |
 | **2. Ausredekarte** | ca. 200 | offen | Grund für den Clubbesuch + **3 Notfall-Stichworte** | „Ich bin der Haupt-DJ“, „Meine Jacke hängt noch drin“, „Hygiene-Kontrolle vom Ordnungsamt“ |
 | **3. Geheimziel** | ca. 80 | nur Gast | **+2** bei Erfüllung; die Gruppe bestätigt oder ficht per Klick an | „Baue 3× das Wort ‚Karotte‘ ein“, „Bring den Türsteher hörbar zum Lachen“, „Sorge dafür, dass dein Hintermann abgewiesen wird“ |
-| **4. Türsteher-Auftrag** | ca. 60 | nur Türsteher | **1 Bann-Regel + 1 Pflicht-Regel**; **+2**, wenn eingehalten und von niemandem erraten | Bann: „Keine Tiere reinlassen“ · Pflicht: „Lass jemanden rein, der dich siezt“ · „Lass niemanden rein, der lügt, obwohl alle lügen“ |
+| **4. Türsteher-Auftrag** | ca. 60 | nur Türsteher | **1 Bann-Regel + 1 Pflicht-Regel**; **+2**, wenn eingehalten, **+1** dazu, wenn höchstens die Hälfte der Abgewiesenen ihn errät | Bann: „Keine Tiere reinlassen“ · Pflicht: „Lass jemanden rein, der dich siezt“ · „Lass niemanden rein, der lügt, obwohl alle lügen“ |
 | **5. Joker & Chaos** | ca. 20 | verdeckt bis zur Zündung | Trumpfkarte, die ein laufendes Plädoyer umwirft | siehe unten |
 
 **Notfall-Stichworte (3-Stufen-Fächer):** Jede Ausredekarte hat unten drei optionale Argumente, z. B. bei „Ich bin der DJ“: `1. USB-Stick im Kühlschrank vergessen` · `2. Spiele heute nur Tiefkühl-Techno` · `3. Der Chef kennt mich als DJ Pingu`. Wer frei improvisieren will, ignoriert sie; wer hängt, liest sie ab.
@@ -169,9 +170,11 @@ Alle Karten sind Daten (JSON, siehe [13.4](#134-datengetriebenes-kartensystem-un
   - **Goldene VIP-Kreditkarte / Bestechung:** +1 Sofortpunkt für den Türsteher, wenn er dich reinlässt.
   - **Ich kenne den Chef:** Der Türsteher muss dir eine Frage stellen.
   - **Vordrängeln:** Du tauschst deinen Platz in der Schlange.
-  - **Identitätsdiebstahl:** Du klaust deinem Vordermann mitten im Satz Rollen- und Ausredekarte.
+  - **Identitätsdiebstahl:** Du klaust deinem Vordermann mitten im Satz Rollen- und Ausredekarte. Zündbar nur, solange er spricht; das Urteil gilt für die neue Rolle.
   - **Ordnungsamt-Razzia:** Blaulicht; der Türsteher muss eine seiner beiden geheimen Regeln laut vorlesen.
   - **Stummfilm-Fluch:** Der Türsteher darf bei dir nur „Mhm“ oder „Mh-mh“ sagen (im Sprachchat hörbar, ein Nicken sähe niemand).
+  - **Zeitlupe** (11.12.2026): 15 Sekunden mehr für dein Plädoyer; der Türsteher stellt seine Fragen in Zeitlupe.
+  - **Zweite Chance** (11.12.2026): Nach einem „Raus“ legst du einen Satz nach, dann urteilt der Türsteher neu, und dieses Urteil gilt. Ohne neues Urteil bleibt es beim alten.
 
 **Kostüm-Props** **[Festgelegt]:** 300 Rollen bekommen nicht 300 eigene Modelle. Rollen referenzieren Props aus einer Bibliothek (z. B. ~10 Grundkörper, ~40 Hüte, ~20 Brillen, ~30 Accessoires) über die Avatar-Sockets. Die Rollenkarte trägt außerdem **Tags** (z. B. `tier`, `brille`, `hut`), damit Bann-Regeln maschinell geprüft werden können.
 
@@ -186,13 +189,16 @@ Alle Karten sind Daten (JSON, siehe [13.4](#134-datengetriebenes-kartensystem-un
 | Gast kommt rein | **+3** |
 | Gast erfüllt sein Geheimziel (Gruppe bestätigt) | **+2** |
 | Abgewiesener Gast errät den Türsteher-Auftrag | **+1** |
-| Wartender Gast tippt bei der Live-Wette richtig | **+1** pro richtigem Tipp |
+| Wartender Gast tippt bei der Live-Wette richtig (nur *Kommt rein*, so viele Tipps wie Plätze) | **+1** pro richtigem Tipp |
 | Publikumsliebling der Runde | **+1** |
-| Türsteher hält seinen Auftrag ein und bleibt unentdeckt | **+2** |
+| Türsteher hält seinen Auftrag ein | **+2** |
+| … und höchstens die Hälfte der Abgewiesenen errät ihn | **+1** zusätzlich |
 | Türsteher verstößt gegen seinen Auftrag („Gefeuert!“) | **0** Türsteher-Punkte + Praktikanten-Weste in der nächsten Runde |
 | Erfolgreiche Gästelisten-Beschwerde | löst „Gefeuert!“ aus, keine zusätzliche −1 **[Entschieden E-04, 10.12.2026]** |
-| Gemeldeter Club-Regelverstoß (Petz-Button) | **−1** |
+| Gemeldeter Club-Regelverstoß (Petz-Button), wenn die Mehrheit der übrigen Spieler mitpetzt | **−1** |
 | Peak-Time | alle Punkte doppelt, auch die des Türstehers **[Entschieden E-03, 10.12.2026]**; Fairness wird im Papier-Test beobachtet |
+
+**Änderung nach der externen Prüfung (11.12.2026)** **[Festgelegt, im Playtest nachjustieren]:** Bisher gab es für jede richtige Wette einen Punkt, auch für *Fliegt raus*. Wer bei 7–8 Spielern immer *Fliegt raus* tippte, holte sicher 4–5 Punkte pro Runde, mehr als ein Einlass. Und der Türsteher bekam seine +2 nur, wenn kein Abgewiesener den Auftrag erriet; bei fünf Abgewiesenen lag die Chance bei rund 13 %. Jetzt zählen nur *Kommt rein*-Tipps (höchstens so viele wie Plätze), der Türsteher bekommt +2 fürs Einhalten und +1, wenn höchstens die Hälfte richtig rät, und ein Petz-Abzug braucht die Mehrheit.
 
 **Publikumsliebling** **[Festgelegt]:** Im Streamer-Modus stimmt der Twitch-Chat ab (`!1`, `!2`, `!3`). Ohne Stream stimmen alle Spieler außer dem Türsteher ab, eigene Stimme ausgeschlossen. Grund: Es gibt während einer Runde keine „bereits eingelassenen“ Gäste, weil das Urteil erst am Rundenende fällt und alle in der nächsten Runde wieder in der Schlange stehen.
 
@@ -202,7 +208,7 @@ Alle Karten sind Daten (JSON, siehe [13.4](#134-datengetriebenes-kartensystem-un
 
 ### 6.1 Aktive Warteschlange
 
-- **Live-Wetten:** Während ein Gast vorspricht, tippen alle anderen Gäste *Kommt rein* oder *Fliegt raus*. Aufgelöst beim Urteil.
+- **Live-Wetten:** Jeder wartende Gast hat pro Runde so viele *Kommt rein*-Tipps, wie es Plätze gibt (1 oder 2). Er setzt sie während der Plädoyers, jeweils bis das Plädoyer des Gastes endet, auf den er tippt. Jeder Treffer bringt +1, aufgelöst beim Urteil. *Fliegt raus*-Tipps gibt es nicht mehr (externe Prüfung 11.12.2026).
 - **Schlangen-Sabotage (1× pro Runde und Gast):** z. B. *„Laut hüsteln“*, *„VIP-Kordel aushaken“*, *„Falsches Alibi rufen: ‚Stimmt gar nicht, der wohnt neben mir!‘“*.
 - **Freie Tür-Interaktionen (mit Cooldown, ohne Spielwirkung):** Avatar leicht bewegen, gegen die Stahltür klopfen (dumpfer Hall), Konfetti werfen.
 
@@ -211,21 +217,23 @@ Alle Karten sind Daten (JSON, siehe [13.4](#134-datengetriebenes-kartensystem-un
 - Der Auftrag besteht immer aus **Bann-Regel** und **Pflicht-Regel**. Das zwingt den Türsteher, nicht einfach nur Freunde reinzulassen.
 - **Prüfung** **[Festgelegt]:** Regeln, die sich auf Kartenmerkmale beziehen (Tier, Brille, Hut), prüft das Spiel über die Tags. Regeln über Gesagtes („erwähnt ein Tier“, „siezt dich“) prüft die Gruppe nach der Enthüllung.
 - **Pflicht-Regel unerfüllbar:** Gab es keinen passenden Gast, gilt die Pflicht-Regel als erfüllt.
+- **Der Bann geht vor** **[Festgelegt 11.12.2026]:** Kann der Türsteher die Plätze nicht füllen, ohne den Bann zu brechen, bleiben Plätze leer. Die Pflicht zählt nur für Gäste, die nicht unter den Bann fallen. Ein Gast, der beides erfüllt, hilft also nicht bei der Pflicht. Das Spiel lässt leere Plätze nur zu, wenn alle übrigen Gäste unter einen Tag-Bann fallen; bei Gruppen-Banns entscheidet die Runde.
+- **Pflichten für den Türsteher selbst** **[Festgelegt 11.12.2026]:** Verlangt die Pflicht etwas vom Türsteher („Stell einem Gast eine Frage“, „Erzähl einen Witz“), muss er es tun. Tut er es nicht, hat er sie gebrochen; die Ausnahme „kein passender Gast“ gilt hier nicht.
 - **Gästelisten-Beschwerde** **[Entschieden E-04, 10.12.2026]:** Nach der Enthüllung können die abgewiesenen Gäste per Mehrheitsentscheid Beschwerde einlegen, wenn der Türsteher gegen eine nicht automatisch prüfbare Regel verstoßen hat. Eine erfolgreiche Beschwerde löst „Gefeuert!“ aus (statt separat −1). So gibt es eine Strafe, die jeder versteht. **Bremse gegen Rache-Beschwerden:** Jeder Spieler kann pro Partie nur **eine** Beschwerde einlegen. Eine Ja-Stimme verbraucht sie, auch wenn die Beschwerde scheitert. Wer sie verbraucht hat, kann bei späteren Beschwerden nur noch enthalten; die Mehrheit zählt unter den Abgewiesenen, die noch eine haben (Arbeitsannahme für den Papier-Test).
 
 ---
 
 ## 7. Clubs
 
-Jeder Club ändert **genau eine Regel**; einige greifen zusätzlich in die Audio-Pipeline ein. Regelbrüche werden **von Spielern gemeldet** (Petz-Button), es gibt **keine Spracherkennung**.
+Jeder Club ändert **genau eine Regel**; einige greifen zusätzlich in die Audio-Pipeline ein. Regelbrüche werden **von Spielern gemeldet** (Petz-Button), es gibt **keine Spracherkennung**. Ein Abzug zählt erst, wenn mehr als die Hälfte der übrigen Spieler denselben Spieler meldet; jede Meldung ist zugleich eine Bestätigung (gegen Rache-Petzen, externe Prüfung 11.12.2026). In Runde 1 gilt keine Hausregel (siehe 3.1).
 
 | Club | Sonderregel | Technik / Effekt |
 | :--- | :--- | :--- |
 | **Techno-Bunker** (Start) | Türsteher sagt pro Gast höchstens 3 Wörter | Wortzähler über dem Kopf; Türsteher klickt selbst oder Gäste melden |
 | **Seniorentanztee** | Siezen-Pflicht; wer duzt, wird gemeldet | Petz-Button: Tröte + −1 |
-| **Raumstation-Lounge** | Jeder Satz endet mit „Over“ | Funkfilter auf allen Mikros; Rauschen-Squelch am Ende jeder Sprechphase (lautstärkebasiert); fehlendes „Over“ wird gemeldet **[Festgelegt]** |
+| **Raumstation-Lounge** | Jeder Redebeitrag endet mit „Over“ (nicht jeder Satz); Aufträge mit Englisch-Bann kommen hier nicht vor | Funkfilter auf allen Mikros; Rauschen-Squelch am Ende jeder Sprechphase (lautstärkebasiert); fehlendes „Over“ wird gemeldet **[Festgelegt]** |
 | **Zoo nach Feierabend** | Alle Rollen aus dem Tier-Deck, Tiergeräusche erwünscht | leichter Pitch-Shift auf allen Gast-Stimmen |
-| **Geheimbund-Keller** | Auf einer zufälligen Rollenkarte steckt ein Hinweis auf das Codewort; wer es ausspricht, darf sofort rein | Türsteher bestätigt per Knopf; der Einlass kommt zusätzlich zu den 2 Plätzen **[Entschieden E-06, 10.12.2026]** |
+| **Geheimbund-Keller** | Auf einer zufälligen Rollenkarte steckt ein Hinweis auf das Codewort; wer es ausspricht, darf sofort rein | Türsteher bestätigt **stumm** per Knopf, das Plädoyer läuft weiter, und erst mit dem Urteil sehen alle, wer per Codewort drin ist (sonst kennen alle Gäste dahinter das Wort, Festlegung 11.12.2026); der Einlass kommt zusätzlich zu den 2 Plätzen **[Entschieden E-06, 10.12.2026]**; wer per Codewort reinkommt, bricht keinen Bann des Türstehers (zählt aber für die Pflicht) |
 | **Hochzeitsfeier** | Jeder Gast muss behaupten, mit dem Brautpaar verwandt zu sein | – |
 | **Kindergeburtstag** | Keine Wörter mit mehr als drei Silben | Anzeige blinkt bei Meldung |
 | **Superheldenbar** | Jeder Gast hat eine nutzlose Superkraft und muss sie vorführen | – |
@@ -438,6 +446,7 @@ Host-Migration, Reconnect-Tests und der eigene Vertical-Clip-Exporter wandern in
 | 21 | „< 5 % Abbrüche“ | Steam Playtest | Woche 3 | Steam Playtest (erst dort gibt es genug Partien) |
 | 22 | Papier-Test | 1 Woche | 1 Abend | 1 Woche Vorbereitung, 1 Abend Test |
 | 23 | Gästelisten-Beschwerde vs. „Gefeuert!“ | – | zwei getrennte Strafen | → E-04 |
+| 24 | Punkte und Regeln nach der externen Prüfung (Codex, Gemini, 11.12.2026) | – | – | Live-Wetten nur *Kommt rein*, Türsteher +2/+1, Bann geht vor, Türsteher-Pflichten, stummes Codewort, Petzen mit Mehrheit, Runde 1 ohne Hausregel; Auswertung in `docs/review/PRUEFUNG-2026-12-11.md` |
 
 ---
 

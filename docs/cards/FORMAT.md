@@ -35,6 +35,11 @@ Rollen: `tags` aus `tags.json` → `role_tags` (Merkmale, die Bann- und Pflicht-
 verweist je Avatar-Socket (`body`, `hat`, `glasses`, `accessory`) auf ein Prop der Bibliothek (Konzept 4,
 Kostüm-Props). Die Prop-IDs stehen in der Bibliothek (3.2, `game/data/props/props.json`); fehlt ein Modell, steht der Gast ohne dieses Prop da.
 
+Das Tag folgt dem Prop: `hat` und `glasses` bekommt eine Rolle nur, wenn ihr Prop im Socket `hat` bzw. `glasses` es
+auch zeigt, denn der Türsteher entscheidet nach dem, was er sieht. Kopfbedeckungen, die kein Hut sind (Heiligenschein,
+Hörner, Kopfhörer, Stirnband, Ohren, Visierhelm), und Augenklappe oder Schlafmaske zählen nicht. Ebenso `uniform`,
+`royal` und `fancy`: nur, wenn Text und Kostüm es tragen.
+
 ```json
 { "id": "excuse.head_dj", "text": { "de": "Ich bin der Haupt-DJ.", "en": "I'm the headlining DJ." },
   "emergency": { "de": ["…", "…", "…"], "en": ["…", "…", "…"] }, "stream_safe": true }
@@ -58,8 +63,11 @@ es; stand keiner in der Schlange, gilt sie als erfüllt (`core/Rules/OrderCheck.
 { "id": "joker.raid", "effect": "raid", "title": { "de": "…", "en": "…" }, "text": { "de": "…", "en": "…" }, "stream_safe": true }
 ```
 
-Joker: `effect` ist eine der sechs Wirkungen aus Konzept 4 (`bribe`, `know_the_boss`, `cut_in_line`,
-`identity_theft`, `raid`, `silent_film`). Neue Wirkungen brauchen Code in `JokerEffect`.
+Joker: `effect` ist eine der acht Wirkungen aus Konzept 4 (`bribe`, `know_the_boss`, `cut_in_line`,
+`identity_theft`, `raid`, `silent_film`, `slow_motion`, `second_chance`). Neue Wirkungen brauchen Code in `JokerEffect`.
+Kartentexte sagen, was der Code tut: Vordrängeln nur mit Gästen, die noch nicht geredet haben, Identitätsdiebstahl nicht
+vorn in der Schlange, Zeitlupe gibt 15 Sekunden mehr, die zweite Chance lässt den Türsteher über alle neu urteilen und
+gilt einmal pro Runde, der Bestechungspunkt verfällt, wenn der Türsteher gefeuert wird.
 
 ```json
 { "id": "club.senior_tea_dance", "name": { "de": "…", "en": "…" }, "rule": { "de": "…", "en": "…" },

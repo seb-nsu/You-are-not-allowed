@@ -6,6 +6,7 @@ using KommstHierNichtRein.Cards;
 using KommstHierNichtRein.Core.Cards;
 using KommstHierNichtRein.Core.Match;
 using KommstHierNichtRein.Core.Round;
+using KommstHierNichtRein.Core.Scoring;
 using KommstHierNichtRein.Core.Voice;
 using KommstHierNichtRein.Match;
 using KommstHierNichtRein.Safety;
@@ -120,7 +121,7 @@ public partial class MatchHud : CanvasLayer
         var v = _match.View;
         var r = v.Round;
         _top.Text = string.Format(Tr("HUD_TOP"), r.Index + 1, v.Bouncers.Count, Tr("ACT_" + r.Act.ToString().ToUpperInvariant()),
-            _texts.ClubName(r.ClubId), _texts.ClubRule(r.ClubId), Tr("PHASE_" + r.Phase.ToString().ToUpperInvariant()));
+            _texts.ClubName(r.ClubId), r.WarmUp ? Tr("HUD_WARMUP_RULE") : _texts.ClubRule(r.ClubId), Tr("PHASE_" + r.Phase.ToString().ToUpperInvariant()));
         _error.Text = _match.LastError ?? "";
         Clear(_mine);
         Clear(_center);
@@ -184,9 +185,17 @@ public partial class MatchHud : CanvasLayer
         var r = v.Round;
         _mine.AddChild(Text((chaos ? Tr("HUD_CHAOS") : Tr("HUD_JOKER")) + " " + _texts.JokerTitle(cardId), 15, bold: true));
         _mine.AddChild(Text(_texts.JokerText(cardId), 13));
-        bool usable = r.Phase is RoundPhase.LineUp or RoundPhase.Plea;
+        var effect = _texts.JokerEffect(cardId);
+        int mine = r.Queue.IndexOf(_match.MyId);
+        bool usable = effect switch
+        {
+            JokerEffect.SecondChance => r.Phase == RoundPhase.Stamp && r.SecondChanceId is null
+                && r.Guests.Any(g => g.PlayerId == _match.MyId && !g.Admitted),
+            JokerEffect.IdentityTheft => r.Phase == RoundPhase.Plea && mine > 0 && r.Current == mine - 1,
+            _ => r.Phase is RoundPhase.LineUp or RoundPhase.Plea,
+        };
         string? target = null;
-        if (_texts.JokerEffect(cardId) == JokerEffect.CutInLine)
+        if (effect == JokerEffect.CutInLine)
         {
             var waiting = r.Queue.Where((id, i) => id != _match.MyId && !(r.Phase == RoundPhase.Plea && i <= r.Current)).ToList();
             if (waiting.Count == 0) usable = false;
@@ -246,24 +255,29 @@ public partial class MatchHud : CanvasLayer
                 if (at == _match.MyId || bouncer)
                 {
                     _center.AddChild(Action("end_plea", Tr("HUD_END_PLEA"), () => _match.Send(new EndPlea())));
-                    // Geheimbund-Keller (5.1): Der Türsteher bestätigt das Codewort, der Gast ist sofort drin.
+                    // Geheimbund-Keller (5.1): Der Türsteher bestätigt das Codewort stumm; sichtbar wird es erst mit dem Urteil.
                     if (bouncer && r.Codeword is not null)
-                        _center.AddChild(Action("codeword", Tr("HUD_CODEWORD_HEARD"), () => _match.Send(new ConfirmCodeword())));
+                        _center.AddChild(g.ByCodeword
+                            ? Text(Tr("HUD_CODEWORD_CONFIRMED"), 15)
+                            : Action("codeword", Tr("HUD_CODEWORD_HEARD"), () => _match.Send(new ConfirmCodeword())));
                 }
-                else if (me is not null && r.Bets.All(b => b.TargetId != at))
+                else if (me is not null)
                 {
-                    var row = new HBoxContainer();
-                    row.AddChild(Action("bet_in", Tr("HUD_BET_IN"), () => _match.Send(new PlaceBet(true))));
-                    row.AddChild(Action("bet_out", Tr("HUD_BET_OUT"), () => _match.Send(new PlaceBet(false))));
-                    _center.AddChild(row);
+                    // Live-Wette: nur „kommt rein“, so viele Tipps, wie es Plätze gibt.
+                    int left = PleaTiming.Admitted(v.Players.Count) - r.Bets.Count(b => b.BettorId == _match.MyId);
+                    if (r.Bets.Any(b => b.BettorId == _match.MyId && b.TargetId == at)) _center.AddChild(Text(Tr("HUD_BET_PLACED"), 15));
+                    else if (left > 0) _center.AddChild(Action("bet_in", string.Format(Tr("HUD_BET_IN"), left), () => _match.Send(new PlaceBet(true))));
+                    else _center.AddChild(Text(Tr("HUD_BET_NONE"), 15));
                 }
                 break;
             }
             case RoundPhase.Verdict when bouncer:
             {
+                if (r.SecondChanceId is { } again) _center.AddChild(Text(string.Format(Tr("HUD_SECOND_CHANCE"), NameOf(v, again)), 16));
                 var open = r.Queue.Where(id => !r.Guests.Single(x => x.PlayerId == id).ByCodeword).ToList();
                 int count = Math.Min(v.Players.Count <= 4 ? 1 : 2, open.Count);
                 _center.AddChild(Text(string.Format(Tr("HUD_ADMIT"), count), 18, bold: true));
+                _center.AddChild(Text(Tr("HUD_BAN_FIRST"), 13));
                 _verdict.RemoveWhere(id => !open.Contains(id));
                 foreach (var id in open)
                 {
@@ -277,10 +291,16 @@ public partial class MatchHud : CanvasLayer
                 break;
             }
             case RoundPhase.Verdict:
+                if (r.SecondChanceId is { } other) _center.AddChild(Text(string.Format(Tr("HUD_SECOND_CHANCE"), NameOf(v, other)), 16));
                 _center.AddChild(Text(Tr("HUD_WAIT_VERDICT"), 18));
                 break;
             case RoundPhase.Stamp:
-                if (me is null) _center.AddChild(Text(string.Join(", ", r.Guests.Where(g => g.Admitted).Select(g => NameOf(v, g.PlayerId))) + " " + Tr("HUD_GOT_IN"), 22));
+                if (me is null)
+                {
+                    var admitted = r.Guests.Where(g => g.Admitted).Select(g => NameOf(v, g.PlayerId)).ToList();
+                    _center.AddChild(Text(admitted.Count == 0 ? Tr("HUD_NOBODY_IN")
+                        : string.Join(", ", admitted) + " " + Tr(admitted.Count == 1 ? "HUD_GOT_IN_ONE" : "HUD_GOT_IN"), 22));
+                }
                 break;
             case RoundPhase.Guess when me is { Admitted: false, Guess: null }:
                 _center.AddChild(Text(Tr("HUD_GUESS"), 18, bold: true));
@@ -357,9 +377,11 @@ public partial class MatchHud : CanvasLayer
             if (v.Banned.Contains(p.Id)) tag += " " + Tr("HUD_TAG_KICKED");
             else if (p.Away) tag += " " + Tr("HUD_TAG_AWAY");
             _scores.AddChild(Text($"{p.Name}{tag}: {p.Score}", 15));
-            bool canReport = !v.Finished && p.Id != _match.MyId && r.Phase is RoundPhase.LineUp or RoundPhase.Plea or RoundPhase.Verdict
+            bool canReport = !v.Finished && !r.WarmUp && p.Id != _match.MyId && r.Phase is RoundPhase.LineUp or RoundPhase.Plea or RoundPhase.Verdict
                 && r.Reports.All(x => x.ReporterId != _match.MyId || x.TargetId != p.Id);
-            if (canReport) _scores.AddChild(Action("report_" + p.Id, Tr("HUD_REPORT"), () => _match.Send(new ReportClubRule(p.Id))));
+            if (canReport)
+                _scores.AddChild(Action("report_" + p.Id, string.Format(Tr("HUD_REPORT"), RoundScoring.ReportsNeeded(v.Players.Count)),
+                    () => _match.Send(new ReportClubRule(p.Id))));
             if (p.Id != _match.MyId && !_match.IsBot(p.Id)) _scores.AddChild(SafetyRow(v, p));
         }
         var pending = v.Postponed.Where(id => !v.Finished && v.Bouncers.LastIndexOf(id) > v.RoundIndex).ToList();

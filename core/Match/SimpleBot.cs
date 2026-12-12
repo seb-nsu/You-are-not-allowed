@@ -25,11 +25,13 @@ public static class SimpleBot
                 yield return new EndPlea();
                 break;
             // Geheimbund-Keller: Der Eingeweihte sagt das Codewort (im Test angenommen), der Türsteher-Bot lässt ihn rein.
-            case RoundPhase.Plea when bouncer && r.Codeword is not null && r.InitiateId == r.Queue[r.Current]:
+            case RoundPhase.Plea when bouncer && r.Codeword is not null && r.InitiateId == r.Queue[r.Current]
+                && r.Guests.Any(g => g.PlayerId == r.InitiateId && !g.ByCodeword):
                 yield return new ConfirmCodeword();
                 break;
-            case RoundPhase.Plea when self is not null && r.Bets.All(b => b.TargetId != r.Queue[r.Current]):
-                yield return new PlaceBet((r.Current + view.Version) % 2 == 0);
+            case RoundPhase.Plea when self is not null && r.Bets.All(b => b.TargetId != r.Queue[r.Current])
+                && r.Bets.Count(b => b.BettorId == me) < PleaTiming.Admitted(view.Players.Count):
+                yield return new PlaceBet(true);
                 break;
             case RoundPhase.Verdict when bouncer:
             {

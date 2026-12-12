@@ -114,6 +114,10 @@ public enum JokerEffect : byte
     Raid,
     /// <summary>Stummfilm-Fluch: Türsteher darf bei dir nur „Mhm“ oder „Mh-mh“ sagen.</summary>
     SilentFilm,
+    /// <summary>Zeitlupe: 15 Sekunden mehr für dein Plädoyer, der Türsteher fragt in Zeitlupe (Umsetzungsplan 1.26).</summary>
+    SlowMotion,
+    /// <summary>Zweite Chance: Nach einem „Raus“ legst du einen Satz nach, dann urteilt der Türsteher neu (Umsetzungsplan 1.26).</summary>
+    SecondChance,
 }
 
 /// <summary>Joker- und Chaos-Karte (verdeckt bis zur Zündung): Titel, Regeltext und Wirkung.</summary>

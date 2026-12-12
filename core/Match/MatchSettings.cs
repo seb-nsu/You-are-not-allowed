@@ -21,6 +21,9 @@ public sealed record MatchSettings
     /// <summary>Startclub, den der VIP der letzten Partie gewählt hat.</summary>
     public string? StartClubId { get; init; }
 
+    /// <summary>Runde 1 ohne Hausregel (Konzept 3.1): Neue lernen erst die Grundregeln. Aus = Hausregel ab Runde 1.</summary>
+    public bool WarmUpRound { get; init; } = true;
+
     /// <summary>VIP-Kordel des Hosts an der Tür (5.6).</summary>
     public string? Rope { get; init; }
 

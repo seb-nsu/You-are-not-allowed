@@ -207,14 +207,15 @@ Der Mensch ist bei Sprech-Regeln neutral, weil sonst einer der beiden über die 
 
 ### 7.2 Geheimziele
 
-Alle Geheimziele gelten, bis auf zwei, die wartende Mitspieler voraussetzen: `goal.bet_against_me` und `goal.make_queue_laugh` bekommen `"duel": false`. `goal.sink_the_next` wird nur gezogen, wenn der Mensch nicht als Letzter steht; sonst zieht das Spiel neu. Bots als „Vordermann“, „Hintermann“ oder „jemand in der Schlange“ sind ausdrücklich gemeint.
+Alle Geheimziele gelten, bis auf drei: `goal.bet_against_me` und `goal.make_queue_laugh` setzen wartende Mitspieler voraus, `goal.sink_the_next` verlangt ein Alibi, das nur Menschen beurteilen können. Alle drei bekommen `"duel": false`. Bots als „Vordermann“, „Hintermann“ oder „jemand in der Schlange“ sind ausdrücklich gemeint.
 
 ### 7.3 Joker und Chaos-Karten
 
 - Der Mensch hat wie im Hauptspiel einen Joker pro Prüfung und zieht in der Afterhour eine Chaos-Karte.
 - **Vordrängeln:** tauscht den Platz mit einem Bot.
-- **Identitätsdiebstahl:** Der Mensch übernimmt Rolle und Ausrede des Bots vor ihm, der Bot bekommt die Rolle des Menschen (Props wechseln, Rollen-Tags auch). Die Sprüche des Bots bleiben, was gewollt komisch ist. Der Ruf bleibt beim Bot.
-- **Ich kenne den Chef, Razzia, Stummfilm-Fluch, Bestechung:** wie im Hauptspiel.
+- **Identitätsdiebstahl:** Nur zündbar, solange der Bot vor ihm spricht. Der Mensch übernimmt Rolle und Ausrede des Bots vor ihm, der Bot bekommt die Rolle des Menschen (Props wechseln, Rollen-Tags auch). Die Sprüche des Bots bleiben, was gewollt komisch ist. Der Ruf bleibt beim Bot.
+- **Ich kenne den Chef, Razzia, Stummfilm-Fluch, Bestechung, Zeitlupe:** wie im Hauptspiel.
+- **Zweite Chance:** Der Mensch legt nach dem Urteil einen Satz nach, der Bot-Türsteher wertet ihn wie ein Plädoyer und urteilt neu.
 - Bots spielen keine Joker.
 
 ### 7.4 Clubs

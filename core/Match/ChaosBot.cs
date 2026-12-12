@@ -20,7 +20,7 @@ public static class ChaosBot
         {
             0 => new ChooseExcuse(N()),
             1 => new EndPlea(),
-            2 => new PlaceBet(rng.Next(2) == 0),
+            2 => new PlaceBet(rng.Next(4) > 0),
             3 => new PlayCard(rng.Next(2) == 0, rng.Next(3) == 0 ? null : Any()),
             4 => new Admit(Enumerable.Range(0, rng.Next(4)).Select(_ => Any()).ToList()),
             5 => new GuessOrder(N()),

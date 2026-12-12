@@ -13,7 +13,7 @@ public class SecretCellarTests
     private static readonly Core.Cards.DeckSet Decks = StartDeckTests.LoadStartDeck();
 
     private static MatchEngine Cellar(int players) =>
-        new(Decks, MatchEngineTests.Players(players), new MatchSettings { Seed = 4, StartClubId = ClubIds.SecretCellar });
+        new(Decks, MatchEngineTests.Players(players), new MatchSettings { Seed = 4, StartClubId = ClubIds.SecretCellar, WarmUpRound = false });
 
     private static void AdvanceTo(MatchEngine e, RoundPhase phase)
     {
@@ -43,21 +43,36 @@ public class SecretCellarTests
     }
 
     [Fact]
-    public void Codewort_LaesstSofortRein_ZusaetzlichZuDenPlaetzen()
+    public void Codewort_StummBestaetigt_ZusaetzlichZuDenPlaetzen()
     {
         var e = Cellar(6);
         AdvanceTo(e, RoundPhase.Plea);
         string first = e.Round.Queue[e.Round.Current];
         Assert.False(e.Apply(new ConfirmCodeword { PlayerId = first }).Ok);
         Assert.True(e.Apply(new ConfirmCodeword { PlayerId = e.Round.BouncerId }).Ok);
-        Assert.True(e.Round.Guests.Single(g => g.PlayerId == first).Admitted);
-        Assert.Equal(1, e.Round.Current);
+        Assert.False(e.Apply(new ConfirmCodeword { PlayerId = e.Round.BouncerId }).Ok);
+        // Stumm: Das Plädoyer läuft weiter, und außer dem Türsteher sieht niemand etwas, nicht mal der Gast selbst.
+        Assert.Equal(0, e.Round.Current);
+        Assert.Equal(RoundPhase.Plea, e.Round.Phase);
+        Assert.True(StateJson.ViewFor(e.State, e.Round.BouncerId).Round.Guests.Single(g => g.PlayerId == first).ByCodeword);
+        foreach (var id in e.Round.Queue)
+            Assert.All(StateJson.ViewFor(e.State, id).Round.Guests, g => Assert.False(g.ByCodeword || g.Admitted));
 
         AdvanceTo(e, RoundPhase.Verdict);
         var others = e.Round.Queue.Where(id => id != first).ToList();
         Assert.False(e.Apply(new Admit(new[] { first, others[0] }) { PlayerId = e.Round.BouncerId }).Ok);
         Assert.True(e.Apply(new Admit(others.Take(2).ToList()) { PlayerId = e.Round.BouncerId }).Ok);
         Assert.Equal(3, e.Round.Guests.Count(g => g.Admitted));
+        Assert.True(StateJson.ViewFor(e.State, others[3]).Round.Guests.Single(g => g.PlayerId == first).ByCodeword);
+    }
+
+    [Fact]
+    public void ErsteRunde_OhneHausregel_KeinCodewort()
+    {
+        var e = new MatchEngine(Decks, MatchEngineTests.Players(5), new MatchSettings { Seed = 4, StartClubId = ClubIds.SecretCellar });
+        Assert.True(e.Round.WarmUp);
+        Assert.Null(e.Round.Codeword);
+        Assert.Null(e.Round.InitiateId);
     }
 
     [Fact]
@@ -66,7 +81,9 @@ public class SecretCellarTests
         var e = Cellar(3);
         AdvanceTo(e, RoundPhase.Plea);
         Assert.True(e.Apply(new ConfirmCodeword { PlayerId = e.Round.BouncerId }).Ok);
+        Assert.True(e.Apply(new EndPlea { PlayerId = e.Round.BouncerId }).Ok);
         Assert.True(e.Apply(new ConfirmCodeword { PlayerId = e.Round.BouncerId }).Ok);
+        Assert.True(e.Apply(new EndPlea { PlayerId = e.Round.BouncerId }).Ok);
         Assert.Equal(RoundPhase.Stamp, e.Round.Phase);
         Assert.All(e.Round.Guests, g => Assert.True(g.Admitted));
     }

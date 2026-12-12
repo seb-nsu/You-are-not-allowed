@@ -27,7 +27,7 @@ public class TimelineMarkersTests
         Step();
         for (int i = 0; i < 500 && !e.State.Finished; i++)
         {
-            if (e.Round.Phase == RoundPhase.LineUp && e.Round.Reports.Count == 0)
+            if (e.Round.Phase == RoundPhase.LineUp && e.Round.Reports.Count == 0 && !e.Round.WarmUp)
             {
                 var target = e.Round.Queue[0];
                 var reporter = e.State.Players.First(p => p.Id != target).Id;
@@ -50,7 +50,7 @@ public class TimelineMarkersTests
         int rounds = e.State.Bouncers.Count;
         Assert.Equal(rounds, markers.Count(m => m.Kind == MarkerKind.Verdict));
         Assert.Equal(rounds, markers.Count(m => m.Kind == MarkerKind.Reveal));
-        Assert.Equal(rounds, markers.Count(m => m.Kind == MarkerKind.Snitch));
+        Assert.Equal(rounds - 1, markers.Count(m => m.Kind == MarkerKind.Snitch)); // Runde 1 ohne Hausregel, kein Petzen
         var vip = Assert.Single(markers, m => m.Kind == MarkerKind.Vip);
         Assert.Contains(vip.SubjectId, e.State.Vips);
     }
