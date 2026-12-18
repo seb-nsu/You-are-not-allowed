@@ -18,6 +18,7 @@
     "bouncer_talks": "Türsteher muss länger reden (Witz, Geschichte)",
     "bans_animals": "Regel verbietet Tiere",
     "long_words": "Regel verlangt lange Wörter oder Fremdwörter",
-    "bans_english": "Regel verbietet Wörter aus der anderen Spielsprache"
+    "bans_english": "Regel verbietet Wörter aus der anderen Spielsprache",
+    "needs_humans": "Regel greift nur bei Gästen, die keine Tiere sind (Tierpflicht, Übernatürliches): im Zoo sinnlos"
   }
 }

@@ -25,7 +25,7 @@
       "id": "club.zoo_after_hours",
       "name": { "de": "Zoo nach Feierabend", "en": "Zoo After Hours" },
       "rule": { "de": "Alle Gäste sind Tiere. Tiergeräusche sind ausdrücklich erwünscht.", "en": "Every guest is an animal. Animal noises strongly encouraged." },
-      "excludes_order_tags": ["bans_animals"],
+      "excludes_order_tags": ["bans_animals", "needs_humans"],
       "prototype": true
     },
     {

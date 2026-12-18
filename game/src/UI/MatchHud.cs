@@ -250,7 +250,9 @@ public partial class MatchHud : CanvasLayer
             {
                 string at = r.Queue[r.Current];
                 var g = r.Guests.Single(x => x.PlayerId == at);
-                _center.AddChild(Text(string.Format(Tr("HUD_AT_DOOR"), NameOf(v, at)), 20, bold: true));
+                // Im eigenen Zug „Du bist dran.“ statt „Du steht an der Tür.“ (ChatGPT-Prüfung F156).
+                string atDoor = at == _match.MyId ? Tr("HUD_YOUR_TURN") : string.Format(Tr("HUD_AT_DOOR"), NameOf(v, at));
+                _center.AddChild(Text(atDoor, 20, bold: true));
                 _center.AddChild(Text(_texts.Role(g.RoleId) + " · " + (g.ExcuseId is null ? "" : _texts.Excuse(g.ExcuseId)), 16));
                 if (at == _match.MyId || bouncer)
                 {
@@ -327,6 +329,7 @@ public partial class MatchHud : CanvasLayer
             _center.AddChild(Text(Tr("HUD_ORDER_WAS") + " " + _texts.Ban(order) + " + " + _texts.Duty(order), 16, bold: true));
         if (r.Codeword is { } word)
             _center.AddChild(Text(string.Format(Tr("HUD_CODEWORD_WAS"), _texts.Codeword(r.ClubId, word)), 15));
+        _center.AddChild(Text(Tr("HUD_GOAL_MET"), 14, bold: true));
         foreach (var g in r.Guests.Where(g => g.PlayerId != _match.MyId))
         {
             var row = new HBoxContainer();

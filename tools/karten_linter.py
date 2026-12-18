@@ -69,6 +69,11 @@ MAX_LEN = {
 }
 
 PROP_SLOTS = {"body", "hat", "glasses", "accessory"}
+# Tag folgt Prop (FORMAT.md): Diese Props sitzen im Hut- bzw. Brillen-Socket, zählen aber nicht als Hut bzw. Brille.
+KEIN_HUT = {"headphones", "cat_ears", "bunny_ears", "devil_horns", "sweatband", "halo", "visor_helmet"}
+KEINE_BRILLE = {"eye_patch", "eye_mask"}
+# Props, die immer ein weiteres Tag mit sich bringen (dasselbe Headset verdeckt bei jeder Rolle das Gesicht).
+PROP_ERZWINGT = {"vr_headset": "mask"}
 EFFECTS = {"bribe", "know_the_boss", "cut_in_line", "identity_theft", "raid", "silent_film", "slow_motion", "second_chance"}
 
 # Stilmuster aus humanizer-de (marmbiz/humanizer-de, references/patterns.md, assets/checkliste-ki-tells.md),
@@ -379,6 +384,25 @@ def pruefe_props(rollen: list[dict], data: Path, b: Bericht) -> None:
         b.hinweise.append(f"HINWEIS  props.json: {len(koerper_fehlen)} Körper noch ohne Modell ({', '.join(sorted(koerper_fehlen))})")
 
 
+def pruefe_prop_tags(rollen: list[dict], b: Bericht) -> None:
+    """Tag folgt Prop: `hat` genau dann, wenn im Hut-Socket ein echter Hut sitzt, `glasses` ebenso für Brillen."""
+    for r in rollen:
+        props = r.get("props") if isinstance(r.get("props"), dict) else {}
+        tags = r.get("tags") if isinstance(r.get("tags"), list) else []
+        wo = f"roles.json {r.get('id')}"
+        for tag, socket, ausnahmen in (("hat", "hat", KEIN_HUT), ("glasses", "glasses", KEINE_BRILLE)):
+            pid = props.get(socket)
+            soll = pid is not None and pid not in ausnahmen
+            if tag in tags and not soll:
+                grund = f"„{pid}“ zählt nicht als {tag}" if pid else f"kein Prop im Socket „{socket}“"
+                b.f(wo, f"Tag „{tag}“, aber {grund} (FORMAT.md: Tag folgt Prop)")
+            elif soll and tag not in tags:
+                b.f(wo, f"Prop „{pid}“ im Socket „{socket}“, aber kein Tag „{tag}“ (FORMAT.md: Tag folgt Prop)")
+        for pid, tag in PROP_ERZWINGT.items():
+            if pid in props.values() and tag not in tags:
+                b.f(wo, f"Prop „{pid}“ verlangt das Tag „{tag}“")
+
+
 def pruefe_umfang(karten: dict[str, list[dict]], clubs: dict | None, b: Bericht) -> None:
     """Genug Karten für eine Runde mit 8 Spielern, im vollen und im Stream-Safe-Deck; Zoo braucht genug Tiere."""
     for name, mindest in MINDEST_RUNDE.items():
@@ -416,6 +440,7 @@ def linte(data: Path) -> tuple[Bericht, dict[str, int]]:
     pruefe_texte(texte, b)
     pruefe_tag_abdeckung(karten["roles"], karten["bouncer_orders"], b)
     pruefe_props(karten["roles"], data, b)
+    pruefe_prop_tags(karten["roles"], b)
     pruefe_umfang(karten, clubs, b)
     anzahl = {name: len(k) for name, k in karten.items()}
     for name, ziel in ZIEL_PAPIERTEST.items():

@@ -215,7 +215,7 @@ Alle Geheimziele gelten, bis auf drei: `goal.bet_against_me` und `goal.make_queu
 - **Vordrängeln:** tauscht den Platz mit einem Bot.
 - **Identitätsdiebstahl:** Nur zündbar, solange der Bot vor ihm spricht. Der Mensch übernimmt Rolle und Ausrede des Bots vor ihm, der Bot bekommt die Rolle des Menschen (Props wechseln, Rollen-Tags auch). Die Sprüche des Bots bleiben, was gewollt komisch ist. Der Ruf bleibt beim Bot.
 - **Ich kenne den Chef, Razzia, Stummfilm-Fluch, Bestechung, Zeitlupe:** wie im Hauptspiel.
-- **Zweite Chance:** Der Mensch legt nach dem Urteil einen Satz nach, der Bot-Türsteher wertet ihn wie ein Plädoyer und urteilt neu.
+- **Zweite Chance:** Der Gast legt nach dem Urteil einen Satz nach, der Türsteher (ein Mensch) hört ihn wie ein Plädoyer und urteilt neu.
 - Bots spielen keine Joker.
 
 ### 7.4 Clubs

@@ -56,6 +56,8 @@ public class StartDeckTests
 
         Assert.DoesNotContain(set.OrdersFor("club.senior_tea_dance"), o => o.Tags.Contains("address_du"));
         Assert.DoesNotContain(set.OrdersFor("club.zoo_after_hours"), o => o.Tags.Contains("bans_animals"));
+        // ChatGPT-Prüfung F096/F174: Tierpflicht und Übernatürliches greifen im Zoo nie.
+        Assert.DoesNotContain(set.OrdersFor("club.zoo_after_hours"), o => o.Duty.Tag == "animal" || o.Ban.Tag == "supernatural" || o.Duty.Tag == "supernatural");
         Assert.Throws<ArgumentException>(() => set.OrdersFor("club.gibt_es_nicht"));
     }
 
@@ -294,8 +296,38 @@ public class OrderCheckTests
         var royalPenguin = Role("role.emperor_penguin", "animal", "royal");
         // Der einzige Royal ist ein Tier: Die Pflicht entfällt, statt den Türsteher in den Bann zu zwingen.
         Assert.Equal(RuleOutcome.Kept, OrderCheck.Evaluate(Order("animal", "royal"), new[] { royalPenguin, Robot }, new[] { Robot }));
-        // Ein gebannter Royal erfüllt die Pflicht nicht, auch wenn er per Codewort drin ist.
-        Assert.Equal(RuleOutcome.Broken, OrderCheck.Evaluate(Order("animal", "royal"), new[] { royalPenguin, King, Robot }, new[] { royalPenguin, Robot }, exemptFromBan: new[] { royalPenguin }));
+        // Ein gebannter Royal, den der Türsteher selbst reinlässt, bricht den Bann.
+        Assert.Equal(RuleOutcome.Broken, OrderCheck.Evaluate(Order("animal", "royal"), new[] { royalPenguin, King, Robot }, new[] { royalPenguin, Robot }));
+    }
+
+    [Fact]
+    public void Codewort_ZaehltFuerDiePflicht_AuchMitBannmerkmal()
+    {
+        // ChatGPT-Prüfung F094: Pilotin (Brille, Uniform) per Codewort drin, Pizzabotin (Uniform) bleibt draußen.
+        var pilot = Role("role.pilot_layover", "glasses", "uniform");
+        var courier = Role("role.pizza_courier", "uniform");
+        var vampire = Role("role.tired_vampire", "supernatural");
+        var order = Order("glasses", "uniform");
+        var queue = new[] { pilot, courier, vampire };
+        Assert.Equal(RuleOutcome.Kept, OrderCheck.Evaluate(order, queue, new[] { pilot, vampire }, exemptFromBan: new[] { pilot }));
+        // Ohne Codewort bricht die Pilotin den Bann.
+        Assert.Equal(RuleOutcome.Broken, OrderCheck.Evaluate(order, queue, new[] { pilot, vampire }));
+        // Ohne Pilotin bleibt die Pflicht gebrochen, wenn die Pizzabotin draußen bleibt.
+        Assert.Equal(RuleOutcome.Broken, OrderCheck.Evaluate(order, queue, new[] { vampire }));
+    }
+
+    [Fact]
+    public void GruppenBann_MitTagPflicht_GehtAnDieGruppe()
+    {
+        // ChatGPT-Prüfung F093: order.no_questions. Die einzige Seniorin hat gefragt und ist damit gebannt.
+        // Der Code kennt die Frage nicht, darf die Tür also nicht selbst feuern.
+        var grandma = Role("role.grandma_walker", "senior");
+        var vampire = Role("role.tired_vampire", "supernatural");
+        var order = Order(null, "senior");
+        Assert.Equal(RuleOutcome.GroupDecides, OrderCheck.Evaluate(order, new[] { grandma, vampire }, new[] { vampire }));
+        Assert.Equal(RuleOutcome.GroupDecides, OrderCheck.Evaluate(order, new[] { grandma, vampire }, new[] { grandma }));
+        // Mit Tag-Bann bleibt es automatisch.
+        Assert.Equal(RuleOutcome.Broken, OrderCheck.Evaluate(Order("animal", "senior"), new[] { grandma, vampire }, new[] { vampire }));
     }
 
     [Fact]

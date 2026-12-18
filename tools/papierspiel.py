@@ -59,6 +59,7 @@ MERKMALE = {
 ZEICHEN = {
     "address_du": "Duzen", "address_sie": "Siezen", "bouncer_talks": "Türsteher redet",
     "bans_animals": "Tierverbot", "long_words": "Lange Wörter", "bans_english": "Englisch-Verbot",
+    "needs_humans": "Nicht im Zoo",
 }
 
 # Umfang „start“: so viele Karten je Stapel (ganze Seiten). Tierrollen sind ein eigener Stapel (Zoo).
