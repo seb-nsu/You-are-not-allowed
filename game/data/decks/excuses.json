@@ -548,7 +548,7 @@
     { "id": "excuse.cocktail_inventor", "text": { "de": "Der Barkeeper soll meinen Cocktail mixen, sonst glaubt's keiner.", "en": "The bartender has to mix my cocktail, or nobody'll believe me." },
       "emergency": { "de": ["Er heißt „Tür auf Eis“", "Er ist blau und leuchtet", "Das Rezept hab ich im Kopf"],
                      "en": ["It's called the \"Door on the Rocks\"", "It's blue and it glows", "The recipe is in my head"] }, "stream_safe": false },
-    { "id": "excuse.kiss_bet", "text": { "de": "Ich hab gewettet, dass ich heute noch jemanden küsse.", "en": "I bet I'd kiss somebody tonight." },
+    { "id": "excuse.kiss_bet", "text": { "de": "Ich hab gewettet, dass mir heute wer einen Luftkuss zuwirft.", "en": "I bet someone would blow me a kiss tonight." },
       "emergency": { "de": ["Hier draußen läuft es eher schlecht", "Es ist eine Wette um zehn Euro", "Ich bin sehr charmant, frag meine Mutter"],
                      "en": ["It's not going great out here", "Ten bucks are riding on it", "I'm very charming, ask my mother"] }, "stream_safe": false },
     { "id": "excuse.power_outage", "text": { "de": "Gleich fällt drinnen der Strom aus. Ich hab die Taschenlampe.", "en": "The power's about to go out in there. I have the flashlight." },

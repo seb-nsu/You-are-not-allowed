@@ -161,6 +161,7 @@ public partial class StreetPresenter : Node
             var guest = r.Guests.FirstOrDefault(g => g.PlayerId == p.Id);
             avatar.SetProps(bouncer || guest is null ? null : _match.Decks.Roles.FirstOrDefault(c => c.Id == guest.RoleId)?.Props);
             label.Text = bouncer ? p.Name : $"{p.Name}\n{(guest is null ? "" : _texts.Role(guest.RoleId))}";
+            if (!bouncer && guest is not null && _texts.RoleTraits(guest.RoleId) is { Length: > 0 } traits) label.Text += $"\n[{traits}]";
             if (p.Away) label.Text += "\n" + Tr("AWAY_TOILET");
             label.Modulate = p.Away ? new Color(1, 1, 1, 0.55f) : Colors.White;
             label.FontSize = bouncer ? 14 : 26;
@@ -185,6 +186,8 @@ public partial class StreetPresenter : Node
                 else target = _street.QueueSpots[System.Math.Min(slot, _street.QueueSpots.Count - 1)].Position + new Vector3(slot >= _street.QueueSpots.Count ? slot - _street.QueueSpots.Count + 1 : 0, 0, 0);
             }
             avatar.Visible = visible;
+            // In der Urteilsfahrt liegen bei acht Gästen die Namensschilder übereinander (ChatGPT-Prüfung): kurz ausblenden.
+            label.Visible = r.Phase != RoundPhase.Stamp;
             if (avatar.Position.DistanceTo(target) > 0.01f)
                 avatar.CreateTween().TweenProperty(avatar, "position", target, Walk).SetTrans(Tween.TransitionType.Sine);
         }

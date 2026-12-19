@@ -164,7 +164,7 @@ public partial class MatchHud : CanvasLayer
         }
         else if (me is not null)
         {
-            _mine.AddChild(Text(Tr("HUD_ROLE") + " " + _texts.Role(me.RoleId), 15));
+            _mine.AddChild(Text(Tr("HUD_ROLE") + " " + _texts.RoleWithTraits(me.RoleId), 15));
             if (me.ExcuseId is { } ex)
             {
                 _mine.AddChild(Text(Tr("HUD_EXCUSE") + " " + _texts.Excuse(ex), 15));
@@ -232,6 +232,10 @@ public partial class MatchHud : CanvasLayer
             return;
         }
 
+        // Geheimziel einmal pro Partie ohne Punktverlust tauschen (ChatGPT-Prüfung F087/F195).
+        if (r.Phase == RoundPhase.Draft && me is not null && v.Players.FirstOrDefault(p => p.Id == _match.MyId) is { GoalSwapUsed: false })
+            _center.AddChild(Action("swap_goal", Tr("HUD_SWAP_GOAL"), () => _match.Send(new SwapGoal())));
+
         switch (r.Phase)
         {
             case RoundPhase.Draft when me is { ExcuseId: null }:
@@ -253,7 +257,7 @@ public partial class MatchHud : CanvasLayer
                 // Im eigenen Zug „Du bist dran.“ statt „Du steht an der Tür.“ (ChatGPT-Prüfung F156).
                 string atDoor = at == _match.MyId ? Tr("HUD_YOUR_TURN") : string.Format(Tr("HUD_AT_DOOR"), NameOf(v, at));
                 _center.AddChild(Text(atDoor, 20, bold: true));
-                _center.AddChild(Text(_texts.Role(g.RoleId) + " · " + (g.ExcuseId is null ? "" : _texts.Excuse(g.ExcuseId)), 16));
+                _center.AddChild(Text(_texts.RoleWithTraits(g.RoleId) + " · " + (g.ExcuseId is null ? "" : _texts.Excuse(g.ExcuseId)), 16));
                 if (at == _match.MyId || bouncer)
                 {
                     _center.AddChild(Action("end_plea", Tr("HUD_END_PLEA"), () => _match.Send(new EndPlea())));
@@ -284,7 +288,7 @@ public partial class MatchHud : CanvasLayer
                 foreach (var id in open)
                 {
                     var g = r.Guests.Single(x => x.PlayerId == id);
-                    var box = new CheckBox { Text = $"{NameOf(v, id)}: {_texts.Role(g.RoleId)}", ButtonPressed = _verdict.Contains(id) };
+                    var box = new CheckBox { Text = $"{NameOf(v, id)}: {_texts.RoleWithTraits(g.RoleId)}", ButtonPressed = _verdict.Contains(id) };
                     box.SetMeta("action", "admit_" + id);
                     box.Toggled += on => { if (on) _verdict.Add(id); else _verdict.Remove(id); };
                     _center.AddChild(box);
@@ -379,7 +383,9 @@ public partial class MatchHud : CanvasLayer
             string tag = p.Id == r.BouncerId ? " " + Tr("HUD_TAG_BOUNCER") : p.VestRound == r.Index ? " " + Tr("HUD_TAG_VEST") : "";
             if (v.Banned.Contains(p.Id)) tag += " " + Tr("HUD_TAG_KICKED");
             else if (p.Away) tag += " " + Tr("HUD_TAG_AWAY");
-            _scores.AddChild(Text($"{p.Name}{tag}: {p.Score}", 15));
+            // Während Plädoyers und Urteil nur Namen: Die Punkte verdeckten sonst die Rolle (ChatGPT-Prüfung, Layout).
+            bool collapsed = r.Phase is RoundPhase.Plea or RoundPhase.Verdict;
+            _scores.AddChild(Text(collapsed ? $"{p.Name}{tag}" : $"{p.Name}{tag}: {p.Score}", 15));
             bool canReport = !v.Finished && !r.WarmUp && p.Id != _match.MyId && r.Phase is RoundPhase.LineUp or RoundPhase.Plea or RoundPhase.Verdict
                 && r.Reports.All(x => x.ReporterId != _match.MyId || x.TargetId != p.Id);
             if (canReport)
@@ -390,7 +396,7 @@ public partial class MatchHud : CanvasLayer
         var pending = v.Postponed.Where(id => !v.Finished && v.Bouncers.LastIndexOf(id) > v.RoundIndex).ToList();
         if (pending.Count > 0)
             _scores.AddChild(Text(string.Format(Tr("HUD_POSTPONED"), string.Join(", ", pending.Select(id => NameOf(v, id)))), 13));
-        if (v.Results.Count > 0)
+        if (v.Results.Count > 0 && r.Phase is not (RoundPhase.Plea or RoundPhase.Verdict))
         {
             var last = v.Results[^1];
             _scores.AddChild(Text(Tr("HUD_LAST_ROUND"), 14, bold: true));

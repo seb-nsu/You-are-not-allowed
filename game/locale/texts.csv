@@ -1,7 +1,7 @@
 keys,de,en
 GAME_TITLE,Kommst hier nicht rein,You Are Not Allowed
 VERDICT_IN,DU KOMMST REIN,YOU'RE IN
-VERDICT_OUT,KOMMST HIER NICHT REIN,YOU ARE NOT ALLOWED
+VERDICT_OUT,KOMMST HIER NICHT REIN,NOT TONIGHT
 PLAYER_YOU,Du,You
 HUD_TOP,Runde {0}/{1} · {2} · {3}: {4} · {5},Round {0}/{1} · {2} · {3}: {4} · {5}
 HUD_WARMUP_RULE,Noch keine Hausregel,No house rule yet
@@ -21,6 +21,17 @@ HUD_YOU_ARE_BOUNCER,Du bist Türsteher.,You’re the bouncer.
 HUD_BAN,Bann:,Ban:
 HUD_DUTY,Pflicht:,Requirement:
 HUD_ROLE,Rolle:,Role:
+TAG_ANIMAL,Tier,Animal
+TAG_HAT,Hut,Hat
+TAG_GLASSES,Brille,Glasses
+TAG_MASK,Maskiert,Masked
+TAG_UNIFORM,Uniform,Uniform
+TAG_SUPERNATURAL,Übernatürlich,Supernatural
+TAG_SENIOR,Senior,Senior
+TAG_FANCY,Schick,Dressy
+TAG_SPORTY,Sportlich,Sporty
+TAG_ROYAL,Adel,Royal
+TAG_FOOD,Essen,Food
 HUD_EXCUSE,Ausrede:,Excuse:
 HUD_GOAL,Geheimziel:,Secret goal:
 HUD_JOKER,Joker:,Joker:
@@ -49,6 +60,7 @@ HUD_WAIT_GUESS,Die Abgewiesenen raten …,The rejected guests are guessing …
 HUD_ORDER_WAS,Der Auftrag war:,The order was:
 HUD_YES,Ja,Yes
 HUD_NO,Nein,No
+HUD_SWAP_GOAL,Geheimziel tauschen (einmal pro Partie),Swap secret goal (once per match)
 HUD_GOAL_MET,Geheimziel geschafft?,Secret goal met?
 HUD_FAVORITE,Liebling,Favorite
 HUD_CHAT_VOTES,Der Chat wählt den Liebling:,Chat picks the favorite:
@@ -87,7 +99,8 @@ LOBBY_WAITING_HOST,Warte auf den Host …,Waiting for the host …
 LOBBY_HOST_STARTS,Der Host startet die Partie.,The host starts the match.
 BROWSER_TITLE,Öffentliche Lobbys,Public lobbies
 BROWSER_ANY_LANGUAGE,Jede Sprache,Any language
-BROWSER_ANY_AGE,Jedes Alter,Any age
+BROWSER_ANY_AGE,Alle Decks,All decks
+BROWSER_VOICE_NOTE,Der Kartenfilter gilt nur für Kartentexte. Der Sprachchat bleibt ungefiltert.,The card filter only covers card text. Voice chat is unfiltered.
 BROWSER_REFRESH,Neu suchen,Refresh
 BROWSER_HOST_PUBLIC,Öffentlich hosten,Host public lobby
 BROWSER_SEARCHING,Suche Lobbys …,Searching lobbies …
@@ -99,7 +112,7 @@ BROWSER_JOIN,Beitreten,Join
 LANG_DE,Deutsch,German
 LANG_EN,Englisch,English
 AGE_16,Ab 16,16+
-AGE_STREAM_SAFE,Stream-Safe,Stream-safe
+AGE_STREAM_SAFE,Kartenfilter an,Filtered cards
 STEAM_UNAVAILABLE,Steam nicht verfügbar,Steam unavailable
 STEAM_WAIT_INVITE,Warte auf eine Einladung im Steam-Overlay …,Waiting for an invite in the Steam overlay …
 VOICE_NO_STEAM,Kein Steam: Der Echo-Test braucht den laufenden Steam-Client.,No Steam: the echo test needs the Steam client running.
@@ -160,7 +173,7 @@ EDITOR_GOALS,Geheimziele,Secret goals
 EDITOR_TEXT_DE,Deutscher Text,German text
 EDITOR_TEXT_EN,Englischer Text,English text
 EDITOR_CUES,"Drei Notfall-Stichworte je Sprache, falls dem Gast nichts einfällt","Three emergency cues per language, in case the guest runs dry"
-EDITOR_STREAM_SAFE,Stream-Safe,Stream-safe
+EDITOR_STREAM_SAFE,Für gefiltertes Deck,Include in filtered deck
 EDITOR_ADD,Karte hinzufügen,Add card
 EDITOR_REMOVE,Entfernen,Remove
 EDITOR_DEFAULT_TITLE,Mein Kartenpaket,My card pack

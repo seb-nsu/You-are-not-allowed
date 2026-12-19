@@ -23,6 +23,19 @@ Angepasst aus den Playtest-Unterlagen von Two behind the wheel. Statt eines Duos
 4. Wenn die Zeit reicht, die zweite Nacht spielen. Darauf achten, ob die Plädoyers frecher werden, sobald alle die Regeln kennen.
 5. Auf die Club-Regeln achten. Zählt im Techno-Bunker jemand mit? Wird im Seniorentanztee gesiezt und gepetzt? Sagt auf der Raumstation jemand „Over“?
 
+## Zusätzliche Fragen aus der ChatGPT-Prüfung (18.12.2026)
+
+Nicht jede Gruppe muss alles testen. Verteilt die Punkte auf die fünf Gruppen und notiert im Bericht, wer was getestet hat.
+
+- **Dreierpartie:** Einmal mit, einmal ohne Wetten und Publikumsliebling spielen. Wird die Wette als echte Entscheidung erlebt? Versteht jemand von selbst, wie die Beschwerde wirkt?
+- **Vier und fünf Spieler:** Die ersten Kombinationen aus Rolle und Ausrede zwei Sekunden zeigen und frei wiedergeben lassen. Zeit bis zum ersten eigenen Satz messen, benutzte Notfallhilfen zählen.
+- **Acht Spieler:** Nach dem Urteil alle einzeln den ersten Gast beschreiben lassen. Verwechslungen, überlagerte Namen und Nachfragen nach dem Bann notieren.
+- **Spieldauer:** Uhrzeit bei Start und Ende notieren. Das Konzept verspricht 15 bis 25 Minuten; bei acht Spielern sind mit vollen Timern bis 30 Minuten möglich, mit langer Nacht bis 47.
+- **Ton:** Erst nur Discord, dann nur Steam-Voice. Flüstern, Klatschen, Pfeifen und „Over“ von anderen wiederholen lassen. Getrennt notieren, was nicht gehört und was unterschiedlich bewertet wurde.
+- **Geheimbund-Keller mit wenigen Gästen:** Kommen alle rein, stimmt niemand über eine Beschwerde ab. Wie geht die Gruppe damit um?
+- **Merkmalzeile:** Schaut jemand für Bann und Pflicht auf die Merkmale unter der Rolle, oder wird nach Gefühl entschieden?
+- **Geheimziel tauschen:** Wird der Tausch genutzt, und warum?
+
 ## Danach (10 Minuten)
 
 - Jede Person füllt `FRAGEBOGEN.md` **allein** aus, ohne die anderen zu hören. Sonst übernimmt einer die Meinung der anderen.

@@ -52,7 +52,7 @@ START_CLUBS = ["club.techno_bunker", "club.senior_tea_dance", "club.space_lounge
 # Kurzname der Merkmale unten auf der Rollenkarte (tags.json → role_tags).
 MERKMALE = {
     "animal": "Tier", "hat": "Hut", "glasses": "Brille", "mask": "Maske", "uniform": "Uniform",
-    "supernatural": "Übernatürlich", "senior": "Über 70", "fancy": "Schick", "sporty": "Sportlich",
+    "supernatural": "Übernatürlich", "senior": "Senior", "fancy": "Schick", "sporty": "Sportlich",
     "royal": "Adel", "food": "Essen",
 }
 # Zeichen auf Aufträgen, die ein Club ausschließt (tags.json → order_tags).
