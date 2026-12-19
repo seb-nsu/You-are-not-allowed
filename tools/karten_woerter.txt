@@ -20,6 +20,8 @@ Bingo
 Bingo-Königin
 Braunwerden
 Breakdance-Kurs
+Breakdance-Kurse
+buchstabier
 Buchstabierwettbewerb
 bumm
 Bändchen
@@ -28,6 +30,7 @@ Comedy-Abend
 Cosplayer
 Cosplayerin
 Cowgirl
+Dance
 Date
 Dauer-Livestream
 Dauer-Pssst
@@ -41,6 +44,7 @@ Disko
 DJ
 DJ-Duell
 DJ-Kurs
+DJ-Kurse
 DJ-Pult
 drauftritt
 durchpasst
@@ -70,6 +74,7 @@ Haupt-DJ
 Headbangen
 heimläuft
 hergeführt
+Hey
 Hicks
 hinhält
 hinwollte
@@ -93,10 +98,12 @@ Laufrad-Startup
 Leibwächterin
 Lidstrich
 Lieg
+Line
 Linedance
 Lolli
 Lutscher
 Lächelverbot
+Mädelsabend
 Matrosin
 Mh-mh
 Mhm
@@ -117,6 +124,7 @@ Nies
 nuscheln
 nuschelt
 Over
+Pager
 Pantomimelehrerin
 Pantomimin
 Parfümeurin
@@ -181,6 +189,7 @@ spür
 Starallüren
 Sternenbrille
 Strampler
+streamt
 Sumo-Ringer
 Sumoringer
 Sushi-Röllchen
@@ -193,6 +202,7 @@ Thermoskanne
 tick
 Tiefenentspannter
 tierfreier
+Tracks
 Triangel
 Unschuldsblick
 Uroma
@@ -222,4 +232,5 @@ Yogamatte
 Yogi
 Zocker
 Zockerin
+zuwirft
 Zwiebellook
