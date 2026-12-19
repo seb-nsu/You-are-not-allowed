@@ -133,6 +133,7 @@ Der Türsteher lässt 2 von 4 rein: den Menschen (H), den Stammgast (S) und zwei
 - Findet der Türsteher den Stammgast, lohnt es sich, den Menschen mit reinzulassen. Damit hat der Mensch einen Grund, gut zu plädieren, und der Türsteher einen Grund, ihm zuzuhören.
 - Für den Gast ist jeder Fehlgriff des Türstehers gut. Er hat also einen Grund zu lügen („Rocco ist ein Schatz, den kenn ich“). Der Türsteher hat einen Grund, dem Gerücht nur zu glauben, wenn die Hinweise der Bots dazu passen. Das ist das Bluffspiel des Modus.
 - Mit nur **einem** Ärger-Bot würde der Türsteher wieder beide Bots ohne Ärger nehmen und den Menschen abweisen. Deshalb sind es zwei.
+- **Bei Unsicherheit** (ChatGPT-Prüfung 18.12.2026): Ein Bot, der mit Wahrscheinlichkeit p Stammgast ist, bringt dem Türsteher im Schnitt 5p − 4 Punkte Abstand, der Mensch −3. Schon ab p > 20 % ist dieser Bot für sich genommen besser als der Mensch; bei drei gleich wahrscheinlichen Bots stehen zwei zufällige Bots (−4,67) vor Mensch plus zufälligem Bot (−5,33). Der Mensch ist also nicht von selbst die sichere Wahl. Seine eigentliche Aufgabe ist, den falschen Bot glaubwürdig zu empfehlen, und das soll die Oberfläche ihm sagen. Die Zahlen bleiben bis zum Duell-Test, gemessen wird, wie oft der Mensch reinkommt.
 - Bleibt der Abstand zwischen „H + S“ und „S + Ä“ im Test zu knapp, ist die erste Stellschraube der Ärger-Abzug (−4 auf −5), danach der Stammgast-Bonus (+1 auf +2 macht beide Wahlen gleich gut und ist deshalb nicht empfohlen).
 
 ## 6. Die Bot-Gäste
@@ -189,9 +190,9 @@ Ein Auftrag ist **duelltauglich**, wenn jede seiner Regeln
 
 - über ein Rollen-Tag geprüft wird (`check: tag`, wie bisher), oder
 - über ein **Sprech-Tag** (`speech_tag`) geprüft werden kann, oder
-- über einen **gemessenen Wert** (`measure`): erster in der Schlange, Plädoyer kürzer als 10 s oder länger als 60 s, vom Türsteher angefragt (Nachhaken).
+- über einen **gemessenen Wert** (`measure`): erster in der Schlange, Plädoyer kürzer als 10 s, vom Türsteher angefragt (Nachhaken).
 
-Aufträge mit Regeln, die nur ein Mensch beurteilen kann („bringt dich hörbar zum Lachen“, „überrascht dich“), kommen im Duell nicht vor. Die Zuordnung aller 60 Aufträge steht in [DATENFORMAT.md, Abschnitt 4](DATENFORMAT.md#4-zuordnung-der-60-aufträge). Es bleiben **52 duelltaugliche Aufträge**.
+Aufträge mit Regeln, die nur ein Mensch beurteilen kann („bringt dich hörbar zum Lachen“, „überrascht dich“), kommen im Duell nicht vor. Die Zuordnung aller 60 Aufträge steht in [DATENFORMAT.md, Abschnitt 4](DATENFORMAT.md#4-zuordnung-der-60-aufträge). Es bleiben **49 duelltaugliche Aufträge**. Ein Auftrag, dessen Sprech-Tag kein Bot-Spruch trägt, kommt nicht vor, weil er nie greifen würde.
 
 **Wie Regeln im Duell gelten:**
 
@@ -207,7 +208,7 @@ Der Mensch ist bei Sprech-Regeln neutral, weil sonst einer der beiden über die 
 
 ### 7.2 Geheimziele
 
-Alle Geheimziele gelten, bis auf drei: `goal.bet_against_me` und `goal.make_queue_laugh` setzen wartende Mitspieler voraus, `goal.sink_the_next` verlangt ein Alibi, das nur Menschen beurteilen können. Alle drei bekommen `"duel": false`. Bots als „Vordermann“, „Hintermann“ oder „jemand in der Schlange“ sind ausdrücklich gemeint.
+Alle Geheimziele gelten, bis auf zwei: `goal.make_queue_laugh` setzt wartende Mitspieler voraus, `goal.sink_the_next` verlangt ein Alibi, das nur Menschen beurteilen können. Beide bekommen `"duel": false`. Bots als „Vordermann“, „Hintermann“ oder „jemand in der Schlange“ sind ausdrücklich gemeint.
 
 ### 7.3 Joker und Chaos-Karten
 
