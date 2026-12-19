@@ -35,7 +35,7 @@ Alles, was das Duell an Daten braucht, mit Feldern, Beispielen und Prüfregeln f
       "idle_anim": "adjust_bow_tie",
       "lines": [
         { "id": "greet_1", "slot": "greet",
-          "text": { "de": "Guten Abend. Pino. Sie erwarten mich sicher.", "en": "Good evening, sir or ma'am. Pino. I believe I'm expected." },
+          "text": { "de": "Guten Abend. Pino. Sie erwarten mich sicher.", "en": "Good evening. Pino, if I may. I believe I'm expected." },
           "speech_tags": ["uses_sie", "says_own_name"], "stream_safe": true },
         { "id": "tell_trouble_1", "slot": "tell", "trait": "trouble", "pair": 1, "motif": "spill",
           "text": { "de": "…", "en": "…" }, "speech_tags": ["offers"], "stream_safe": true },
@@ -119,11 +119,10 @@ Im Hauptspiel ändert sich nichts: Dort bleiben diese Regeln Gruppen-Regeln mit 
 | :--- | :--- | :--- |
 | `first_in_line` | stand beim ersten Plädoyer vorne | alle Gäste |
 | `plea_under_10s` | Plädoyer kürzer als 10 s | alle Gäste |
-| `plea_over_30s` | Plädoyer länger als 30 s | alle Gäste (Bots erreichen das nie) |
 | `single_sentence` | Plädoyer aus nur einem Satz | nur Bots (Satzzahl aus den gespielten Sprüchen); beim Menschen neutral |
 | `probed` | der Türsteher hat nachgehakt | nur Bots; beim Menschen zählt, ob der Türsteher während seines Plädoyers gesprochen hat |
 
-**Tabelle** (erzeugt aus `bouncer_orders.json` vom 11.12.2026; 52 von 60 duelltauglich)
+**Tabelle** (erzeugt aus `bouncer_orders.json` vom 11.12.2026; 49 von 60 duelltauglich; am 19.12.2026 nach der ChatGPT-Prüfung `order.no_stories`, `order.no_drunk` und `order.no_party_animals` herausgenommen)
 
 | Auftrag | Bann im Duell | Pflicht im Duell | Duell |
 | :--- | :--- | :--- | :--- |
@@ -170,7 +169,7 @@ Im Hauptspiel ändert sich nichts: Dort bleiben diese Regeln Gruppen-Regeln mit 
 | `order.no_numbers` | `speech_tag: says_number` | `speech_tag: rhymes` | ja |
 | `order.no_first` | `measure: first_in_line` | Tag `glasses` | ja |
 | `order.no_bribes` | `speech_tag: offers` | Tag `fancy` | ja |
-| `order.no_stories` | `measure: plea_over_30s` | Tag `food` | ja |
+| `order.no_stories` | – (Unterbrechen misst das Spiel nicht) | Tag `food` | **nein** |
 | `order.no_weather` | `speech_tag: talks_weather` | Tag `mask` | ja |
 | `order.no_names_2` | `speech_tag: calls_boss` | – (nur Menschen können das beurteilen) | **nein** |
 | `order.no_questions_2` | `speech_tag: asks_name` | Tag `supernatural` | ja |
@@ -184,10 +183,10 @@ Im Hauptspiel ändert sich nichts: Dort bleiben diese Regeln Gruppen-Regeln mit 
 | `order.no_yes` | `speech_tag: says_yes` | `speech_tag: asks_opinion` | ja |
 | `order.no_animals_4` | Tag `animal` | Tag `hat` | ja |
 | `order.no_hats_3` | Tag `hat` | Tag `uniform` | ja |
-| `order.no_drunk` | `speech_tag: slurs` | `speech_tag: flirts` | ja |
+| `order.no_drunk` | – (kein Bot-Spruch hat `slurs`) | `speech_tag: flirts` | **nein** |
 | `order.no_flirt` | `speech_tag: flirts` | `speech_tag: offers_drink` | ja |
-| `order.no_party_animals` | `speech_tag: afterparty` | Tag `fancy` | ja |
-**Geheimziele:** `goal.bet_against_me`, `goal.make_queue_laugh` und `goal.sink_the_next` bekommen `"duel": false`. `goal.sink_the_next` verlangt seit dem 11.12.2026 ein Alibi für einen anderen Gast, das der Gast hörbar zurückzieht; das können nur Menschen beurteilen.
+| `order.no_party_animals` | – (kein Bot-Spruch hat `afterparty`) | Tag `fancy` | **nein** |
+**Geheimziele:** `goal.make_queue_laugh` und `goal.sink_the_next` bekommen `"duel": false`. `goal.sink_the_next` verlangt seit dem 11.12.2026 ein Alibi für einen anderen Gast, das der Gast hörbar zurückzieht; das können nur Menschen beurteilen.
 
 ### Neue Einträge in `tags.json`
 
@@ -201,16 +200,16 @@ Im Hauptspiel ändert sich nichts: Dort bleiben diese Regeln Gruppen-Regeln mit 
   "asks_question": "stellt dem Türsteher eine Frage",
   "calls_boss": "nennt den Türsteher „Chef“ bzw. „boss“",
   "cries": "weint oder schluchzt",
-  "fancy_word": "benutzt ein Fremdwort mit mindestens vier Silben",
+  "fancy_word": "sagt „international“ (EN: “international”)",
   "flatters": "schmeichelt dem Türsteher",
   "flirts": "flirtet mit dem Türsteher",
   "knows_dj": "behauptet, den DJ zu kennen",
-  "laughs_self": "lacht über die eigene Ausrede",
+  "laughs_self": "lacht während des eigenen Plädoyers",
   "mentions_animal": "erwähnt ein Tier",
   "mentions_mom": "erwähnt die eigene Mutter",
   "mentions_phone": "erwähnt oder zeigt ein Handy",
   "offers": "bietet dem Türsteher etwas an",
-  "offers_drink": "bietet oder verspricht einen Drink",
+  "offers_drink": "bietet einen Drink an",
   "praises_shoes": "lobt die Schuhe des Türstehers",
   "promises": "verspricht etwas",
   "rhymes": "reimt",
@@ -219,15 +218,15 @@ Im Hauptspiel ändert sich nichts: Dort bleiben diese Regeln Gruppen-Regeln mit 
   "says_party": "sagt das Wort „Party“",
   "says_please": "sagt „bitte“",
   "says_yes": "sagt „ja“",
-  "shouts": "wird laut",
+  "shouts": "ruft laut „Hey!“",
   "sings": "singt",
   "slurs": "lallt",
   "talks_weather": "redet übers Wetter",
-  "tells_secret": "verrät ein Geheimnis",
+  "tells_secret": "sagt „unter uns“ (EN: “between us”)",
   "thanks": "bedankt sich",
-  "touches": "fasst den Türsteher an oder versucht es",
+  "touches": "bittet um eine Umarmung",
   "uses_du": "duzt den Türsteher (EN: kumpelhafte Anrede)",
-  "uses_sie": "siezt den Türsteher (EN: „sir or ma'am“)",
+  "uses_sie": "siezt den Türsteher (EN: „sir“, „ma'am“ oder eine höfliche Formel wie „if I may“, „with your permission“)",
   "whispers": "flüstert",
   "winks": "zwinkert dem Türsteher zu"
 },

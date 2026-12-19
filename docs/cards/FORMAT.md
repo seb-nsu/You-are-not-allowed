@@ -21,7 +21,9 @@ Spielstände, Statistiken und Workshop-Decks verweisen auf sie.
 - `text` (bzw. `title`, `name`, `rule`): Objekt mit `de` und `en`. Beide Sprachen sind Pflicht.
 - `stream_safe`: `true`, wenn die Karte ins Stream-Safe-Deck darf (Konzept 9). Das Grunddeck ist frech, ab 16
   (E-16, 07.12.2026). `false` bekommen Karten mit Alkohol, Rausch, derben Anspielungen auf Sex oder Flirt mit dem
-  Türsteher; der Stream-Safe-Schalter filtert sie heraus.
+  Türsteher; der Stream-Safe-Schalter filtert sie heraus. Partyszenen zählen dazu, auch ohne Alkohol im Wortlaut
+  (Afterparty, Junggesellenabschied, Fahrdienst, Partyhut als Rauschbild): im Zweifel `false` (festgelegt 19.12.2026).
+  Der Filter gilt nur für Kartentexte, der Sprachchat bleibt ungefiltert; die Oberfläche sagt das so.
 - Jede Datei hat oben `deck` (Name des Stapels) und `cards`; `status` ist ein freier Vermerk für Menschen.
 
 ## Je Kartentyp
@@ -56,7 +58,11 @@ Ausreden: genau drei Notfall-Stichworte je Sprache, in der Reihenfolge, in der s
 
 Aufträge: `check` ist `tag` (das Spiel prüft über das Rollen-Tag in `tag`) oder `group` (die Gruppe prüft nach der
 Enthüllung, Konzept 6.2). Bann: kein eingelassener Gast hat das Tag. Pflicht: mindestens ein eingelassener Gast hat
-es; stand keiner in der Schlange, gilt sie als erfüllt (`core/Rules/OrderCheck.cs`). `tags` sind Auftrags-Tags aus
+es; stand keiner in der Schlange, gilt sie als erfüllt (`core/Rules/OrderCheck.cs`). Wer per Codewort reinkommt,
+zählt für die Pflicht, auch mit Bannmerkmal. Bei einem Gruppen-Bann entscheidet über eine sonst gebrochene Tag-Pflicht
+die Gruppe. Eine Pflicht als eigene Handlung („Stell einem Gast eine Frage und lass ihn danach rein“) gilt als
+erfüllt, wenn kein zulässiger Gast übrig ist; Pflichtfragen sind auch unter dem Stummfilm-Joker erlaubt. Tag-Regeln
+nennen das Merkmal so, wie es die Merkmalzeile der Rolle zeigt (Senior, Schick, Maskiert, Hut …). `tags` sind Auftrags-Tags aus
 `tags.json` → `order_tags`; ein Club schließt Aufträge mit diesen Tags aus.
 
 ```json

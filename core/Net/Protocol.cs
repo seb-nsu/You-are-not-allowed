@@ -45,7 +45,7 @@ public sealed record KickedMessage : NetMessage;
 public static class Protocol
 {
     /// <summary>Erhöhen, sobald sich Nachrichten oder Zustand inkompatibel ändern.</summary>
-    public const int Version = 6;
+    public const int Version = 7;
 
     public static byte[] Encode(NetMessage message) => JsonSerializer.SerializeToUtf8Bytes(message, StateJson.Options);
 

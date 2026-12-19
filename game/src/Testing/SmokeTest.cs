@@ -88,7 +88,7 @@ public partial class SmokeTest : Node
         Diagnostics.NetLog.Reset();
 
         // Texte DE und EN
-        foreach (var (locale, expected) in new[] { ("de", "KOMMST HIER NICHT REIN"), ("en", "YOU ARE NOT ALLOWED") })
+        foreach (var (locale, expected) in new[] { ("de", "KOMMST HIER NICHT REIN"), ("en", "NOT TONIGHT") })
         {
             TranslationServer.SetLocale(locale);
             var text = Tr("VERDICT_OUT");

@@ -3,21 +3,21 @@
     {
       "id": "club.techno_bunker",
       "name": { "de": "Techno-Bunker", "en": "Techno Bunker" },
-      "rule": { "de": "Der Türsteher sagt pro Gast höchstens drei Wörter.", "en": "The bouncer says three words per guest, tops." },
+      "rule": { "de": "Pro Gast sagt der Türsteher höchstens drei Wörter, Vorlesen ausgenommen.", "en": "The bouncer says three words per guest, tops. Reading rules is exempt." },
       "excludes_order_tags": ["bouncer_talks"],
       "prototype": true
     },
     {
       "id": "club.senior_tea_dance",
       "name": { "de": "Seniorentanztee", "en": "Senior Tea Dance" },
-      "rule": { "de": "Hier wird gesiezt. Wer duzt, wird verpetzt.", "en": "Ultra-polite language only. Get too casual and you get reported." },
+      "rule": { "de": "Hier wird gesiezt. Wer duzt, wird verpetzt.", "en": "Stay formal: \"sir,\" \"ma'am,\" \"if I may.\" Get casual, get reported." },
       "excludes_order_tags": ["address_du", "address_sie"],
       "prototype": true
     },
     {
       "id": "club.space_lounge",
       "name": { "de": "Raumstation-Lounge", "en": "Space Station Lounge" },
-      "rule": { "de": "Beende alles, was du sagst, mit „Over“.", "en": "Every time you speak, end with \"over\"." },
+      "rule": { "de": "Beende jeden Redebeitrag mit „Over“. Für Geheimziele zählt es nicht.", "en": "End each turn with \"over.\" It doesn't count for secret goals." },
       "excludes_order_tags": ["bans_english"],
       "prototype": true
     },
@@ -25,13 +25,13 @@
       "id": "club.zoo_after_hours",
       "name": { "de": "Zoo nach Feierabend", "en": "Zoo After Hours" },
       "rule": { "de": "Alle Gäste sind Tiere. Tiergeräusche sind ausdrücklich erwünscht.", "en": "Every guest is an animal. Animal noises strongly encouraged." },
-      "excludes_order_tags": ["bans_animals"],
+      "excludes_order_tags": ["bans_animals", "needs_humans"],
       "prototype": true
     },
     {
       "id": "club.secret_cellar",
       "name": { "de": "Geheimbund-Keller", "en": "Secret Society Cellar" },
-      "rule": { "de": "Ein Gast hat das Codewort auf der Rollenkarte. Wer es sagt, ist drin.", "en": "One guest has the password on their role card. Whoever says it gets in." },
+      "rule": { "de": "Ein Gast hat das Codewort auf der Rolle. Wer es sagt, kommt extra rein.", "en": "One guest's card has the password. Say it and you're in, no spot needed." },
       "excludes_order_tags": [],
       "prototype": true,
       "codewords": [
@@ -39,7 +39,7 @@
         { "de": "Gummistiefel", "en": "Rubber boot" },
         { "de": "Leuchtturm", "en": "Lighthouse" },
         { "de": "Fahrradklingel", "en": "Bike bell" },
-        { "de": "Wellensittich", "en": "Budgie" },
+        { "de": "Wellensittich", "en": "Parakeet" },
         { "de": "Bratpfanne", "en": "Frying pan" },
         { "de": "Schneekugel", "en": "Snow globe" },
         { "de": "Zahnseide", "en": "Dental floss" },
@@ -66,7 +66,7 @@
     {
       "id": "club.superhero_bar",
       "name": { "de": "Superheldenbar", "en": "Superhero Bar" },
-      "rule": { "de": "Jeder Gast hat eine nutzlose Superkraft und führt sie hörbar vor.", "en": "Every guest has a useless superpower and must demo it out loud." },
+      "rule": { "de": "Jeder Gast hat eine nutzlose Superkraft und führt sie hörbar vor.", "en": "Every guest has a useless superpower and lets everyone hear it." },
       "excludes_order_tags": [],
       "prototype": false
     }

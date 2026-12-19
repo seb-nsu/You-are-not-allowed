@@ -157,6 +157,7 @@ public sealed class MatchEngine
         var result = command switch
         {
             ChooseExcuse c => ChooseExcuse(c),
+            SwapGoal c => SwapGoal(c),
             EndPlea c => EndPlea(c),
             PlaceBet c => PlaceBet(c),
             PlayCard c => PlayCard(c),
@@ -184,6 +185,25 @@ public sealed class MatchEngine
         g.ExcuseId = g.ExcuseOptions[c.Option];
         if (Round.Guests.All(x => x.ExcuseId is not null)) Timeout();
         return CommandResult.Success;
+    }
+
+    private CommandResult SwapGoal(SwapGoal c)
+    {
+        if (Round.Phase != RoundPhase.Draft) return CommandResult.Fail("Geheimziele werden nur im Draft getauscht.");
+        var g = Guest(c.PlayerId);
+        if (g is null) return CommandResult.Fail("Nur Gäste haben ein Geheimziel.");
+        var player = Player(c.PlayerId);
+        if (player.GoalSwapUsed) return CommandResult.Fail("Du hast dein Geheimziel in dieser Partie schon getauscht.");
+        var taken = Round.Guests.Select(x => x.GoalId).ToHashSet();
+        for (int i = 0; i < _decks.SecretGoals.Count; i++)
+        {
+            var next = _goals.Draw();
+            if (taken.Contains(next.Id)) continue;
+            g.GoalId = next.Id;
+            player.GoalSwapUsed = true;
+            return CommandResult.Success;
+        }
+        return CommandResult.Fail("Kein anderes Geheimziel übrig.");
     }
 
     private CommandResult EndPlea(EndPlea c)

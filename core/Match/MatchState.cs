@@ -50,6 +50,9 @@ public sealed class PlayerState
     /// <summary>Joker der Partie, einmal zündbar.</summary>
     public string? JokerId { get; set; }
     public bool JokerUsed { get; set; }
+    /// <summary>Geheimziel getauscht (einmal pro Partie, <see cref="SwapGoal"/>).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool GoalSwapUsed { get; set; }
     /// <summary>Gästelisten-Beschwerde verbraucht (E-04: eine pro Spieler und Partie, eine Ja-Stimme verbraucht sie).</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool ComplaintUsed { get; set; }

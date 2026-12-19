@@ -96,6 +96,18 @@ class KartenLinterTest(unittest.TestCase):
         self.aendere("decks/roles.json", lambda d: d["cards"][0]["props"].update(hat="glitzerhut"))
         self.assertTrue(any("glitzerhut" in f and "props.json" in f for f in self.fehler()))
 
+    def test_tag_folgt_prop(self) -> None:
+        def kaputt(d):
+            rollen = {k["id"]: k for k in d["cards"]}
+            rollen["role.grumpy_dj"]["tags"].append("hat")  # Kopfhörer sind kein Hut
+            rollen["role.seasick_pirate"]["tags"].append("glasses")  # Augenklappe ist keine Brille
+            rollen["role.vr_gamer"]["tags"].remove("mask")  # VR-Headset verdeckt das Gesicht
+        self.aendere("decks/roles.json", kaputt)
+        f = self.fehler()
+        self.assertTrue(any("role.grumpy_dj" in x and "headphones" in x for x in f))
+        self.assertTrue(any("role.seasick_pirate" in x and "eye_patch" in x for x in f))
+        self.assertTrue(any("role.vr_gamer" in x and "mask" in x for x in f))
+
     def test_fehlender_koerper_ist_nur_hinweis(self) -> None:
         b, _ = karten_linter.linte(self.data)
         self.assertFalse(any("Körper" in f for f in b.fehler + b.warnungen))

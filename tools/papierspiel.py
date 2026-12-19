@@ -52,13 +52,14 @@ START_CLUBS = ["club.techno_bunker", "club.senior_tea_dance", "club.space_lounge
 # Kurzname der Merkmale unten auf der Rollenkarte (tags.json → role_tags).
 MERKMALE = {
     "animal": "Tier", "hat": "Hut", "glasses": "Brille", "mask": "Maske", "uniform": "Uniform",
-    "supernatural": "Übernatürlich", "senior": "Über 70", "fancy": "Schick", "sporty": "Sportlich",
+    "supernatural": "Übernatürlich", "senior": "Senior", "fancy": "Schick", "sporty": "Sportlich",
     "royal": "Adel", "food": "Essen",
 }
 # Zeichen auf Aufträgen, die ein Club ausschließt (tags.json → order_tags).
 ZEICHEN = {
     "address_du": "Duzen", "address_sie": "Siezen", "bouncer_talks": "Türsteher redet",
     "bans_animals": "Tierverbot", "long_words": "Lange Wörter", "bans_english": "Englisch-Verbot",
+    "needs_humans": "Nicht im Zoo",
 }
 
 # Umfang „start“: so viele Karten je Stapel (ganze Seiten). Tierrollen sind ein eigener Stapel (Zoo).

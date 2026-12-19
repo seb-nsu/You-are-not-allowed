@@ -125,6 +125,22 @@ public class MatchEngineTests
     }
 
     [Fact]
+    public void Geheimziel_EinmalProPartieTauschbar()
+    {
+        var e = Engine(5);
+        var g = e.Round.Guests[0];
+        string before = g.GoalId!;
+        Assert.True(e.Apply(Cmd(new SwapGoal(), g.PlayerId)).Ok);
+        Assert.NotEqual(before, g.GoalId);
+        Assert.DoesNotContain(e.Round.Guests.Skip(1), x => x.GoalId == g.GoalId);
+        Assert.True(e.State.Players.Single(p => p.Id == g.PlayerId).GoalSwapUsed);
+        Assert.False(e.Apply(Cmd(new SwapGoal(), g.PlayerId)).Ok);
+        Assert.False(e.Apply(Cmd(new SwapGoal(), e.Round.BouncerId)).Ok);
+        e.Tick(PleaTiming.DraftSeconds);
+        Assert.False(e.Apply(Cmd(new SwapGoal(), e.Round.Guests[1].PlayerId)).Ok);
+    }
+
+    [Fact]
     public void Draft_JederBekommtKartenUndTimeoutNimmtErsteAusrede()
     {
         var e = Engine(5);

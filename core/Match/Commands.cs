@@ -9,6 +9,7 @@ namespace KommstHierNichtRein.Core.Match;
 /// </summary>
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
 [JsonDerivedType(typeof(ChooseExcuse), "choose_excuse")]
+[JsonDerivedType(typeof(SwapGoal), "swap_goal")]
 [JsonDerivedType(typeof(EndPlea), "end_plea")]
 [JsonDerivedType(typeof(PlaceBet), "place_bet")]
 [JsonDerivedType(typeof(PlayCard), "play_card")]
@@ -29,6 +30,12 @@ public abstract record GameCommand
 
 /// <summary>Draft: Ausrede 0 oder 1 wählen.</summary>
 public sealed record ChooseExcuse(int Option) : GameCommand;
+
+/// <summary>
+/// Draft: Geheimziel einmal pro Partie ohne Punktverlust gegen ein neues tauschen, etwa wenn es dem Gast vor
+/// Fremden unangenehm ist (ChatGPT-Prüfung 18.12.2026, F087/F195).
+/// </summary>
+public sealed record SwapGoal : GameCommand;
 
 /// <summary>Plädoyer beenden (Türsteher oder der vorsprechende Gast).</summary>
 public sealed record EndPlea : GameCommand;

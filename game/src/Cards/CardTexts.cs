@@ -25,6 +25,20 @@ public sealed class CardTexts
     public T Card<T>(string id) where T : Card => (T)_cards[id];
 
     public string Role(string id) => Of(Card<RoleCard>(id).Text);
+
+    /// <summary>
+    /// Merkmalzeile einer Rolle („Senior · Hut“): Danach urteilen die Tag-Regeln der Aufträge, deshalb muss sie jeder
+    /// sehen können (ChatGPT-Prüfung 18.12.2026, F197/F176). Text aus <c>TAG_*</c> in texts.csv.
+    /// </summary>
+    public string RoleTraits(string id) =>
+        string.Join(" · ", Card<RoleCard>(id).Tags.Select(t => TranslationServer.Translate("TAG_" + t.ToUpperInvariant()).ToString()));
+
+    /// <summary>Rollentext mit Merkmalzeile in Klammern, falls die Rolle Merkmale hat.</summary>
+    public string RoleWithTraits(string id)
+    {
+        string traits = RoleTraits(id);
+        return traits.Length == 0 ? Role(id) : $"{Role(id)} [{traits}]";
+    }
     public string Excuse(string id) => Of(Card<ExcuseCard>(id).Text);
     public IEnumerable<string> Cues(string id) => Card<ExcuseCard>(id).Emergency.Select(Of);
     public string Goal(string id) => Of(Card<SecretGoalCard>(id).Text);

@@ -49,6 +49,8 @@ public partial class LobbyBrowserPanel : CanvasLayer
         filters.AddChild(_age);
         filters.AddChild(Button("refresh", Tr("BROWSER_REFRESH"), Refresh));
         filters.AddChild(Button("host_public", Tr("BROWSER_HOST_PUBLIC"), () => _host(Tags())));
+        // Der Filter betrifft nur Kartentexte, keine Altersgarantie (ChatGPT-Prüfung F165).
+        box.AddChild(Text(Tr("BROWSER_VOICE_NOTE"), 13));
 
         _status = Text("", 14);
         box.AddChild(_status);
