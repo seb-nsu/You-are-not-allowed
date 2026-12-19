@@ -6,7 +6,7 @@ PLAYER_YOU,Du,You
 HUD_TOP,Runde {0}/{1} · {2} · {3}: {4} · {5},Round {0}/{1} · {2} · {3}: {4} · {5}
 HUD_WARMUP_RULE,Noch keine Hausregel,No house rule yet
 ACT_WARMUP,Warm-up 22:00,Warm-up 10 pm
-ACT_PEAKTIME,"Peak-Time 01:00, Megafon, Punkte doppelt","Peak time 1 am, megaphone, double points"
+ACT_PEAKTIME,Peak-Time 01:00 · Megafon · ×2,Peak time 1 AM · Megaphone · ×2
 ACT_AFTERHOUR,Afterhour 04:00,After-hours 4 am
 PHASE_DRAFT,Karten,Cards
 PHASE_LINEUP,Aufstellung,Line-up
@@ -40,14 +40,14 @@ HUD_PLAY_CARD,Zünden,Play it
 HUD_RAID,Razzia! Eine Regel lautet:,Raid! One rule says:
 HUD_SECOND_CHANCE,Zweite Chance: {0} legt einen Satz nach. Dann gilt das neue Urteil.,Second chance: {0} adds one more sentence. Then the new verdict stands.
 HUD_VIP,VIP der Nacht: {0},VIP of the night: {0}
-HUD_PICK_EXCUSE,Such dir deine Ausrede aus.,Pick your excuse.
+HUD_PICK_EXCUSE,Ausrede wählen,Pick your excuse
 HUD_QUEUE,Schlange:,Line:
 HUD_AT_DOOR,{0} steht an der Tür.,{0} is at the door.
 HUD_YOUR_TURN,Du bist dran.,You’re up.
 HUD_END_PLEA,Fertig,Done
 HUD_BET_IN,Auf Einlass tippen ({0} übrig),Bet on entry ({0} left)
 HUD_BET_PLACED,Tipp gesetzt: kommt rein,Bet placed: gets in
-HUD_BET_NONE,Keine Tipps mehr übrig,No bets left
+HUD_BET_NONE,Keine Tipps übrig,No bets left
 HUD_ADMIT,Wen lässt du rein? Bis zu {0}.,Who gets in? Up to {0}.
 HUD_BAN_FIRST,"Der Bann geht vor: Weniger nur, wenn alle Übrigen gebannt sind.",The ban comes first: fewer only if everyone else is banned.
 HUD_VERDICT,Urteil fällen,Pass judgment
@@ -73,7 +73,7 @@ HUD_LAST_ROUND,Letzte Runde,Last round
 HUD_TAG_BOUNCER,(Türsteher),(bouncer)
 HUD_TAG_VEST,(Praktikant),(intern)
 HUD_TAG_AWAY,(auf Toilette),(in the bathroom)
-HUD_POSTPONED,"Türsteher weg, Runde ohne Punkte. Wird am Ende nachgeholt: {0}","Bouncer gone, round scored nothing. Replayed at the end: {0}"
+HUD_POSTPONED,"Türsteher weg, keine Punkte. Ersatzrunde, falls er zurückkommt: {0}",No points this round. Replay if they return: {0}
 AWAY_TOILET,Auf Toilette,In the bathroom
 HUD_TAG_KICKED,(rausgeworfen),(kicked)
 SAFETY_MUTE,Stummschalten,Mute
@@ -165,21 +165,21 @@ EDITOR_SAVE,Prüfen und speichern,Check and save
 EDITOR_DELETE,Paket löschen,Delete pack
 EDITOR_PACK_TITLE,Titel des Pakets,Pack title
 EDITOR_PACK_AUTHOR,Dein Name,Your name
-EDITOR_ACTIVE,In meiner Lobby verwenden,Use in my lobby
+EDITOR_ACTIVE,In Lobby nutzen,Use in my lobby
 EDITOR_UPLOAD,In den Workshop hochladen,Upload to Workshop
 EDITOR_ROLES,Rollen,Roles
 EDITOR_EXCUSES,Ausreden,Excuses
 EDITOR_GOALS,Geheimziele,Secret goals
 EDITOR_TEXT_DE,Deutscher Text,German text
 EDITOR_TEXT_EN,Englischer Text,English text
-EDITOR_CUES,"Drei Notfall-Stichworte je Sprache, falls dem Gast nichts einfällt","Three emergency cues per language, in case the guest runs dry"
+EDITOR_CUES,"Drei Notfallhilfen pro Sprache, falls dem Gast nichts einfällt","Three prompts per language, in case the guest runs dry"
 EDITOR_STREAM_SAFE,Für gefiltertes Deck,Include in filtered deck
 EDITOR_ADD,Karte hinzufügen,Add card
 EDITOR_REMOVE,Entfernen,Remove
 EDITOR_DEFAULT_TITLE,Mein Kartenpaket,My card pack
 EDITOR_NEW_HINT,Neues Paket angelegt. Gib ihm einen Titel und füge Karten hinzu.,New pack created. Give it a title and add cards.
 EDITOR_NEED_BOTH,Gib den Text auf Deutsch und Englisch ein.,Enter the text in German and English.
-EDITOR_NEED_CUES,Eine Ausrede braucht drei Notfall-Stichworte je Sprache.,An excuse needs three emergency cues per language.
+EDITOR_NEED_CUES,Eine Ausrede braucht drei Notfallhilfen pro Sprache.,Add three prompts per language.
 EDITOR_ERRORS,"Nicht gespeichert, {0} Fehler:","Not saved, {0} errors:"
 EDITOR_SAVED,Gespeichert ({0} Karten).,Saved ({0} cards).
 EDITOR_SAVED_ONE,Gespeichert (1 Karte).,Saved (1 card).
@@ -187,5 +187,5 @@ EDITOR_EMPTY,Noch kein Paket. Leg mit „Neues Paket“ eins an.,No pack yet. Cr
 EDITOR_UPLOADING,Lade in den Workshop hoch …,Uploading to the Workshop …
 EDITOR_UPLOADED,Im Workshop veröffentlicht.,Published to the Workshop.
 EDITOR_UPLOAD_FAILED,Upload fehlgeschlagen: {0},Upload failed: {0}
-WORKSHOP_NEEDS_APPID,Der Workshop kommt mit der eigenen Steam-App-ID.,The Workshop arrives with the game's own Steam App ID.
+WORKSHOP_NEEDS_APPID,Workshop noch nicht verfügbar,Workshop unavailable for now
 WORKSHOP_ACCEPT_LEGAL,Bitte stimme im Steam-Overlay der Workshop-Vereinbarung zu.,Please accept the Workshop agreement in the Steam overlay.
