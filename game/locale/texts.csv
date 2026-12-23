@@ -1,12 +1,12 @@
 keys,de,en
 GAME_TITLE,Kommst hier nicht rein,You Are Not Allowed
-VERDICT_IN,DU KOMMST REIN,YOU'RE IN
+VERDICT_IN,DU KOMMST REIN,YOU’RE IN
 VERDICT_OUT,KOMMST HIER NICHT REIN,NOT TONIGHT
 PLAYER_YOU,Du,You
 HUD_TOP,Runde {0}/{1} · {2} · {3}: {4} · {5},Round {0}/{1} · {2} · {3}: {4} · {5}
 HUD_WARMUP_RULE,Noch keine Hausregel,No house rule yet
 ACT_WARMUP,Warm-up 22:00,Warm-up 10 pm
-ACT_PEAKTIME,Peak-Time 01:00 · Megafon · ×2,Peak time 1 AM · Megaphone · ×2
+ACT_PEAKTIME,Peak-Time 01:00 · Megafon · ×2,Peak time 1 am · Megaphone · ×2
 ACT_AFTERHOUR,Afterhour 04:00,After-hours 4 am
 PHASE_DRAFT,Karten,Cards
 PHASE_LINEUP,Aufstellung,Line-up
@@ -51,12 +51,12 @@ HUD_BET_NONE,Keine Tipps übrig,No bets left
 HUD_ADMIT,Wen lässt du rein? Bis zu {0}.,Who gets in? Up to {0}.
 HUD_BAN_FIRST,"Der Bann geht vor: Weniger nur, wenn alle Übrigen gebannt sind.",The ban comes first: fewer only if everyone else is banned.
 HUD_VERDICT,Urteil fällen,Pass judgment
-HUD_WAIT_VERDICT,Der Türsteher überlegt …,The bouncer is thinking …
+HUD_WAIT_VERDICT,Der Türsteher überlegt …,The bouncer is thinking…
 HUD_GOT_IN,kommen rein.,get in.
 HUD_GOT_IN_ONE,kommt rein.,gets in.
 HUD_NOBODY_IN,Heute kommt keiner rein.,Nobody gets in tonight.
 HUD_GUESS,Welcher Auftrag war’s?,Which order was it?
-HUD_WAIT_GUESS,Die Abgewiesenen raten …,The rejected guests are guessing …
+HUD_WAIT_GUESS,Die Abgewiesenen raten …,The rejected guests are guessing…
 HUD_ORDER_WAS,Der Auftrag war:,The order was:
 HUD_YES,Ja,Yes
 HUD_NO,Nein,No
@@ -95,7 +95,7 @@ LOBBY_INVITE,Freunde einladen,Invite friends
 LOBBY_ADD_BOT,Bot dazu,Add bot
 LOBBY_START,Starten,Start
 LOBBY_TOO_FEW,Mindestens {0} Spieler. Lade Freunde ein oder hol Bots dazu.,At least {0} players. Invite friends or add bots.
-LOBBY_WAITING_HOST,Warte auf den Host …,Waiting for the host …
+LOBBY_WAITING_HOST,Warte auf den Host …,Waiting for the host…
 LOBBY_HOST_STARTS,Der Host startet die Partie.,The host starts the match.
 BROWSER_TITLE,Öffentliche Lobbys,Public lobbies
 BROWSER_ANY_LANGUAGE,Jede Sprache,Any language
@@ -103,7 +103,7 @@ BROWSER_ANY_AGE,Alle Decks,All decks
 BROWSER_VOICE_NOTE,Der Kartenfilter gilt nur für Kartentexte. Der Sprachchat bleibt ungefiltert.,The card filter only covers card text. Voice chat is unfiltered.
 BROWSER_REFRESH,Neu suchen,Refresh
 BROWSER_HOST_PUBLIC,Öffentlich hosten,Host public lobby
-BROWSER_SEARCHING,Suche Lobbys …,Searching lobbies …
+BROWSER_SEARCHING,Suche Lobbys …,Searching lobbies…
 BROWSER_NONE,Keine passende Lobby offen. Mach selbst eine auf.,No matching lobby open. Host one yourself.
 BROWSER_FOUND,{0} Lobbys gefunden,{0} lobbies found
 BROWSER_FOUND_ONE,1 Lobby gefunden,1 lobby found
@@ -114,7 +114,7 @@ LANG_EN,Englisch,English
 AGE_16,Ab 16,16+
 AGE_STREAM_SAFE,Kartenfilter an,Filtered cards
 STEAM_UNAVAILABLE,Steam nicht verfügbar,Steam unavailable
-STEAM_WAIT_INVITE,Warte auf eine Einladung im Steam-Overlay …,Waiting for an invite in the Steam overlay …
+STEAM_WAIT_INVITE,Warte auf eine Einladung im Steam-Overlay …,Waiting for an invite in the Steam overlay…
 VOICE_NO_STEAM,Kein Steam: Der Echo-Test braucht den laufenden Steam-Client.,No Steam: the echo test needs the Steam client running.
 VOICE_ECHO,Mikrotest: Setz Kopfhörer auf und sprich ins Mikro. Du hörst dich selbst.,"Mic test. Put on headphones, then speak. You’ll hear yourself."
 VOICE_ECHO_MEGAPHONE,"Echo-Test mit Megafon: Sprich ins Mikro. Kopfhörer auf!","Echo test with megaphone: speak into the mic. Wear headphones!"
@@ -125,7 +125,7 @@ VOICE_PTT_LIVE,Mikro an,Mic on
 CLUB_WORDS,{0}/{1} Wörter,{0}/{1} words
 CLUB_SNITCHED,Gepetzt!,Snitched!
 TIMELINE_STATE,Runde {0}/{1} · {2},Round {0}/{1} · {2}
-TIMELINE_VERDICT,Urteil von {0},{0}'s verdict
+TIMELINE_VERDICT,Urteil von {0},{0}’s verdict
 TIMELINE_REVEAL,Auftrag enthüllt,Order revealed
 TIMELINE_CARD,{0} zündet eine Karte,{0} plays a card
 TIMELINE_SNITCH,{0} wurde verpetzt,Someone snitched on {0}
@@ -157,7 +157,7 @@ UNLOCK_ROPE_GOLD,Goldene Kordel,Golden rope
 UNLOCK_ROPE_NEON,Neon-Kordel,Neon rope
 UNLOCK_ROPE_VELVET,Samtkordel,Velvet rope
 UNLOCK_CLUB_WEDDING,Club „Hochzeitsfeier“,Club “Wedding Reception”
-UNLOCK_CLUB_KIDS_PARTY,Club „Kindergeburtstag“,Club “Kid's Birthday Party”
+UNLOCK_CLUB_KIDS_PARTY,Club „Kindergeburtstag“,Club “Kid’s Birthday Party”
 UNLOCK_CLUB_SUPERHERO_BAR,Club „Superheldenbar“,Club “Superhero Bar”
 EDITOR_TITLE,Deck-Editor,Deck editor
 EDITOR_NEW,Neues Paket,New pack
@@ -184,7 +184,7 @@ EDITOR_ERRORS,"Nicht gespeichert, {0} Fehler:","Not saved, {0} errors:"
 EDITOR_SAVED,Gespeichert ({0} Karten).,Saved ({0} cards).
 EDITOR_SAVED_ONE,Gespeichert (1 Karte).,Saved (1 card).
 EDITOR_EMPTY,Noch kein Paket. Leg mit „Neues Paket“ eins an.,No pack yet. Create one with “New pack”.
-EDITOR_UPLOADING,Lade in den Workshop hoch …,Uploading to the Workshop …
+EDITOR_UPLOADING,Lade in den Workshop hoch …,Uploading to the Workshop…
 EDITOR_UPLOADED,Im Workshop veröffentlicht.,Published to the Workshop.
 EDITOR_UPLOAD_FAILED,Upload fehlgeschlagen: {0},Upload failed: {0}
 WORKSHOP_NEEDS_APPID,Workshop noch nicht verfügbar,Workshop unavailable for now
