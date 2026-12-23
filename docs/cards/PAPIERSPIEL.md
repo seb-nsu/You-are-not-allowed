@@ -135,9 +135,9 @@ vor dir; wer vorne steht, hat keinen.
    abgewiesenen Gäste Beschwerde einlegen. Zählt vorher, wie viele noch eine Beschwerde-Karte haben. Dann stimmen sie
    gleichzeitig ab; wer Ja stimmt, gibt seine Karte ab, auch wenn die Beschwerde scheitert. Stimmt mehr als die Hälfte
    der Gezählten dafür, ist der Türsteher gefeuert.
-4. **Wetten.** Vergleicht eure Tipps mit dem Urteil. Jeder Name, der drin ist, bringt einen Punkt.
+4. **Kommt-rein-Tipps.** Vergleicht eure Tipps mit dem Urteil. Jeder Name, der drin ist, bringt einen Punkt.
 5. **Geheimziele.** Jeder Gast deckt sein Geheimziel auf. Alle anderen stimmen ab; bei mehr als der Hälfte hat er
-   es geschafft. Ziele über Wetten prüft ihr mit den Spielerblättern.
+   es geschafft. Ziele über Tipps prüft ihr mit den Spielerblättern.
 6. **Publikumsliebling.** Auf drei zeigt jeder Gast auf einen anderen Gast. Der Türsteher stimmt nicht mit. Wer die
    meisten Stimmen hat, ist Publikumsliebling. Bei Gleichstand sind es alle mit den meisten Stimmen.
 7. **Punkte eintragen.** Ist der Türsteher gefeuert, bekommt er 0 für diese Runde. Sonst zählt jeder seine Punkte

@@ -154,7 +154,7 @@ def club(c: dict) -> Karte:
     if c["id"] == "club.zoo_after_hours":
         hinweis.append("Gäste ziehen vom Tierstapel.")
     if c.get("codewords"):
-        hinweis.append("Mit Codewort-Karten spielen. Der Türsteher bestätigt das Wort stumm.")
+        hinweis.append("Mit Codewort-Karten spielen. Der Türsteher sagt erst beim Urteil, ob das Wort fiel.")
     return Karte("clubs", titel=t(c, "name"), text=t(c, "rule"), hinweis=" ".join(hinweis),
                  marken=["Start-Club"] if c["id"] in START_CLUBS else ["Erweiterung"], fuss=nummer("clubs", c), id=c["id"])
 
@@ -182,7 +182,7 @@ def material() -> list[Karte]:
                             "seinem Plädoyer sagt, ist drin, egal von wem er es hat. Ob es fiel, zeigt das Urteil."))
     for _ in range(8):
         karten.append(Karte(m, titel="Beschwerde", text="Einmal pro Partie. Stimmst du bei einer "
-                            "Gästelisten-Beschwerde mit Ja, gibst du diese Karte ab, auch wenn sie scheitert."))
+                            "Beschwerde mit Ja, gibst du diese Karte ab, auch wenn sie scheitert."))
     for _ in range(2):
         karten.append(Karte(m, titel="Ablauf einer Runde", zeilen=ABLAUF))
         karten.append(Karte(m, titel="Punkte", zeilen=PUNKTE))
@@ -192,7 +192,7 @@ def material() -> list[Karte]:
 # Spielhilfe: steht auf den Karten und auf jedem Spielerblatt.
 ABLAUF = ["1. Club aufdecken (nicht in Runde 1), Karten ziehen", "2. Schlange ab links vom Türsteher",
           "3. Plädoyers, dabei Kommt-rein-Tipps notieren", "4. Urteil: bis zu 1 Gast (3 bis 4), sonst 2; Bann geht vor",
-          "5. Türsteher notiert seine Nummer, Gäste raten, Auftrag prüfen, Beschwerde, Wetten, Geheimziele, "
+          "5. Türsteher notiert seine Nummer, Gäste raten, Auftrag prüfen, Beschwerde, Tipps, Geheimziele, "
           "Liebling, Punkte"]
 PUNKTE = ["Rein +3 · Geheimziel +2", "Auftrag erraten +1 · Tipp +1 je Treffer", "Publikumsliebling +1",
           "Türsteher hält Auftrag +2, höchstens die Hälfte errät ihn +1", "Bestechung +1 · Gefeuert 0",
