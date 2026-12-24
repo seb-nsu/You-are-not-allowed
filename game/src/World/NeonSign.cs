@@ -35,7 +35,7 @@ public partial class NeonSign : Node3D
         AddChild(_parts);
         Text = new Label3D
         {
-            Name = "Text", FontSize = 96, OutlineSize = 18, Shaded = false, Position = new Vector3(0, 0, 0.09f),
+            Name = "Text", Font = UI.Ui.Title, FontSize = 104, OutlineSize = 18, Shaded = false, Position = new Vector3(0, 0, 0.09f),
             HorizontalAlignment = HorizontalAlignment.Left,
         };
         AddChild(Text);

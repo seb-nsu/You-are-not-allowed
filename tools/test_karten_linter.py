@@ -112,6 +112,15 @@ class KartenLinterTest(unittest.TestCase):
         b, _ = karten_linter.linte(self.data)
         self.assertFalse(any("Körper" in f for f in b.fehler + b.warnungen))
 
+    def test_figur_mit_unbekannter_frisur_ist_fehler(self) -> None:
+        self.aendere("props/figures.json", lambda d: d["figures"]["role.tired_vampire"].update(hair="gibt_es_nicht"))
+        self.assertTrue(any("gibt_es_nicht" in f for f in self.fehler()))
+
+    def test_rolle_ohne_aussehen_ist_warnung(self) -> None:
+        self.aendere("props/figures.json", lambda d: d["figures"].pop("role.tired_vampire"))
+        self.assertEqual([], self.fehler())
+        self.assertTrue(any("figures.json" in w and "tired_vampire" in w for w in self.warnungen()))
+
     def test_zu_wenige_karten_fuer_8_spieler(self) -> None:
         self.aendere("decks/secret_goals.json", lambda d: d.update(cards=d["cards"][:5]))
         self.assertTrue(any("8 Spielern" in f for f in self.fehler()))

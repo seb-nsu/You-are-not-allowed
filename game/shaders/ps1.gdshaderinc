@@ -7,6 +7,8 @@ uniform vec4 albedo : source_color = vec4(1.0);
 uniform bool use_vertex_color = false;
 uniform sampler2D albedo_texture : source_color, filter_nearest, repeat_enable, hint_default_white;
 uniform vec2 uv_scale = vec2(1.0);
+/// Affine Texturen verzerren große Flächen (Hauswand, Gehweg) zu stark; die Kulisse schaltet sie ab.
+uniform bool affine = true;
 /// Rastergröße fürs Einrasten (halbe interne Auflösung 960 × 540 wackelt sichtbar, aber nicht unruhig).
 uniform vec2 snap_grid = vec2(480.0, 270.0);
 
@@ -33,7 +35,7 @@ void vertex() {
 }
 
 vec4 ps1_color(vec2 uv_fallback, vec2 fragcoord) {
-	vec2 uv = ps1_jitter > 0.5 ? affine_uv.xy / affine_uv.z : uv_fallback * uv_scale;
+	vec2 uv = (affine && ps1_jitter > 0.5) ? affine_uv.xy / affine_uv.z : uv_fallback * uv_scale;
 	vec4 c = albedo * texture(albedo_texture, uv);
 	if (use_vertex_color) c *= vcol;
 	// Dither-Transparenz statt Blending (keine Sortierprobleme, typischer PS1-Look).

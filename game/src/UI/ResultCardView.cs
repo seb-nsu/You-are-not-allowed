@@ -8,17 +8,12 @@ namespace KommstHierNichtRein.UI;
 
 /// <summary>
 /// Ergebniskarte am Partie-Ende (5.6, Konzept 10): Spitzname, Name, Rolle und beste Ausrede, Punkte und Platz.
-/// Greybox in Palettenfarben. <see cref="SaveAsync"/> rendert sie in einer eigenen <see cref="SubViewport"/> als PNG
+/// Heller Ausweis mit dem Porträt der Rolle. <see cref="SaveAsync"/> rendert sie in einer eigenen <see cref="SubViewport"/> als PNG
 /// (1080 × 1080, teilbar), unabhängig vom aktuellen Bildschirm.
 /// </summary>
 public partial class ResultCardView : PanelContainer
 {
     public static readonly Vector2I ImageSize = new(1080, 1080);
-    private static readonly Color Paper = Color.FromHtml("1c1b24");
-    private static readonly Color Ink = Color.FromHtml("f6f2ea");
-    private static readonly Color Accent = Color.FromHtml("ff2e88");
-    private static readonly Color Gold = Color.FromHtml("f4d21c");
-
     private readonly ResultCard _card;
     private readonly CardTexts _texts;
     private readonly float _scale;
@@ -34,30 +29,44 @@ public partial class ResultCardView : PanelContainer
 
     public override void _Ready()
     {
-        var style = new StyleBoxFlat { BgColor = Paper, BorderColor = Accent };
-        style.SetBorderWidthAll((int)(6 * _scale));
-        style.SetCornerRadiusAll((int)(12 * _scale));
-        style.SetContentMarginAll(24 * _scale);
+        var style = Ui.Box(Ui.Paper, (int)(12 * _scale), 0, Ui.Pink, (int)(5 * _scale));
         AddThemeStyleboxOverride("panel", style);
         CustomMinimumSize = new Vector2(420, 0) * _scale;
 
-        var box = new VBoxContainer();
-        box.AddThemeConstantOverride("separation", (int)(10 * _scale));
+        var band = Ui.Box(Ui.Pink, 0, 7 * _scale);
+        var photo = new TextureRect
+        {
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            TextureFilter = TextureFilterEnum.LinearWithMipmaps, CustomMinimumSize = new Vector2(0, 150) * _scale, Visible = false,
+        };
+        var box = Ui.Column((int)(6 * _scale), Ui.Panel(band, Line(Tr("RESULT_TITLE").ToUpperInvariant(), 17, Ui.Night, Ui.Title)), photo,
+            Line(Tr(_card.NicknameKey), 38, Ui.Pink.Darkened(0.12f), Ui.Title), Line(_card.PlayerName, 24, Ui.Night, Ui.Title));
         AddChild(box);
-        box.AddChild(Line(Tr("RESULT_TITLE").ToUpperInvariant(), 16, Accent));
-        box.AddChild(Line(Tr(_card.NicknameKey), 34, Gold));
-        box.AddChild(Line(_card.PlayerName, 24, Ink));
-        if (_card.RoleId is { } role) box.AddChild(Line(string.Format(Tr("RESULT_ROLE"), _texts.Role(role)), 18, Ink));
-        if (_card.ExcuseId is { } excuse) box.AddChild(Line(string.Format(Tr("RESULT_EXCUSE"), _texts.Excuse(excuse)), 18, Ink));
-        box.AddChild(Line(string.Format(Tr(_card.Score == 1 ? "RESULT_SCORE_ONE" : "RESULT_SCORE"), _card.Score, _card.Rank, _card.Admitted, _card.Appearances), 16, Ink));
-        box.AddChild(Line(Tr("GAME_TITLE"), 14, Accent));
+        if (_card.RoleId is { } role)
+        {
+            box.AddChild(Line(string.Format(Tr("RESULT_ROLE"), _texts.Role(role)), 17, Ui.Ink, Ui.Bold));
+            if (IsInsideTree())
+                Avatars.RolePortrait.Request(this, _texts.Card<Core.Cards.RoleCard>(role), texture =>
+                {
+                    if (!IsInstanceValid(photo)) return;
+                    photo.Texture = texture;
+                    photo.Visible = true;
+                });
+        }
+        if (_card.ExcuseId is { } excuse) box.AddChild(Line(string.Format(Tr("RESULT_EXCUSE"), _texts.Excuse(excuse)), 17, Ui.Ink, Ui.Body));
+        var score = Ui.Box(Ui.Night, 0, 8 * _scale);
+        box.AddChild(Ui.Panel(score, Line(string.Format(Tr(_card.Score == 1 ? "RESULT_SCORE_ONE" : "RESULT_SCORE"), _card.Score, _card.Rank, _card.Admitted, _card.Appearances), 17, Ui.Gold, Ui.Title)));
+        var title = Line(Tr("GAME_TITLE").ToUpper(), 14, Ui.Ink, Ui.Title);
+        title.CustomMinimumSize = new Vector2(0, 26 * _scale);
+        box.AddChild(title);
     }
 
-    private Label Line(string text, int size, Color color)
+    private Label Line(string text, int size, Color color, Font font)
     {
         var label = new Label { Text = text, AutowrapMode = TextServer.AutowrapMode.WordSmart, HorizontalAlignment = HorizontalAlignment.Center };
         label.AddThemeFontSizeOverride("font_size", (int)(size * _scale));
         label.AddThemeColorOverride("font_color", color);
+        label.AddThemeFontOverride("font", font);
         return label;
     }
 
@@ -80,7 +89,8 @@ public partial class ResultCardView : PanelContainer
         host.AddChild(viewport);
         try
         {
-            // Zwei Frames: einer fürs Layout, einer fürs Zeichnen
+            // Ein paar Frames für Porträt und Layout, dann zeichnen
+            for (int i = 0; i < 6; i++) await host.ToSignal(host.GetTree(), SceneTree.SignalName.ProcessFrame);
             await host.ToSignal(host.GetTree(), SceneTree.SignalName.ProcessFrame);
             view.Position = (new Vector2(ImageSize.X, ImageSize.Y) - view.Size) / 2;
             await host.ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);

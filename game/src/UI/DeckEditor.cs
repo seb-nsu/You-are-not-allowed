@@ -9,7 +9,7 @@ using KommstHierNichtRein.Settings;
 namespace KommstHierNichtRein.UI;
 
 /// <summary>
-/// In-Game-Deck-Editor (Umsetzungsplan 5.3), Greybox: eigene Pakete mit Rollen, Ausreden (samt drei Notfall-Stichworten
+/// In-Game-Deck-Editor (Umsetzungsplan 5.3): eigene Pakete mit Rollen, Ausreden (samt drei Notfall-Stichworten
 /// je Sprache) und Geheimzielen anlegen, prüfen, speichern und für die Lobby aktivieren. Der Upload in den Steam Workshop
 /// ist da, bleibt aber aus, bis das Spiel eine eigene App-ID hat. Start mit <c>--deck-editor</c>.
 /// Knöpfe und Felder tragen in den Metadaten <c>action</c> einen Namen (wie im <see cref="MatchHud"/>).
@@ -46,25 +46,31 @@ public partial class DeckEditor : CanvasLayer
 
     public override void _Ready()
     {
-        var panel = new PanelContainer { Position = new Vector2(24, 24), CustomMinimumSize = new Vector2(900, 640) };
+        var panel = new PanelContainer { Theme = Ui.Theme };
+        panel.AddThemeStyleboxOverride("panel", Ui.PanelBox(Ui.Pink, 20));
+        panel.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        panel.OffsetLeft = panel.OffsetTop = 28;
+        panel.OffsetRight = panel.OffsetBottom = -28;
         AddChild(panel);
         var scroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         panel.AddChild(scroll);
-        var box = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        var box = Ui.Column(10);
+        box.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         scroll.AddChild(box);
-        box.AddChild(Text(Tr("EDITOR_TITLE"), 24));
+        box.AddChild(Ui.Row(8, Ui.Heading(Tr("EDITOR_TITLE").ToUpper(), 36, Ui.Pink, wrap: false), Ui.Spacer(),
+            Button("to_menu", Tr("MENU_BACK"), () => Boot.Game.Current?.ToMenu(), Ui.Look.Quiet)));
 
-        var top = new HBoxContainer();
+        var top = Ui.Row(8);
         box.AddChild(top);
         _packs = new OptionButton { CustomMinimumSize = new Vector2(260, 0) };
         _packs.SetMeta("action", "pack_select");
         _packs.ItemSelected += i => Open(WorkshopStore.All().ElementAtOrDefault((int)i));
         top.AddChild(_packs);
         top.AddChild(Button("pack_new", Tr("EDITOR_NEW"), New));
-        top.AddChild(Button("pack_save", Tr("EDITOR_SAVE"), () => Save()));
-        top.AddChild(Button("pack_delete", Tr("EDITOR_DELETE"), Delete));
+        top.AddChild(Button("pack_save", Tr("EDITOR_SAVE"), () => Save(), Ui.Look.Primary));
+        top.AddChild(Button("pack_delete", Tr("EDITOR_DELETE"), Delete, Ui.Look.Danger));
 
-        var meta = new HBoxContainer();
+        var meta = Ui.Row(8);
         box.AddChild(meta);
         _title = Field("pack_title", Tr("EDITOR_PACK_TITLE"), PackDraft.MaxTitle);
         _author = Field("pack_author", Tr("EDITOR_PACK_AUTHOR"), PackDraft.MaxAuthor);
@@ -91,12 +97,12 @@ public partial class DeckEditor : CanvasLayer
         _en = Field("card_en", Tr("EDITOR_TEXT_EN"), PackDraft.MaxGoal);
         box.AddChild(_de);
         box.AddChild(_en);
-        _cueBox = new VBoxContainer();
+        _cueBox = Ui.Column(6);
         box.AddChild(_cueBox);
         _cueBox.AddChild(Text(Tr("EDITOR_CUES"), 14));
         for (int i = 0; i < ExcuseCard.EmergencyCount; i++)
         {
-            var row = new HBoxContainer();
+            var row = Ui.Row(8);
             var de = Field($"cue_de_{i}", $"{i + 1}. DE", PackDraft.MaxEmergency);
             var en = Field($"cue_en_{i}", $"{i + 1}. EN", PackDraft.MaxEmergency);
             _cuesDe.Add(de);
@@ -108,23 +114,25 @@ public partial class DeckEditor : CanvasLayer
         _tagBox = new HFlowContainer();
         foreach (var tag in _roleTags.OrderBy(t => t))
         {
-            var check = new CheckBox { Text = tag };
+            var check = new CheckBox { Text = Tr("TAG_" + tag.ToUpperInvariant()), Icon = Ui.IconTexture("tag_" + tag), TextureFilter = CanvasItem.TextureFilterEnum.LinearWithMipmaps };
+            check.AddThemeConstantOverride("icon_max_width", 18);
+            check.SetMeta("tag", tag);
             check.SetMeta("action", "tag_" + tag);
             _tagBox.AddChild(check);
         }
         box.AddChild(_tagBox);
-        var add = new HBoxContainer();
+        var add = Ui.Row(12);
         _streamSafe = new CheckBox { Text = Tr("EDITOR_STREAM_SAFE"), ButtonPressed = true };
         _streamSafe.SetMeta("action", "card_stream_safe");
         add.AddChild(_streamSafe);
-        add.AddChild(Button("card_add", Tr("EDITOR_ADD"), Add));
+        add.AddChild(Button("card_add", Tr("EDITOR_ADD"), Add, Ui.Look.Primary));
         box.AddChild(add);
 
         _status = Text("", 14);
-        _status.Modulate = new Color(1f, 0.8f, 0.5f);
+        _status.Modulate = Ui.Gold;
         box.AddChild(_status);
         box.AddChild(new HSeparator());
-        _cards = new VBoxContainer();
+        _cards = Ui.Column(6);
         box.AddChild(_cards);
 
         RefreshPacks();
@@ -164,7 +172,7 @@ public partial class DeckEditor : CanvasLayer
         switch (_kind)
         {
             case Kind.Role:
-                var tags = _tagBox.GetChildren().OfType<CheckBox>().Where(c => c.ButtonPressed).Select(c => c.Text).ToList();
+                var tags = _tagBox.GetChildren().OfType<CheckBox>().Where(c => c.ButtonPressed).Select(c => c.GetMeta("tag").AsString()).ToList();
                 _pack!.AddRole(de, en, tags, _streamSafe.ButtonPressed);
                 break;
             case Kind.Excuse:
@@ -224,28 +232,30 @@ public partial class DeckEditor : CanvasLayer
 
     private void Render()
     {
-        foreach (var c in _cards.GetChildren()) c.QueueFree();
+        Ui.Clear(_cards);
         _title.Text = _pack?.Title ?? "";
         _author.Text = _pack?.Author ?? "";
         _active.SetPressedNoSignal(_pack is not null && WorkshopStore.Active().Contains(_pack.Id));
         if (_pack is null) { _cards.AddChild(Text(Tr("EDITOR_EMPTY"), 15)); return; }
-        Section(Tr("EDITOR_ROLES"), _pack.Roles.Select(r => (r.Id, r.Text, r.StreamSafe, string.Join(", ", r.Tags))));
-        Section(Tr("EDITOR_EXCUSES"), _pack.Excuses.Select(e => (e.Id, e.Text, e.StreamSafe, string.Join(" / ", e.Emergency.De))));
-        Section(Tr("EDITOR_GOALS"), _pack.SecretGoals.Select(g => (g.Id, g.Text, g.StreamSafe, "")));
+        Section(Tr("EDITOR_ROLES"), _pack.Roles.Select(r => (r.Id, r.Text, r.StreamSafe, string.Join(", ", r.Tags.Select(t => Tr("TAG_" + t.ToUpperInvariant()))))), "kind_role", CardView.RoleColor);
+        Section(Tr("EDITOR_EXCUSES"), _pack.Excuses.Select(e => (e.Id, e.Text, e.StreamSafe, string.Join(" / ", e.Emergency.De))), "kind_excuse", CardView.ExcuseColor);
+        Section(Tr("EDITOR_GOALS"), _pack.SecretGoals.Select(g => (g.Id, g.Text, g.StreamSafe, "")), "kind_goal", CardView.GoalColor);
     }
 
-    private void Section(string title, IEnumerable<(string Id, DraftText Text, bool Safe, string Extra)> cards)
+    private void Section(string title, IEnumerable<(string Id, DraftText Text, bool Safe, string Extra)> cards, string icon, Color color)
     {
         var list = cards.ToList();
-        _cards.AddChild(Text($"{title} ({list.Count})", 17));
+        _cards.AddChild(Ui.Row(8, Ui.Icon(icon, 22, color), Ui.Heading($"{title} ({list.Count})", 20, wrap: false)));
         foreach (var (id, text, safe, extra) in list)
         {
-            var row = new HBoxContainer();
-            var label = Text($"{text.De} · {text.En}{(extra.Length > 0 ? " · " + extra : "")}{(safe ? "" : " · 16+")}", 14);
-            label.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-            row.AddChild(label);
-            row.AddChild(Button("remove_" + id, Tr("EDITOR_REMOVE"), () => { _pack!.Remove(id); Render(); }));
-            _cards.AddChild(row);
+            var words = Ui.Column(0, Ui.Text($"{text.De} · {text.En}", 16, Ui.Paper, Ui.Bold));
+            string note = string.Join(" · ", new[] { extra, safe ? "" : "16+" }.Where(x => x.Length > 0));
+            if (note.Length > 0) words.AddChild(Ui.Text(note, 14, Ui.Muted));
+            words.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+            var line = Ui.Box(new Color(Ui.Paper, 0.07f), 6, 8, color);
+            line.BorderWidthLeft = 5;
+            line.ContentMarginLeft = 14;
+            _cards.AddChild(Ui.Panel(line, Ui.Row(10, words, Button("remove_" + id, Tr("EDITOR_REMOVE"), () => { _pack!.Remove(id); Render(); }, Ui.Look.Quiet))));
         }
     }
 
@@ -256,18 +266,8 @@ public partial class DeckEditor : CanvasLayer
         return field;
     }
 
-    private static Label Text(string text, int size)
-    {
-        var label = new Label { Text = text, AutowrapMode = TextServer.AutowrapMode.WordSmart };
-        label.AddThemeFontSizeOverride("font_size", size);
-        return label;
-    }
+    private static Label Text(string text, int size) => Ui.Text(text, size, Ui.Muted);
 
-    private static Button Button(string action, string text, Action pressed)
-    {
-        var b = new Button { Text = text };
-        b.SetMeta("action", action);
-        b.Pressed += pressed;
-        return b;
-    }
+    private static Button Button(string action, string text, Action pressed, Ui.Look look = Ui.Look.Normal, string? icon = null, int size = 16) =>
+        Ui.Button(action, text, pressed, look, icon, size);
 }

@@ -945,6 +945,1041 @@
         "de": "Yeti",
         "en": "Yeti"
       }
+    },
+    {
+      "id": "short",
+      "kind": "hair",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Kurzhaar",
+        "en": "Short hair"
+      }
+    },
+    {
+      "id": "buzz",
+      "kind": "hair",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Stoppelschnitt",
+        "en": "Buzz cut"
+      }
+    },
+    {
+      "id": "side_part",
+      "kind": "hair",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Seitenscheitel",
+        "en": "Side parting"
+      }
+    },
+    {
+      "id": "slick",
+      "kind": "hair",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Gelfrisur",
+        "en": "Slicked back"
+      }
+    },
+    {
+      "id": "curly",
+      "kind": "hair",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Locken",
+        "en": "Curls"
+      }
+    },
+    {
+      "id": "afro",
+      "kind": "hair",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Afro",
+        "en": "Afro"
+      }
+    },
+    {
+      "id": "long",
+      "kind": "hair",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Lange Haare",
+        "en": "Long hair"
+      }
+    },
+    {
+      "id": "bob",
+      "kind": "hair",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Bob",
+        "en": "Bob"
+      }
+    },
+    {
+      "id": "ponytail",
+      "kind": "hair",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Pferdeschwanz",
+        "en": "Ponytail"
+      }
+    },
+    {
+      "id": "bun",
+      "kind": "hair",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Dutt",
+        "en": "Bun"
+      }
+    },
+    {
+      "id": "pigtails",
+      "kind": "hair",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Zöpfe",
+        "en": "Pigtails"
+      }
+    },
+    {
+      "id": "mohawk",
+      "kind": "hair",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Irokese",
+        "en": "Mohawk"
+      }
+    },
+    {
+      "id": "fringe",
+      "kind": "hair",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Haarkranz",
+        "en": "Fringe of hair"
+      }
+    },
+    {
+      "id": "spiky",
+      "kind": "hair",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Igelfrisur",
+        "en": "Spiky hair"
+      }
+    },
+    {
+      "id": "wild",
+      "kind": "hair",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Zauselhaar",
+        "en": "Wild hair"
+      }
+    },
+    {
+      "id": "topknot",
+      "kind": "hair",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Haarknoten",
+        "en": "Topknot"
+      }
+    },
+    {
+      "id": "beehive",
+      "kind": "hair",
+      "slot": "hat_socket",
+      "name": {
+        "de": "Turmfrisur",
+        "en": "Beehive"
+      }
+    },
+    {
+      "id": "full",
+      "kind": "beard",
+      "slot": "glasses_socket",
+      "name": {
+        "de": "Vollbart",
+        "en": "Full beard"
+      }
+    },
+    {
+      "id": "moustache",
+      "kind": "beard",
+      "slot": "glasses_socket",
+      "name": {
+        "de": "Schnurrbart",
+        "en": "Moustache"
+      }
+    },
+    {
+      "id": "goatee",
+      "kind": "beard",
+      "slot": "glasses_socket",
+      "name": {
+        "de": "Kinnbart",
+        "en": "Goatee"
+      }
+    },
+    {
+      "id": "long",
+      "kind": "beard",
+      "slot": "glasses_socket",
+      "name": {
+        "de": "Rauschebart",
+        "en": "Long beard"
+      }
+    },
+    {
+      "id": "fangs",
+      "kind": "beard",
+      "slot": "glasses_socket",
+      "name": {
+        "de": "Vampirzähne",
+        "en": "Fangs"
+      }
+    },
+    {
+      "id": "braces",
+      "kind": "beard",
+      "slot": "glasses_socket",
+      "name": {
+        "de": "Zahnspange",
+        "en": "Braces"
+      }
+    },
+    {
+      "id": "face_paint",
+      "kind": "beard",
+      "slot": "glasses_socket",
+      "name": {
+        "de": "Pantomimen-Schminke",
+        "en": "Mime make-up"
+      }
+    },
+    {
+      "id": "clown_nose",
+      "kind": "beard",
+      "slot": "glasses_socket",
+      "name": {
+        "de": "Clownsnase",
+        "en": "Clown nose"
+      }
+    },
+    {
+      "id": "scratches",
+      "kind": "beard",
+      "slot": "glasses_socket",
+      "name": {
+        "de": "Blaues Auge",
+        "en": "Black eye"
+      }
+    },
+    {
+      "id": "lipstick",
+      "kind": "beard",
+      "slot": "glasses_socket",
+      "name": {
+        "de": "Lippenstift",
+        "en": "Lipstick"
+      }
+    },
+    {
+      "id": "sunburn",
+      "kind": "beard",
+      "slot": "glasses_socket",
+      "name": {
+        "de": "Sonnenbrand",
+        "en": "Sunburn"
+      }
+    },
+    {
+      "id": "suit",
+      "kind": "outfit",
+      "slot": "body",
+      "name": {
+        "de": "Anzug",
+        "en": "Suit"
+      }
+    },
+    {
+      "id": "tuxedo",
+      "kind": "outfit",
+      "slot": "body",
+      "name": {
+        "de": "Smoking",
+        "en": "Tuxedo"
+      }
+    },
+    {
+      "id": "dress",
+      "kind": "outfit",
+      "slot": "body",
+      "name": {
+        "de": "Kleid",
+        "en": "Dress"
+      }
+    },
+    {
+      "id": "gown",
+      "kind": "outfit",
+      "slot": "body",
+      "name": {
+        "de": "Ballkleid",
+        "en": "Ball gown"
+      }
+    },
+    {
+      "id": "wedding",
+      "kind": "outfit",
+      "slot": "body",
+      "name": {
+        "de": "Brautkleid",
+        "en": "Wedding dress"
+      }
+    },
+    {
+      "id": "apron",
+      "kind": "outfit",
+      "slot": "body",
+      "name": {
+        "de": "Schürze",
+        "en": "Apron"
+      }
+    },
+    {
+      "id": "dirndl",
+      "kind": "outfit",
+      "slot": "body",
+      "name": {
+        "de": "Dirndl",
+        "en": "Dirndl"
+      }
+    },
+    {
+      "id": "lab_coat",
+      "kind": "outfit",
+      "slot": "body",
+      "name": {
+        "de": "Kittel",
+        "en": "Lab coat"
+      }
+    },
+    {
+      "id": "scrubs",
+      "kind": "outfit",
+      "slot": "body",
+      "name": {
+        "de": "Klinikkleidung",
+        "en": "Scrubs"
+      }
+    },
+    {
+      "id": "uniform",
+      "kind": "outfit",
+      "slot": "body",
+      "name": {
+        "de": "Uniform",
+        "en": "Uniform"
+      }
+    },
+    {
+      "id": "hivis",
+      "kind": "outfit",
+      "slot": "body",
+      "name": {
+        "de": "Warnweste",
+        "en": "High-vis vest"
+      }
+    },
+    {
+      "id": "firefighter",
+      "kind": "outfit",
+      "slot": "body",
+      "name": {
+        "de": "Feuerwehrjacke",
+        "en": "Turnout coat"
+      }
+    },
+    {
+      "id": "overalls",
+      "kind": "outfit",
+      "slot": "body",
+      "name": {
+        "de": "Latzhose",
+        "en": "Dungarees"
+      }
+    },
+    {
+      "id": "sport",
+      "kind": "outfit",
+      "slot": "body",
+      "name": {
+        "de": "Trikot",
+        "en": "Sports kit"
+      }
+    },
+    {
+      "id": "swim",
+      "kind": "outfit",
+      "slot": "body",
+      "name": {
+        "de": "Badesachen",
+        "en": "Swimwear"
+      }
+    },
+    {
+      "id": "stripes",
+      "kind": "outfit",
+      "slot": "body",
+      "name": {
+        "de": "Ringelshirt",
+        "en": "Striped shirt"
+      }
+    },
+    {
+      "id": "robe",
+      "kind": "outfit",
+      "slot": "body",
+      "name": {
+        "de": "Zauberrobe",
+        "en": "Wizard robe"
+      }
+    },
+    {
+      "id": "vampire",
+      "kind": "outfit",
+      "slot": "body",
+      "name": {
+        "de": "Vampirweste",
+        "en": "Vampire waistcoat"
+      }
+    },
+    {
+      "id": "angel",
+      "kind": "outfit",
+      "slot": "body",
+      "name": {
+        "de": "Engelsflügel",
+        "en": "Angel wings"
+      }
+    },
+    {
+      "id": "devil",
+      "kind": "outfit",
+      "slot": "body",
+      "name": {
+        "de": "Teufelsschwanz",
+        "en": "Devil tail"
+      }
+    },
+    {
+      "id": "toga",
+      "kind": "outfit",
+      "slot": "body",
+      "name": {
+        "de": "Toga",
+        "en": "Toga"
+      }
+    },
+    {
+      "id": "armor",
+      "kind": "outfit",
+      "slot": "body",
+      "name": {
+        "de": "Rüstung",
+        "en": "Armour"
+      }
+    },
+    {
+      "id": "gladiator",
+      "kind": "outfit",
+      "slot": "body",
+      "name": {
+        "de": "Gladiatorenrock",
+        "en": "Gladiator kit"
+      }
+    },
+    {
+      "id": "leather",
+      "kind": "outfit",
+      "slot": "body",
+      "name": {
+        "de": "Lederjacke",
+        "en": "Leather jacket"
+      }
+    },
+    {
+      "id": "hoodie",
+      "kind": "outfit",
+      "slot": "body",
+      "name": {
+        "de": "Kapuzenpulli",
+        "en": "Hoodie"
+      }
+    },
+    {
+      "id": "cardigan",
+      "kind": "outfit",
+      "slot": "body",
+      "name": {
+        "de": "Strickjacke",
+        "en": "Cardigan"
+      }
+    },
+    {
+      "id": "sweater_vest",
+      "kind": "outfit",
+      "slot": "body",
+      "name": {
+        "de": "Pullunder",
+        "en": "Sweater vest"
+      }
+    },
+    {
+      "id": "pajama",
+      "kind": "outfit",
+      "slot": "body",
+      "name": {
+        "de": "Schlafanzug",
+        "en": "Pyjamas"
+      }
+    },
+    {
+      "id": "hero",
+      "kind": "outfit",
+      "slot": "body",
+      "name": {
+        "de": "Heldenkostüm",
+        "en": "Hero suit"
+      }
+    },
+    {
+      "id": "fur",
+      "kind": "outfit",
+      "slot": "body",
+      "name": {
+        "de": "Fellgewand",
+        "en": "Fur pelt"
+      }
+    },
+    {
+      "id": "gi",
+      "kind": "outfit",
+      "slot": "body",
+      "name": {
+        "de": "Yoga-Kleidung",
+        "en": "Yoga wear"
+      }
+    },
+    {
+      "id": "santa",
+      "kind": "outfit",
+      "slot": "body",
+      "name": {
+        "de": "Weihnachtsmantel",
+        "en": "Santa coat"
+      }
+    },
+    {
+      "id": "hawaii",
+      "kind": "outfit",
+      "slot": "body",
+      "name": {
+        "de": "Hawaiihemd",
+        "en": "Hawaiian shirt"
+      }
+    },
+    {
+      "id": "pads",
+      "kind": "outfit",
+      "slot": "body",
+      "name": {
+        "de": "Torwart-Ausrüstung",
+        "en": "Goalie pads"
+      }
+    },
+    {
+      "id": "fencing",
+      "kind": "outfit",
+      "slot": "body",
+      "name": {
+        "de": "Fechtanzug",
+        "en": "Fencing jacket"
+      }
+    },
+    {
+      "id": "explorer",
+      "kind": "outfit",
+      "slot": "body",
+      "name": {
+        "de": "Expeditionsweste",
+        "en": "Explorer vest"
+      }
+    },
+    {
+      "id": "pirate",
+      "kind": "outfit",
+      "slot": "body",
+      "name": {
+        "de": "Piratenmantel",
+        "en": "Pirate coat"
+      }
+    },
+    {
+      "id": "sailor",
+      "kind": "outfit",
+      "slot": "body",
+      "name": {
+        "de": "Matrosenanzug",
+        "en": "Sailor suit"
+      }
+    },
+    {
+      "id": "jester",
+      "kind": "outfit",
+      "slot": "body",
+      "name": {
+        "de": "Narrenkleid",
+        "en": "Motley"
+      }
+    },
+    {
+      "id": "straw",
+      "kind": "outfit",
+      "slot": "body",
+      "name": {
+        "de": "Strohfüllung",
+        "en": "Straw stuffing"
+      }
+    },
+    {
+      "id": "cheer",
+      "kind": "outfit",
+      "slot": "body",
+      "name": {
+        "de": "Cheerleader-Kleid",
+        "en": "Cheer uniform"
+      }
+    },
+    {
+      "id": "roman",
+      "kind": "outfit",
+      "slot": "body",
+      "name": {
+        "de": "Pharaonengewand",
+        "en": "Pharaoh robe"
+      }
+    },
+    {
+      "id": "vest",
+      "kind": "outfit",
+      "slot": "body",
+      "name": {
+        "de": "Weste",
+        "en": "Waistcoat"
+      }
+    },
+    {
+      "id": "tattoo",
+      "kind": "outfit",
+      "slot": "body",
+      "name": {
+        "de": "Tätowierte Arme",
+        "en": "Tattooed arms"
+      }
+    },
+    {
+      "id": "bathrobe",
+      "kind": "outfit",
+      "slot": "body",
+      "name": {
+        "de": "Bademantel",
+        "en": "Bathrobe"
+      }
+    },
+    {
+      "id": "boxing_gloves",
+      "kind": "accessory",
+      "slot": "body",
+      "name": {
+        "de": "Boxhandschuhe",
+        "en": "Boxing gloves"
+      }
+    },
+    {
+      "id": "pompoms",
+      "kind": "accessory",
+      "slot": "body",
+      "name": {
+        "de": "Pompons",
+        "en": "Pom-poms"
+      }
+    },
+    {
+      "id": "beer_mug",
+      "kind": "accessory",
+      "slot": "hand_socket",
+      "name": {
+        "de": "Bierkrug",
+        "en": "Beer mug"
+      }
+    },
+    {
+      "id": "shot_tray",
+      "kind": "accessory",
+      "slot": "hand_socket",
+      "name": {
+        "de": "Tablett mit einem Glas",
+        "en": "Tray with one glass"
+      }
+    },
+    {
+      "id": "ladder",
+      "kind": "accessory",
+      "slot": "hand_socket",
+      "name": {
+        "de": "Leiter",
+        "en": "Ladder"
+      }
+    },
+    {
+      "id": "foil",
+      "kind": "accessory",
+      "slot": "hand_socket",
+      "name": {
+        "de": "Florett",
+        "en": "Foil"
+      }
+    },
+    {
+      "id": "cauldron",
+      "kind": "accessory",
+      "slot": "hand_socket",
+      "name": {
+        "de": "Hexenkessel",
+        "en": "Cauldron"
+      }
+    },
+    {
+      "id": "jetpack",
+      "kind": "accessory",
+      "slot": "body",
+      "name": {
+        "de": "Jetpack",
+        "en": "Jetpack"
+      }
+    },
+    {
+      "id": "torch",
+      "kind": "accessory",
+      "slot": "hand_socket",
+      "name": {
+        "de": "Fackel",
+        "en": "Torch"
+      }
+    },
+    {
+      "id": "crystal_ball",
+      "kind": "accessory",
+      "slot": "hand_socket",
+      "name": {
+        "de": "Kristallkugel",
+        "en": "Crystal ball"
+      }
+    },
+    {
+      "id": "laptop",
+      "kind": "accessory",
+      "slot": "hand_socket",
+      "name": {
+        "de": "Rechner unterm Arm",
+        "en": "Laptop"
+      }
+    },
+    {
+      "id": "plunger",
+      "kind": "accessory",
+      "slot": "hand_socket",
+      "name": {
+        "de": "Saugglocke",
+        "en": "Plunger"
+      }
+    },
+    {
+      "id": "scissors",
+      "kind": "accessory",
+      "slot": "hand_socket",
+      "name": {
+        "de": "Schere und Kamm",
+        "en": "Scissors and comb"
+      }
+    },
+    {
+      "id": "trophy",
+      "kind": "accessory",
+      "slot": "hand_socket",
+      "name": {
+        "de": "Pokal",
+        "en": "Trophy"
+      }
+    },
+    {
+      "id": "teddy",
+      "kind": "accessory",
+      "slot": "hand_socket",
+      "name": {
+        "de": "Teddybär",
+        "en": "Teddy bear"
+      }
+    },
+    {
+      "id": "invisible_box",
+      "kind": "accessory",
+      "slot": "body",
+      "name": {
+        "de": "Unsichtbare Kiste",
+        "en": "Invisible box"
+      }
+    },
+    {
+      "id": "fried_egg",
+      "kind": "body",
+      "slot": "root",
+      "name": {
+        "de": "Spiegelei",
+        "en": "Fried egg"
+      }
+    },
+    {
+      "id": "gummy_bear",
+      "kind": "body",
+      "slot": "root",
+      "name": {
+        "de": "Gummibärchen",
+        "en": "Gummy bear"
+      }
+    },
+    {
+      "id": "teabag",
+      "kind": "body",
+      "slot": "root",
+      "name": {
+        "de": "Teebeutel",
+        "en": "Teabag"
+      }
+    },
+    {
+      "id": "pumpkin",
+      "kind": "body",
+      "slot": "root",
+      "name": {
+        "de": "Kürbis",
+        "en": "Pumpkin"
+      }
+    },
+    {
+      "id": "broccoli",
+      "kind": "body",
+      "slot": "root",
+      "name": {
+        "de": "Brokkoli",
+        "en": "Broccoli"
+      }
+    },
+    {
+      "id": "sushi",
+      "kind": "body",
+      "slot": "root",
+      "name": {
+        "de": "Sushi-Röllchen",
+        "en": "Sushi roll"
+      }
+    },
+    {
+      "id": "toast",
+      "kind": "body",
+      "slot": "root",
+      "name": {
+        "de": "Toast",
+        "en": "Toast"
+      }
+    },
+    {
+      "id": "pudding",
+      "kind": "body",
+      "slot": "root",
+      "name": {
+        "de": "Wackelpudding",
+        "en": "Jelly"
+      }
+    },
+    {
+      "id": "lemon",
+      "kind": "body",
+      "slot": "root",
+      "name": {
+        "de": "Zitrone",
+        "en": "Lemon"
+      }
+    },
+    {
+      "id": "onion",
+      "kind": "body",
+      "slot": "root",
+      "name": {
+        "de": "Zwiebel",
+        "en": "Onion"
+      }
+    },
+    {
+      "id": "pizza_slice",
+      "kind": "body",
+      "slot": "root",
+      "name": {
+        "de": "Pizzastück",
+        "en": "Pizza slice"
+      }
+    },
+    {
+      "id": "lollipop",
+      "kind": "body",
+      "slot": "root",
+      "name": {
+        "de": "Lolli",
+        "en": "Lollipop"
+      }
+    },
+    {
+      "id": "baguette",
+      "kind": "body",
+      "slot": "root",
+      "name": {
+        "de": "Baguette",
+        "en": "Baguette"
+      }
+    },
+    {
+      "id": "croissant",
+      "kind": "body",
+      "slot": "root",
+      "name": {
+        "de": "Croissant",
+        "en": "Croissant"
+      }
+    },
+    {
+      "id": "oyster",
+      "kind": "body",
+      "slot": "root",
+      "name": {
+        "de": "Auster",
+        "en": "Oyster"
+      }
+    },
+    {
+      "id": "cat",
+      "kind": "body",
+      "slot": "root",
+      "name": {
+        "de": "Katze",
+        "en": "Cat"
+      }
+    },
+    {
+      "id": "rabbit",
+      "kind": "body",
+      "slot": "root",
+      "name": {
+        "de": "Hase",
+        "en": "Rabbit"
+      }
+    },
+    {
+      "id": "duck",
+      "kind": "body",
+      "slot": "root",
+      "name": {
+        "de": "Ente",
+        "en": "Duck"
+      }
+    },
+    {
+      "id": "donkey",
+      "kind": "body",
+      "slot": "root",
+      "name": {
+        "de": "Esel",
+        "en": "Donkey"
+      }
+    },
+    {
+      "id": "werewolf",
+      "kind": "body",
+      "slot": "root",
+      "name": {
+        "de": "Werwolf",
+        "en": "Werewolf"
+      }
+    },
+    {
+      "id": "alien",
+      "kind": "body",
+      "slot": "root",
+      "name": {
+        "de": "Außerirdischer",
+        "en": "Alien"
+      }
+    },
+    {
+      "id": "sumo",
+      "kind": "body",
+      "slot": "root",
+      "name": {
+        "de": "Sumoringer",
+        "en": "Sumo wrestler"
+      }
+    },
+    {
+      "id": "genie",
+      "kind": "body",
+      "slot": "root",
+      "name": {
+        "de": "Flaschengeist",
+        "en": "Genie"
+      }
+    },
+    {
+      "id": "bee",
+      "kind": "body",
+      "slot": "root",
+      "name": {
+        "de": "Biene",
+        "en": "Bee"
+      }
+    },
+    {
+      "id": "moth",
+      "kind": "body",
+      "slot": "root",
+      "name": {
+        "de": "Motte",
+        "en": "Moth"
+      }
+    },
+    {
+      "id": "trunks",
+      "kind": "outfit",
+      "slot": "body",
+      "name": {
+        "de": "Badehose",
+        "en": "Swim trunks"
+      }
     }
   ]
 }

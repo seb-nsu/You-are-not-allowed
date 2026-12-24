@@ -6,7 +6,7 @@ using Godot;
 namespace KommstHierNichtRein.UI;
 
 /// <summary>
-/// Glücksrad beim Karten-Draft (Konzept 3.3), Greybox: Rollennamen laufen erst schnell, dann langsamer durch und
+/// Glücksrad beim Karten-Draft (Konzept 3.3): Rollennamen laufen erst schnell, dann langsamer durch und
 /// bleiben auf deiner Rolle stehen. Danach blendet das Rad aus.
 /// </summary>
 public partial class DraftWheel : PanelContainer
@@ -25,10 +25,14 @@ public partial class DraftWheel : PanelContainer
 
     public override void _Ready()
     {
-        var style = new StyleBoxFlat { BgColor = new Color(0.9f, 0.1f, 0.5f, 0.92f), CornerRadiusTopLeft = 12, CornerRadiusTopRight = 12, CornerRadiusBottomLeft = 12, CornerRadiusBottomRight = 12 };
-        style.SetContentMarginAll(18);
+        var style = Ui.Box(Ui.Pink, 10, 16, Ui.Paper, 4);
+        style.ShadowColor = new Color(0, 0, 0, 0.5f);
+        style.ShadowSize = 14;
         AddThemeStyleboxOverride("panel", style);
+        _label.AddThemeFontOverride("font", Ui.Title);
+        _label.AddThemeColorOverride("font_color", Ui.Night);
         _label.AddThemeFontSizeOverride("font_size", 30);
+        _label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         AddChild(_label);
         Visible = false;
         MouseFilter = MouseFilterEnum.Ignore;

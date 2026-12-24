@@ -31,6 +31,19 @@ public static class Ps1Model
         foreach (Node child in node.GetChildren()) Tint(child, prefix, color);
     }
 
+    /// <summary>Malt das Mesh namens <paramref name="name"/> einfarbig an, ohne seine Textur (Hauttöne, Hosen).</summary>
+    public static void Paint(Node node, string name, Color color)
+    {
+        if (node is MeshInstance3D mi && mi.Name == name && mi.Mesh is not null)
+            for (int i = 0; i < mi.Mesh.GetSurfaceCount(); i++)
+                if (mi.GetSurfaceOverrideMaterial(i) is ShaderMaterial material)
+                {
+                    material.SetShaderParameter("albedo", color);
+                    material.SetShaderParameter("albedo_texture", default);
+                }
+        foreach (Node child in node.GetChildren()) Paint(child, name, color);
+    }
+
     private static void Convert(Node node)
     {
         if (node is MeshInstance3D mi && mi.Mesh is not null)

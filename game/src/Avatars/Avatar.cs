@@ -11,6 +11,8 @@ namespace KommstHierNichtRein.Avatars;
 /// <c>hand_socket</c> (Konzept 13). Fehlt eine Datei, bleibt die Greybox-Säule mit Platzhalter-Mund stehen.
 /// Rollen mit eigenem Körper (<c>body</c> in den props, z. B. Pinguin) laden <c>body_&lt;id&gt;.glb</c> statt des Gasts;
 /// Hut, Brille und Accessoire hängen dann an dessen Sockets.
+/// Menschliche Rollen bekommen dazu Hautton, Frisur, Bart und Kleidung aus dem <see cref="FigureCatalog"/>, und alle
+/// Figuren bewegen sich über <see cref="Puppet"/>: atmen, gehen, reden, jubeln.
 /// Der Türsteher ist im Modell schon doppelt so groß; weil die Straße die ganze Figur für ihn mit 2 skaliert
 /// (Label, Megafon), hängt sein Modell hier mit Maßstab 0,5.
 /// </summary>
@@ -34,6 +36,38 @@ public partial class Avatar : Node3D
     private Node3D? _accessory;
     private string? _accessoryId;
     private bool _bouncer;
+    private Node3D? _hair;
+    private Node3D? _beard;
+    private Node3D? _outfit;
+    private FigureCatalog.Figure? _figure;
+    private Puppet? _puppet;
+    private Puppet? _bouncerPuppet;
+    private Vector3 _lastPosition;
+    private float _voice;
+    private Mood _mood;
+
+    /// <summary>Hüte, unter denen die Frisur ganz zu sehen bleibt.</summary>
+    private static readonly HashSet<string> OpenHats = new()
+    {
+        "headphones", "halo", "sweatband", "tiara", "crown", "flower_crown", "devil_horns", "cat_ears", "bunny_ears",
+    };
+
+    private static readonly string[] SkinParts = { "hand_r", "hand_l", "hals", "kopf", "nase", "kiefer" };
+    private static readonly string[] TrouserParts = { "bein_r", "bein_l", "huefte" };
+
+    /// <summary>Aus für Porträts: Die Figur hält still in ihrer Grundhaltung.</summary>
+    public bool Animated { get; set; } = true;
+
+    /// <summary>Stimmung nach dem Urteil: jubeln, wer reinkommt, hängende Schultern beim Rest.</summary>
+    public Mood Mood
+    {
+        get => _mood;
+        set
+        {
+            _mood = value;
+            if (_puppet is not null) _puppet.Mood = value;
+        }
+    }
 
     public Avatar(Color color) => _color = color;
 
@@ -63,6 +97,7 @@ public partial class Avatar : Node3D
                 {
                     _bouncerBody.Scale = Vector3.One * 0.5f;
                     AddChild(_bouncerBody);
+                    _bouncerPuppet = new Puppet(_bouncerBody, null, 0.7f);
                 }
             }
             UpdateVisibility();
@@ -87,6 +122,91 @@ public partial class Avatar : Node3D
         }
         else Placeholder();
         Bouncer = _bouncer;
+        _lastPosition = Position;
+        RebuildPuppet();
+    }
+
+    public override void _Process(double delta)
+    {
+        if (!Animated || delta <= 0) return;
+        var way = Position - _lastPosition;
+        _lastPosition = Position;
+        if (!Visible) return;
+        (_bouncer && _bouncerPuppet is not null ? _bouncerPuppet : _puppet)?.Advance(delta, way, _voice);
+    }
+
+    /// <summary>
+    /// Zieht der Figur eine Rolle an: Props von der Karte, dazu Hautton, Frisur, Bart und Kleidung aus dem
+    /// <see cref="FigureCatalog"/>. Ohne Rolle steht ein Alltagsgast da, für denselben <paramref name="seed"/> immer derselbe.
+    /// </summary>
+    public void SetRole(Core.Cards.RoleCard? role, int seed = 0)
+    {
+        SetProps(role?.Props);
+        SetFigure(role is null ? FigureCatalog.Casual(seed) : FigureCatalog.Of(role.Id));
+    }
+
+    /// <summary>Setzt das Aussehen des Gast-Grundkörpers; Tiere und Essen behalten ihr eigenes.</summary>
+    public void SetFigure(FigureCatalog.Figure? figure)
+    {
+        if (_guest is null) return;
+        if (figure != _figure)
+        {
+            ResetPose();
+            Discard(_hair);
+            Discard(_beard);
+            Discard(_outfit);
+            _hair = _beard = _outfit = null;
+            _figure = figure;
+            if (figure is not null)
+            {
+                foreach (var part in SkinParts) Ps1Model.Paint(_guest, part, figure.Skin);
+                foreach (var part in TrouserParts) Ps1Model.Paint(_guest, part, figure.Trousers ?? Color.FromHtml("2e2c3a"));
+                _hair = Wear("hair", figure.Hair, "hat_socket");
+                _beard = Wear("beard", figure.Beard, "glasses_socket");
+                _outfit = Wear("outfit", figure.Outfit, PropCatalog.BodySlot);
+            }
+        }
+        UpdateHair();
+        RebuildPuppet();
+    }
+
+    private Node3D? Wear(string kind, string? id, string slot)
+    {
+        if (id is null || _figure is null || _guest is null) return null;
+        var model = Ps1Model.Load(PropCatalog.ModelName(kind, id));
+        if (model is null) return null;
+        Ps1Model.Tint(model, "kleidung", _color);
+        Ps1Model.Tint(model, "haut", _figure.Skin);
+        Ps1Model.Tint(model, "haar", _figure.HairColor);
+        Ps1Model.Tint(model, "oben_haar", _figure.HairColor);
+        // Bänder und Haargummis in der Frisur behalten ihre eigene Farbe.
+        foreach (var part in new[] { "haar_gummi", "haar_schleife", "oben_haar_band" }) Ps1Model.Tint(model, part, _color);
+        (slot == PropCatalog.BodySlot ? _guest : _guest.FindChild(slot, true, false))?.AddChild(model);
+        return model;
+    }
+
+    /// <summary>Unter einem geschlossenen Hut verschwindet der obere Teil der Frisur, Seiten und Nacken bleiben.</summary>
+    private void UpdateHair()
+    {
+        if (_hair is null) return;
+        bool covered = _hat is not null && _hatId is not null && !OpenHats.Contains(_hatId);
+        foreach (var part in _hair.FindChildren("oben_*", nameof(MeshInstance3D), true, false))
+            ((MeshInstance3D)part).Visible = !covered;
+    }
+
+    /// <summary>Bringt die Gelenke in Ruhe, bevor sich Teile ändern; sonst merkt sich die neue Puppe eine schiefe Haltung.</summary>
+    private void ResetPose()
+    {
+        _puppet?.Rest();
+        _puppet = null;
+    }
+
+    private void RebuildPuppet()
+    {
+        ResetPose();
+        if (Wearer is not { } wearer) return;
+        string? held = _accessory is not null && _accessoryId is not null && PropCatalog.SlotOf("accessory", _accessoryId) != PropCatalog.BodySlot ? _accessoryId : null;
+        _puppet = new Puppet(wearer, held, _color.R * 5 + _color.G * 3) { Mood = _mood };
     }
 
     /// <summary>
@@ -95,11 +215,19 @@ public partial class Avatar : Node3D
     /// </summary>
     public void SetProps(IReadOnlyDictionary<string, string>? props)
     {
+        if (SameProps(props)) return;
+        ResetPose();
         SetBody(props?.GetValueOrDefault("body"));
         SetHat(props?.GetValueOrDefault("hat"));
         SetGlasses(props?.GetValueOrDefault("glasses"));
         SetAccessory(props?.GetValueOrDefault("accessory"));
+        UpdateHair();
+        RebuildPuppet();
     }
+
+    private bool SameProps(IReadOnlyDictionary<string, string>? props) =>
+        _puppet is not null && props?.GetValueOrDefault("body") == _bodyId && props?.GetValueOrDefault("hat") == _hatId
+        && props?.GetValueOrDefault("glasses") == _glassesId && props?.GetValueOrDefault("accessory") == _accessoryId;
 
     /// <summary>
     /// Setzt den Körper <c>body_&lt;id&gt;.glb</c> statt des Gast-Grundkörpers (Tier- und Essensrollen):
@@ -109,6 +237,7 @@ public partial class Avatar : Node3D
     public void SetBody(string? id)
     {
         if (id == _bodyId && (_body is not null || id is null)) return;
+        ResetPose();
         // Props hängen womöglich am alten Körper: erst abnehmen, dann den Körper freigeben, sonst sind sie mit ihm weg.
         string? hat = _hatId, glasses = _glassesId, accessory = _accessoryId;
         DropProps();
@@ -128,6 +257,7 @@ public partial class Avatar : Node3D
         SetHat(hat);
         SetGlasses(glasses);
         SetAccessory(accessory);
+        RebuildPuppet();
     }
 
     /// <summary>Nimmt Hut, Brille und Accessoire ab, bevor der Körper wechselt.</summary>
@@ -141,7 +271,11 @@ public partial class Avatar : Node3D
     }
 
     /// <summary>Setzt den Hut <c>hat_&lt;id&gt;.glb</c> auf den Hut-Socket; <c>null</c> oder eine fehlende Datei: kein Hut.</summary>
-    public void SetHat(string? id) => _hat = Attach(_hat, ref _hatId, id, "hat");
+    public void SetHat(string? id)
+    {
+        _hat = Attach(_hat, ref _hatId, id, "hat");
+        UpdateHair();
+    }
 
     /// <summary>Setzt die Brille <c>glasses_&lt;id&gt;.glb</c> auf den Brillen-Socket; <c>null</c> oder eine fehlende Datei: keine Brille.</summary>
     public void SetGlasses(string? id) => _glasses = Attach(_glasses, ref _glassesId, id, "glasses");
@@ -183,6 +317,7 @@ public partial class Avatar : Node3D
     /// <summary>Lip-Sync (1.4): 0 bis 1 öffnet den Kiefer (bzw. den Platzhalter-Mund).</summary>
     public void SetVoiceLevel(float level)
     {
+        _voice = level;
         var body = _bouncer && _bouncerBody is not null ? _bouncerBody : Wearer;
         if (body?.FindChild("jaw_pivot", true, false) is Node3D jaw)
             jaw.RotationDegrees = new Vector3(level * JawOpenDegrees, 0, 0);

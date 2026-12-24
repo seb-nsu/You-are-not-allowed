@@ -22,6 +22,9 @@ import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import papierspiel_design as design
+from papierspiel_design import CSS, FIT_SKRIPT, OHNE_MERKMAL, fit, marken_html, rund, symbol
+
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "game" / "data"
 REGELN = ROOT / "docs" / "cards" / "PAPIERSPIEL.md"
@@ -35,14 +38,14 @@ BESCHNITT = 3                      # mm, nur für --beschnitt
 
 # Stapel: Datei, Name auf der Karte, Farbe, Sichtbarkeit
 STAPEL = {
-    "roles": ("Rolle", "#d93a73", "offen"),
-    "animal_roles": ("Rolle · Tier", "#d93a73", "offen"),
-    "excuses": ("Ausrede", "#e8912a", "offen"),
-    "secret_goals": ("Geheimziel", "#2f9a63", "nur für dich"),
+    "roles": ("Rolle", "#ea3a80", "offen"),
+    "animal_roles": ("Rolle · Tier", "#ea3a80", "offen"),
+    "excuses": ("Ausrede", "#f0852a", "offen"),
+    "secret_goals": ("Geheimziel", "#3bbf74", "nur für dich"),
     "bouncer_orders": ("Auftrag", "#2f66c9", "nur Türsteher"),
-    "jokers": ("Joker", "#7d45cf", "verdeckt bis zum Zünden"),
-    "clubs": ("Club", "#1d1d24", "offen in der Mitte"),
-    "material": ("Spielmaterial", "#6b6f7a", ""),
+    "jokers": ("Joker", "#8a45d6", "verdeckt bis zum Zünden"),
+    "clubs": ("Club", "#17151f", "offen in der Mitte"),
+    "material": ("Spielmaterial", "#5c5968", ""),
 }
 
 # E-07: Clubs zum Start.
@@ -55,6 +58,7 @@ MERKMALE = {
     "supernatural": "Übernatürlich", "senior": "Senior", "fancy": "Schick", "sporty": "Sportlich",
     "royal": "Adel", "food": "Essen",
 }
+MERKMAL_SYMBOL = {name: f"tag_{tag}" for tag, name in MERKMALE.items()}
 # Zeichen auf Aufträgen, die ein Club ausschließt (tags.json → order_tags).
 ZEICHEN = {
     "address_du": "Duzen", "address_sie": "Siezen", "bouncer_talks": "Türsteher redet",
@@ -88,6 +92,7 @@ class Karte:
     id: str = ""                                          # ID aus den Daten (wird nicht gedruckt)
     leer: bool = False                                    # Blanko-Karte zum Selbstbeschriften
     klasse: str = ""                                      # zusätzliche CSS-Klasse
+    symbol: str = ""                                      # Symbol auf dem Spielmaterial (game/assets/ui/icons/)
 
 
 def load(name: str) -> list[dict]:
@@ -117,7 +122,7 @@ def ist_tier(c: dict) -> bool:
 
 def rolle(c: dict) -> Karte:
     stapel = "animal_roles" if ist_tier(c) else "roles"
-    marken = [MERKMALE.get(x, x) for x in c.get("tags") or []] or ["kein Merkmal"]
+    marken = [MERKMALE.get(x, x) for x in c.get("tags") or []] or [OHNE_MERKMAL]
     return Karte(stapel, titel=t(c), marken=marken, fuss=nummer(stapel, c), id=c["id"])
 
 
@@ -164,28 +169,28 @@ def club(c: dict) -> Karte:
 def material() -> list[Karte]:
     m = "material"
     karten = [
-        Karte(m, titel="Türsteher", text="Du stehst heute an der Tür. Zieh einen Auftrag und lass niemanden "
+        Karte(m, symbol="door", titel="Türsteher", text="Du stehst heute an der Tür. Zieh einen Auftrag und lass niemanden "
               "merken, was draufsteht.", hinweis="Wandert nach jeder Runde nach links."),
-        Karte(m, titel="Peak-Time · 01:00", text="Alle Punkte dieser Runde zählen doppelt, auch die des Türstehers.",
+        Karte(m, symbol="snitch", titel="Peak-Time · 01:00", text="Alle Punkte dieser Runde zählen doppelt, auch die des Türstehers.",
               hinweis="Wer mag, rollt dem Türsteher eine Zeitung zum Megafon. Das hat keine Regelwirkung."),
-        Karte(m, titel="Afterhour · 04:00", text="Letzte Runde. Jeder Gast zieht zusätzlich eine Chaos-Karte vom "
+        Karte(m, symbol="timer", titel="Afterhour · 04:00", text="Letzte Runde. Jeder Gast zieht zusätzlich eine Chaos-Karte vom "
               "Joker-Stapel. Sie gilt nur in dieser Runde."),
-        Karte(m, titel="Praktikant", text="Du wurdest gefeuert. Leg diese Karte in der nächsten Runde gut sichtbar "
+        Karte(m, symbol="kick", titel="Praktikant", text="Du wurdest gefeuert. Leg diese Karte in der nächsten Runde gut sichtbar "
               "vor dich.", hinweis="Nur zur Schau, ohne Regelwirkung: Alle sehen, wer zuletzt rausgeflogen ist."),
     ]
     for code in next((c.get("codewords") for c in load("clubs") if c.get("codewords")), []) or []:
-        karten.append(Karte(m, titel="Codewort · geheim", text=f"„{code[LANG]}“", klasse="codewort",
+        karten.append(Karte(m, symbol="mic", titel="Codewort · geheim", text=f"„{code[LANG]}“", klasse="codewort geheim",
                             hinweis="Zeig die Karte niemandem. Sag das Wort in deinem Plädoyer, dann bist du drin. "
                             "Der Türsteher kennt es und verrät erst beim Urteil, ob es fiel."))
     for _ in range(7):
-        karten.append(Karte(m, titel="Kein Codewort · geheim", text="Du hast keins. Hör gut zu: Wer das Codewort in "
+        karten.append(Karte(m, symbol="mic_off", klasse="geheim", titel="Kein Codewort · geheim", text="Du hast keins. Hör gut zu: Wer das Codewort in "
                             "seinem Plädoyer sagt, ist drin, egal von wem er es hat. Ob es fiel, zeigt das Urteil."))
     for _ in range(8):
-        karten.append(Karte(m, titel="Beschwerde", text="Einmal pro Partie. Stimmst du bei einer "
+        karten.append(Karte(m, symbol="flag", titel="Beschwerde", text="Einmal pro Partie. Stimmst du bei einer "
                             "Beschwerde mit Ja, gibst du diese Karte ab, auch wenn sie scheitert."))
     for _ in range(2):
-        karten.append(Karte(m, titel="Ablauf einer Runde", zeilen=ABLAUF))
-        karten.append(Karte(m, titel="Punkte", zeilen=PUNKTE))
+        karten.append(Karte(m, klasse="liste", titel="Ablauf einer Runde", zeilen=ABLAUF))
+        karten.append(Karte(m, klasse="liste", titel="Punkte", zeilen=PUNKTE))
     return karten
 
 
@@ -264,116 +269,56 @@ def seiten_fuellen(karten: list[Karte], stapel: str) -> list[Karte]:
 
 # ---------- HTML ----------
 
-CSS = """
-@page { size: A4; margin: 0; }
-* { box-sizing: border-box; }
-html, body { margin: 0; padding: 0; }
-body { font-family: "Inter", "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: #1b1b22;
-       -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-.seite { width: 210mm; height: 297mm; position: relative; page-break-after: always; break-after: page; overflow: hidden; }
-.raster { position: absolute; left: 10.5mm; top: 16.5mm; width: 189mm; height: 264mm; display: grid;
-          grid-template-columns: repeat(3, 63mm); grid-template-rows: repeat(3, 88mm); }
-.schnitt { position: absolute; background: #777; }
-.seitenfuss { position: absolute; left: 10.5mm; right: 10.5mm; bottom: 6mm; font-size: 7pt; color: #888;
-              display: flex; justify-content: space-between; }
-.karte { width: 63mm; height: 88mm; border: 0.15mm solid #c8c8c8; display: flex; flex-direction: column;
-         overflow: hidden; background: #fff; position: relative; }
-.kopf { color: #fff; font-size: 8pt; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
-        padding: 2.2mm 3.5mm 2mm; display: flex; justify-content: space-between; align-items: baseline; }
-.kopf small { font-weight: 500; text-transform: none; letter-spacing: 0; opacity: .9; font-size: 7pt; }
-.inhalt { flex: 1; padding: 3.5mm; display: flex; flex-direction: column; gap: 2mm; }
-.titel { font-size: 13pt; font-weight: 800; line-height: 1.15; }
-.roles .inhalt { justify-content: center; text-align: center; }
-.roles .titel { font-size: 15pt; }
-.text { font-size: 11pt; line-height: 1.28; }
-.excuses .text { font-size: 12pt; font-weight: 700; }
-.secret_goals .inhalt { justify-content: center; }
-.secret_goals .text { font-size: 13pt; font-weight: 600; text-align: center; }
-.karte.clubs { background: #26222e; }
-.clubs .inhalt { justify-content: center; text-align: center; color: #fff; }
-.clubs .marke { color: #ff5fa2; }
-.clubs .fuss { color: #77778a; }
-.clubs .titel { font-size: 16pt; color: #ff5fa2; }
-.clubs .text { font-size: 12pt; }
-.clubs .hinweis { color: #cfcfe0; }
-.zeilen { margin: auto 0 0; padding: 0; list-style: none; font-size: 8.6pt; line-height: 1.25; }
-.zeilen li { padding: 1.2mm 0; border-top: 0.15mm solid #e6e6e6; }
-.excuses .zeilen li::before { content: counter(z) ". "; counter-increment: z; font-weight: 700; color: #e8912a; }
-.excuses .zeilen { counter-reset: z; }
-.abschnitt { font-size: 10.6pt; line-height: 1.25; }
-.abschnitt b { display: block; font-size: 8pt; text-transform: uppercase; letter-spacing: .05em; color: #2f66c9; }
-.abschnitt i { display: block; font-size: 7pt; color: #777; font-style: normal; margin-top: .6mm; }
-.marken { display: flex; flex-wrap: wrap; gap: 1mm; justify-content: center; padding: 0 3mm 1.5mm; }
-.marke { font-size: 6.8pt; font-weight: 700; border: 0.25mm solid currentColor; border-radius: 1.2mm;
-         padding: .2mm 1.4mm; color: #555; }
-.roles .marke, .animal_roles .marke { color: #d93a73; font-size: 9pt; padding: .4mm 2mm; }
-.roles .inhalt, .animal_roles .inhalt { justify-content: center; text-align: center; }
-.roles .titel, .animal_roles .titel { font-size: 15pt; }
-.marken.oben { transform: rotate(180deg); padding-top: 1.5mm; }
-.bouncer_orders .marke { color: #2f66c9; }
-.hinweis { font-size: 7.4pt; color: #666; line-height: 1.25; }
-.fuss { font-size: 5.6pt; color: #9a9a9a; padding: 1mm 3.5mm 1.4mm; }
-.material .text { font-size: 11.5pt; }
-.codewort .inhalt { justify-content: center; text-align: center; }
-.codewort .text { font-size: 19pt; font-weight: 800; }
-.material .zeilen { margin: 0; font-size: 8.4pt; }
-.leer .inhalt { justify-content: flex-end; gap: 0; }
-.leer .linie { border-bottom: 0.2mm solid #d0d0d0; height: 8mm; }
-.leer .hinweis { margin-top: 2mm; }
-/* Rückseiten */
-.ruecken { width: 63mm; height: 88mm; padding: 2.5mm; background: #fff; }
-.ruecken .flaeche { width: 100%; height: 100%; border-radius: 2.5mm; border: 1.6mm solid; background: #fff;
-                    display: flex; flex-direction: column; align-items: center; justify-content: center;
-                    text-align: center; gap: 3mm; }
-.ruecken .spiel { font-size: 8pt; letter-spacing: .25em; text-transform: uppercase; color: #555; }
-.ruecken .art { font-size: 17pt; font-weight: 800; }
-.ruecken .tuer { width: 16mm; height: 22mm; border: 0.7mm solid currentColor; border-radius: 8mm 8mm 0 0; }
-/* Beschnitt: eine Karte pro Seite */
-.beschnitt-seite { width: 69mm; height: 94mm; page-break-after: always; break-after: page; overflow: hidden; }
-.beschnitt-seite .karte { width: 69mm; height: 94mm; border: 0; padding: 3mm; }
-.beschnitt-seite .kopf { margin: -3mm -3mm 0; padding-top: 5.2mm; padding-left: 6.5mm; padding-right: 6.5mm; }
-@media screen { body { background: #ddd; } .seite, .beschnitt-seite { background: #fff; margin: 0 auto 8mm; box-shadow: 0 1mm 4mm #0003; } }
-"""
-
-
 def karte_html(k: Karte) -> str:
     e = html.escape
     name, farbe, sicht = STAPEL[k.stapel]
-    teile = [f'<div class="karte {k.stapel} {k.klasse}{" leer" if k.leer else ""}">',
-             f'<div class="kopf" style="background:{farbe}"><span>{e(name)}</span><small>{e(sicht)}</small></div>',
-             '<div class="inhalt">']
-    if k.leer:
-        teile.append('<div class="linie"></div>' * 5 + '<div class="hinweis">Deine Idee. Schreib sie auf und gib sie '
-                     'nach dem Spiel weiter.</div>')
-    else:
-        if k.titel:
-            teile.append(f'<div class="titel">{e(k.titel)}</div>')
-        if k.text:
-            teile.append(f'<div class="text">{e(k.text)}</div>')
-        for kopf, text, prueft in k.abschnitte:
-            teile.append(f'<div class="abschnitt"><b>{e(kopf)}</b>{e(text)}<i>{e(prueft)}</i></div>')
-        if k.hinweis:
-            teile.append(f'<div class="hinweis">{e(k.hinweis)}</div>')
-        if k.zeilen:
-            teile.append('<ul class="zeilen">' + "".join(f"<li>{e(z)}</li>" for z in k.zeilen) + "</ul>")
-    teile.append("</div>")
+    schild, neonfarbe = design.neon(k.id) if k.stapel == "clubs" and not k.leer else ("", "#ff5fa2")
+    stil = design.farben(farbe) + f";--neon:{neonfarbe}"
+    kopf = (f'<div class="kopf">{symbol(design.STAPEL_SYMBOL[k.stapel])}<span>{e(name)}</span><small>{e(sicht)}</small></div>')
+    rolle_oben = marken = ""
     if k.marken:
-        marken = "".join(f'<span class="marke">{e(m)}</span>' for m in k.marken)
+        marken = marken_html(k.marken, MERKMAL_SYMBOL)
         if k.stapel in ("roles", "animal_roles"):
-            # Kopfüber oben, damit der Türsteher gegenüber die Merkmale lesen kann.
-            teile.insert(2, f'<div class="marken oben">{marken}</div>')
-        teile.append(f'<div class="marken">{marken}</div>')
-    teile.append(f'<div class="fuss">{e(k.fuss)}</div></div>')
-    return "".join(teile)
+            rolle_oben = marken_html(k.marken, MERKMAL_SYMBOL, oben=True) + design.rollenbild(k.id, MERKMAL_SYMBOL.get(k.marken[0]))
+    fuss = f'<div class="fuss"><span>{e(k.fuss)}</span><span>Kommst hier nicht rein</span></div>'
+    return (f'<div class="karte {k.stapel} {k.klasse}{" leer" if k.leer else ""}" style="{stil}">{kopf}{rolle_oben}'
+            f'<div class="inhalt">{schild}{inhalt_html(k)}</div>{marken}{fuss}</div>')
+
+
+def inhalt_html(k: Karte) -> str:
+    e = html.escape
+    hinweis = f'<div class="hinweis">{e(k.hinweis)}</div>' if k.hinweis else ""
+    if k.leer:
+        return ('<div class="linie"></div>' * 5 + '<div class="hinweis">Deine Idee. Schreib sie auf und gib sie nach dem '
+                'Spiel weiter.</div>')
+    if k.stapel in ("roles", "animal_roles"):
+        return fit("titel", e(k.titel), 17, 10)
+    if k.stapel == "excuses":
+        zeilen = "".join(f"<li>{e(z)}</li>" for z in k.zeilen)
+        return (f'<div class="blase">{fit("text", e(k.text), 15, 9)}</div>'
+                f'<div class="notfall"><h4>Wenn du hängst</h4><ol>{zeilen}</ol></div>')
+    if k.stapel == "secret_goals":
+        return rund("kind_goal") + fit("text mitte", e(k.text), 17, 9)
+    if k.stapel == "bouncer_orders":
+        ton = {"Bann": ("#c8203a", "ban"), "Pflicht": ("#1f8a5a", "check")}
+        return "".join(f'<div class="regel" style="--ton:{ton[kopf][0]}"><h4>{symbol(ton[kopf][1])}{e(kopf)}</h4>'
+                       f'{fit("text", e(text), 13, 8)}<i>{e(prueft)}</i></div>' for kopf, text, prueft in k.abschnitte)
+    if k.stapel == "jokers":
+        return rund(k.id.replace(".", "_")) + fit("titel", e(k.titel), 16, 9) + fit("text mitte", e(k.text), 11.5, 8) + hinweis
+    if k.stapel == "clubs":
+        return fit("titel", e(k.titel), 17, 10) + fit("text mitte", e(k.text), 13, 9) + hinweis
+    if k.zeilen:
+        zeilen = "".join(f"<li>{e(z)}</li>" for z in k.zeilen)
+        return fit("titel", e(k.titel), 15, 9) + f'<div class="fit" style="flex:1" data-gross="10" data-klein="7"><ul>{zeilen}</ul></div>'
+    gross = 26 if "codewort" in k.klasse else 12
+    return rund(k.symbol) + fit("titel", e(k.titel), 16, 9) + fit("text mitte", e(k.text), gross, 8) + hinweis
 
 
 def ruecken_html(stapel: str | None) -> str:
     if stapel is None:
         return '<div class="ruecken"></div>'
     name, farbe, _ = STAPEL[stapel]
-    # Tintensparend: farbiger Rahmen und Schrift statt vollflächiger Farbe (externe Prüfung 11.12.2026).
-    return (f'<div class="ruecken"><div class="flaeche" style="border-color:{farbe};color:{farbe}"><div class="spiel">Kommst hier '
-            f'nicht rein</div><div class="tuer"></div><div class="art">{html.escape(name)}</div></div></div>')
+    return design.ruecken(stapel, name, farbe)
 
 
 def schnittmarken() -> str:
@@ -398,7 +343,7 @@ def seite(inhalt: list[str], fuss_links: str, fuss_rechts: str) -> str:
 
 def dokument(titel: str, body: str, css: str = CSS) -> str:
     return (f'<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>{html.escape(titel)}</title>'
-            f"<style>{css}</style></head><body>{body}</body></html>")
+            f"<style>{design.schriften_css()}{css}</style></head><body>{design.vorrat()}{body}{FIT_SKRIPT}</body></html>")
 
 
 def seitenplan(stapel: dict[str, list[Karte]]) -> list[tuple[str, list[Karte]]]:
@@ -434,34 +379,40 @@ def karten_dokumente(plan: list[tuple[str, list[Karte]]], umfang: str) -> tuple[
             dokument("Kommst hier nicht rein · Karten beidseitig", beidseitig))
 
 
-def beschnitt_dokument(plan: list[tuple[str, list[Karte]]]) -> str:
-    seiten = [f'<div class="beschnitt-seite">{karte_html(k)}</div>' for _, karten in plan for k in karten if not k.leer]
+def beschnitt_dokumente(plan: list[tuple[str, list[Karte]]]) -> tuple[str, str]:
+    """Für die Druckerei: jede Karte auf einer eigenen Seite mit Beschnitt, dazu je Stapel eine vollflächige Rückseite."""
     css = CSS.replace("@page { size: A4; margin: 0; }", f"@page {{ size: {KARTE_B + 2 * BESCHNITT}mm "
                       f"{KARTE_H + 2 * BESCHNITT}mm; margin: 0; }}")
-    return dokument("Kommst hier nicht rein · Druckerei", "".join(seiten), css)
+    vorn = [f'<div class="beschnitt-seite">{karte_html(k)}</div>' for _, karten in plan for k in karten if not k.leer]
+    hinten = [design.ruecken_voll(stapel, STAPEL[stapel][0], STAPEL[stapel][1]) for stapel in dict(plan)]
+    return (dokument("Kommst hier nicht rein · Druckerei", "".join(vorn), css),
+            dokument("Kommst hier nicht rein · Druckerei Rückseiten", "".join(hinten), css))
 
 
 # ---------- Bögen ----------
 
 BOGEN_CSS = """
 .bogen { padding: 14mm 14mm 10mm; }
-.bogen h1 { font-size: 16pt; margin: 0 0 1mm; }
+.bogen h1 { font-family: "Anton"; font-weight: 400; font-size: 18pt; line-height: 1.2; margin: 0 0 1.5mm; border-bottom: 1mm solid #ea3a80; }
 .bogen p { font-size: 9pt; margin: 0 0 4mm; color: #444; }
 .bogen table { border-collapse: collapse; width: 100%; table-layout: fixed; }
 .bogen th, .bogen td { border: 0.3mm solid #444; font-size: 9pt; text-align: center; padding: 0; }
-.bogen th { background: #eee; padding: 1.5mm 1mm; }
+.bogen th { background: #121118; color: #fff; padding: 1.5mm 1mm; }
+.punkte tr:first-child th:nth-child(n+3) { background: #fff; height: 11mm; }
+.punkte tr:nth-child(odd) td, .wetten tr:nth-child(odd) td { background: #f5f1f6; }
 .punkte td { height: 17mm; }
 .punkte .nr { width: 15mm; font-weight: 700; }
 .punkte .aktkopf { width: 28mm; }
 .punkte td.akt { font-size: 8pt; width: 26mm; text-align: left; padding-left: 2mm; color: #444; }
 .halb { height: 148.5mm; border-bottom: 0.3mm dashed #999; padding: 9mm 12mm 6mm; }
 .halb:last-child { border-bottom: 0; }
-.halb h1 { font-size: 13pt; margin: 0 0 1mm; display: flex; justify-content: space-between; }
-.halb h1 span { font-weight: 400; font-size: 10pt; }
+.halb h1 { font-size: 15pt; margin: 0 0 1.5mm; display: flex; justify-content: space-between; }
+.halb h1 span { font-family: "Barlow"; font-weight: 700; font-size: 10pt; }
 .halb p { font-size: 8pt; margin: 0 0 2.5mm; color: #444; }
 .wetten td { height: 9.5mm; }
 .wetten .nr { width: 14mm; font-weight: 700; }
-.wetten .tipp { width: 24mm; font-size: 8pt; color: #666; }
+.wetten .tipp { width: 24mm; }
+.wetten td.tipp { font-size: 8pt; color: #666; }
 .wetten th { font-size: 8pt; }
 .wetten td { height: 8.2mm; }
 .wetten .abzug { width: 16mm; }
@@ -510,17 +461,22 @@ def boegen_dokument() -> str:
 
 REGEL_CSS = """
 @page { size: A4; margin: 14mm 15mm; }
-body { font-size: 9.6pt; line-height: 1.4; }
+body { font-size: 9.6pt; line-height: 1.36; }
 .regeln { column-count: 2; column-gap: 8mm; }
-h1 { font-size: 20pt; margin: 0 0 3mm; column-span: all; }
-h2 { font-size: 12.5pt; margin: 4mm 0 1.5mm; color: #d93a73; break-after: avoid; }
-h3 { font-size: 10.5pt; margin: 3mm 0 1mm; break-after: avoid; }
+header { column-span: all; background: #121118; color: #fff; border-radius: 2.5mm; border-bottom: 1.6mm solid #ea3a80; padding: 6mm 8mm;
+         margin-bottom: 5mm; display: flex; justify-content: space-between; align-items: center; --logo: #fff; --stempel: #ff4f97; }
+header .logo { font-size: 20pt; }
+h1 { font-family: "Anton"; font-weight: 400; font-size: 19pt; margin: 0; }
+h2 { font-family: "Anton"; font-weight: 400; font-size: 14pt; line-height: 1.2; margin: 5mm 0 1.5mm; color: #121118;
+     border-left: 1.6mm solid #ea3a80; padding-left: 2mm; break-after: avoid; }
+h3 { font-family: "Anton"; font-weight: 400; font-size: 11pt; margin: 3mm 0 1mm; color: #a8225a; break-after: avoid; }
 p { margin: 0 0 2mm; }
 ul, ol { margin: 0 0 2mm; padding-left: 5mm; }
 li { margin-bottom: .8mm; }
 table { border-collapse: collapse; width: 100%; margin: 1mm 0 2.5mm; font-size: 8.6pt; break-inside: avoid; }
 th, td { border-bottom: 0.2mm solid #ccc; text-align: left; padding: .8mm 1mm; vertical-align: top; }
-th { border-bottom: 0.4mm solid #888; }
+th { background: #121118; color: #fff; border: 0; }
+tr:nth-child(odd) td { background: #f5f1f6; }
 code { font-size: 8.6pt; }
 @media screen { body { max-width: 190mm; margin: 10mm auto; } }
 """
@@ -576,9 +532,10 @@ def markdown_html(md: str) -> str:
 
 def regeln_dokument() -> str:
     md = REGELN.read_text(encoding="utf-8").split("<!-- ende-regelheft -->")[0]
-    return (f'<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Kommst hier nicht rein · Spielregel</title>'
-            f'<style>{CSS.split("/* Rückseiten */")[0].replace("@page { size: A4; margin: 0; }", "")}{REGEL_CSS}'
-            f'</style></head><body><div class="regeln">{markdown_html(md)}</div></body></html>')
+    css = CSS.replace("@page { size: A4; margin: 0; }", "") + REGEL_CSS
+    titel, rest = markdown_html(md).split("</h1>", 1)
+    kopf = f'<header>{design.LOGO}<h1>{titel.removeprefix("<h1>").split(": ")[-1]}</h1></header>'
+    return dokument("Kommst hier nicht rein · Spielregel", f'<div class="regeln">{kopf}{rest}</div>', css)
 
 
 # ---------- Ausgabe ----------
@@ -591,6 +548,7 @@ def pdf(dateien: list[Path]) -> None:
     skript = ("const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();"
               "const p=await b.newPage();for(const f of process.argv.slice(1)){"
               "await p.goto('file://'+f,{waitUntil:'load'});"
+              "await p.waitForSelector('body[data-fertig]',{state:'attached'});"
               "await p.pdf({path:f.replace(/\\.html$/,'.pdf'),preferCSSPageSize:true,printBackground:true});}"
               "await b.close();})().catch(e=>{console.error(e.message);process.exit(1)});")
     ergebnis = subprocess.run([node, "-e", skript, *[str(d.resolve()) for d in dateien]], capture_output=True, text=True)
@@ -607,11 +565,13 @@ def erzeugen(umfang: str = "komplett", seed: int = 1, beschnitt: bool = False, z
     plan = seitenplan(stapel)
     vorn, hinten, beidseitig = karten_dokumente(plan, umfang)
     ziel.mkdir(parents=True, exist_ok=True)
+    if not design.PORTRAETS.exists():
+        print("!! Keine Rollenporträts in build/portraits/: Die Rollenkarten zeigen Symbole. Bilder macht tools/portraits.sh.")
     dateien = {"karten.html": vorn, "rueckseiten.html": hinten, "karten-beidseitig.html": beidseitig,
                "boegen.html": boegen_dokument(),
                "regeln.html": regeln_dokument()}
     if beschnitt:
-        dateien["karten-druckerei.html"] = beschnitt_dokument(plan)
+        dateien["karten-druckerei.html"], dateien["rueckseiten-druckerei.html"] = beschnitt_dokumente(plan)
     pfade = []
     for name, inhalt in dateien.items():
         pfad = ziel / name

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="g" cx=".5" cy=".42" r=".62"><stop offset="0" stop-color="#7a4ab0"/><stop offset=".55" stop-color="#2e2c3a"/><stop offset="1" stop-color="#0a0a0e"/></radialGradient>
+    <clipPath id="c"><rect width="512" height="512" rx="84"/></clipPath>
+    <filter id="b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="13"/></filter>
+  </defs>
+  <g clip-path="url(#c)">
+    <rect width="512" height="512" fill="url(#g)"/>
+    <!-- Neonrahmen der Tür -->
+    <path d="M92 512V74H420V512" fill="none" stroke="#ff2e88" stroke-width="34" filter="url(#b)"/>
+    <path d="M92 512V74H420V512" fill="none" stroke="#ff2e88" stroke-width="22"/>
+    <path d="M92 512V74H420V512" fill="none" stroke="#f0a0b8" stroke-width="7"/>
+    <!-- Schultern, Hemd, Fliege -->
+    <path d="M24 512V424H488V512Z" fill="#1c1b24"/><path d="M24 424H488V438H24Z" fill="#4a4858"/>
+    <path d="M196 424H316V512H196Z" fill="#f6f2ea"/>
+    <path d="M204 430L246 446V474L204 490ZM308 430L266 446V474L308 490ZM242 444H270V476H242Z" fill="#c8203a"/>
+    <!-- Kopf -->
+    <path d="M206 384H306V430H206Z" fill="#a8724e"/>
+    <path d="M150 130H362V396H150Z" fill="#d6a07a"/>
+    <path d="M330 130H362V396H330Z" fill="#a8724e"/>
+    <path d="M150 130H362V152H150Z" fill="#f0c8a0"/>
+    <path d="M126 236H150V300H126ZM362 236H386V300H362Z" fill="#a8724e"/>
+    <!-- Sonnenbrille, Nase, Mund -->
+    <path d="M138 204H374V226H362V278H270V240H242V278H150V226H138Z" fill="#0a0a0e"/>
+    <path d="M164 222H196L178 250H164ZM284 222H316L298 250H284Z" fill="#ff2e88"/>
+    <path d="M234 268H278V318H234Z" fill="#f0c8a0"/><path d="M262 268H278V318H262Z" fill="#a8724e"/>
+    <path d="M200 346H312V360H200ZM190 356H208V372H190ZM304 356H322V372H304Z" fill="#5a3a22"/>
+    <!-- Ohrhörer -->
+    <path d="M376 288H390V330H400V372H390V424H380V366H388V340H376Z" fill="#e2e0e6"/>
+  </g>
+</svg>
