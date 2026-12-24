@@ -15,6 +15,7 @@ public partial class Game : Node
     public override void _ExitTree()
     {
         Diagnostics.NetLog.SaveLast();
+        GetTree().Root.SizeChanged -= Fit3D;
         if (Current == this) Current = null;
     }
 
@@ -30,6 +31,49 @@ public partial class Game : Node
     public Net.SteamMatchSetup? Steam { get; private set; }
     /// <summary>Stimmen der Mitspieler (Lip-Sync-Pegel für die Straße), nur über Steam.</summary>
     public Voice.VoiceChat? Voice => Steam?.Voice;
+
+    /// <summary>Zurück ins Hauptmenü: Szene neu laden, die Startschalter gelten danach nicht mehr.</summary>
+    public void ToMenu()
+    {
+        _menuNext = true;
+        GetTree().ReloadCurrentScene();
+    }
+
+    private static bool _menuNext;
+
+    /// <summary>Hauptmenü nur ohne Schalter (außer <c>--lang</c>), damit Tests, Aufnahmen und Steam-Einladungen direkt starten.</summary>
+    private static bool WantsMenu(string[] args) =>
+        _menuNext || System.Array.IndexOf(args, "--menu") >= 0
+        || Net.SteamService.LobbyFromCommandLine() is null && System.Array.TrueForAll(args, a => a.StartsWith("--lang="));
+
+    private void ShowMenu()
+    {
+        UI.MainMenu menu = null!;
+        menu = new UI.MainMenu((choice, players) =>
+        {
+            menu.QueueFree();
+            switch (choice)
+            {
+                case UI.MainMenu.Choice.Host: StartSteam(new[] { "--steam-host" }); break;
+                case UI.MainMenu.Choice.Browse: StartSteam(new[] { "--steam-browse" }); break;
+                case UI.MainMenu.Choice.Editor: OpenEditor(); break;
+                default: StartLocalMatch(new[] { $"--players={players}" }); break;
+            }
+        }) { Name = "MainMenu" };
+        AddChild(menu);
+    }
+
+    private void OpenEditor() => AddChild(new UI.DeckEditor(Cards.CardData.Load().Tags.RoleTags) { Name = "DeckEditor" });
+
+    /// <summary>
+    /// Die Oberfläche zeichnet in Fensterauflösung, die 3D-Szene mit höchstens 1080 Zeilen: So bleiben Texte auf
+    /// großen Monitoren scharf und die Straße behält ihren groben Look.
+    /// </summary>
+    private void Fit3D()
+    {
+        var root = GetTree().Root;
+        root.Scaling3DScale = Mathf.Clamp(1080f / Mathf.Max(1, root.Size.Y), 0.25f, 1f);
+    }
 
     private static int Arg(string[] args, string name, int fallback)
     {
@@ -81,6 +125,7 @@ public partial class Game : Node
         AddChild(new World.StreetPresenter(Street, match) { Name = "StreetPresenter" });
         Hud = new UI.MatchHud(match) { Name = "Hud", VoiceSource = () => Voice };
         AddChild(Hud);
+        AddChild(new UI.PauseMenu(ToMenu) { Name = "PauseMenu" });
         // Aufnahme-Hilfen für den Clip-Test (2.2): --aufnahme, für Shorts dazu --hochformat.
         var args = OS.GetCmdlineUserArgs();
         bool portrait = System.Array.IndexOf(args, "--hochformat") >= 0;
@@ -141,10 +186,16 @@ public partial class Game : Node
         Street = new World.ClubStreet { Name = "ClubStreet" };
         AddChild(Street);
         var args = OS.GetCmdlineUserArgs();
+        bool menu = WantsMenu(args);
+        _menuNext = false;
+        // Gespeicherte Wahl nur im normalen Start: Tests und Bilder sollen nicht von user://settings.cfg abhängen.
+        if (menu || args.Length == 0) Settings.DisplaySettings.Apply();
         if (System.Array.Find(args, a => a.StartsWith("--lang=")) is { } lang) TranslationServer.SetLocale(lang["--lang=".Length..]);
         bool test = System.Array.Exists(args, a => a.StartsWith("--net-test") || a == "--steam-test" || a == "--no-match");
-        if (System.Array.IndexOf(args, "--deck-editor") >= 0)
-            AddChild(new UI.DeckEditor(Cards.CardData.Load().Tags.RoleTags) { Name = "DeckEditor" });
+        Fit3D();
+        GetTree().Root.SizeChanged += Fit3D;
+        if (menu) ShowMenu();
+        else if (System.Array.IndexOf(args, "--deck-editor") >= 0) OpenEditor();
         else if (!test && !StartSteam(args)) StartLocalMatch(args);
 #if TESTSKRIPTE
         Testing.TestScripts.Start(this, OS.GetCmdlineUserArgs());

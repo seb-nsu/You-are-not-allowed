@@ -69,12 +69,19 @@ public partial class UiTest : Node
         {
             // Bild erst ein paar Bilder nach dem Phasenwechsel, damit Oberfläche und Straße nachgezogen haben.
             string key = match.View.Finished ? "done" : match.View.Round.Phase.ToString().ToLowerInvariant();
-            if (key != _shotKey) { _shotKey = key; _shotDelay = 12; }
+            // Als Türsteher und im eigenen Plädoyer sieht die Oberfläche anders aus: eigene Bilder
+            if (!match.View.Finished && match.View.Round.BouncerId == match.MyId) key += "-tuer";
+            else if (!match.View.Finished && match.View.Round.Phase == RoundPhase.Plea && match.View.Round.Queue[match.View.Round.Current] == match.MyId) key += "-ich";
+            if (key != _shotKey) { _shotKey = key; _shotDelay = 20; }
             if (--_shotDelay == 0 && _shotPhases.Add(key))
             {
                 DirAccess.MakeDirRecursiveAbsolute(_shots);
                 GetViewport().GetTexture().GetImage().SavePng($"{_shots}/{_shotPhases.Count:00}-{key}.png");
             }
+            // Erst weiterklicken, wenn das Bild dieser Phase da ist; so lange steht auch die Uhr, sonst läuft die Phase
+            // beim langsamen Software-Renderer ab, bevor geklickt wurde.
+            match.TimeScale = _shotDelay > 0 && !_shotPhases.Contains(key) ? 0 : 4;
+            if (_shotDelay > 0 && !_shotPhases.Contains(key)) return;
             if (match.View.Finished && !_shotPhases.Contains("done")) return;
         }
 
@@ -109,13 +116,13 @@ public partial class UiTest : Node
         var buttons = all.Where(b => !b.Disabled).ToList();
         foreach (var prefix in Priority)
         {
-            var button = buttons.FirstOrDefault(b => ((string)b.GetMeta("action")).StartsWith(prefix) && !(b is CheckBox c && c.ButtonPressed));
+            var button = buttons.FirstOrDefault(b => ((string)b.GetMeta("action")).StartsWith(prefix) && !(b.ToggleMode && b.ButtonPressed));
             if (button is null) continue;
             if (prefix == "favorite_" && all.Any(b => ((string)b.GetMeta("action")).StartsWith("favorite_") && b.Disabled)) continue;
-            if (prefix == "admit_" && buttons.OfType<CheckBox>().Count(c => c.ButtonPressed) >= (match.Players <= 4 ? 1 : 2)) continue;
+            if (prefix == "admit_" && buttons.Count(b => b.ToggleMode && b.ButtonPressed) >= (match.Players <= 4 ? 1 : 2)) continue;
             string action = (string)button.GetMeta("action");
             _pressed[action] = _pressed.GetValueOrDefault(action) + 1;
-            if (button is CheckBox box) box.ButtonPressed = true;
+            if (button.ToggleMode) button.ButtonPressed = true;
             else button.EmitSignal(BaseButton.SignalName.Pressed);
             _sincePress = 0;
             return;

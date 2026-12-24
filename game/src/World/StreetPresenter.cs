@@ -13,7 +13,7 @@ namespace KommstHierNichtRein.World;
 /// <summary>
 /// Zeigt den Zustand der Partie auf der Clubstraße: Gäste in Schlangen-Reihenfolge, wer vorspricht, steht im
 /// Spotlight; der Türsteher steht neben der Tür; beim Stempel geht die Tür auf und die Eingelassenen gehen rein.
-/// Platzhalter-Säulen mit Namen und Rolle, bis die Avatare aus 1.6 kommen.
+/// Namen, Rollen und Merkmale stehen auf den Schildern aus <see cref="UI.NamePlates"/>.
 /// </summary>
 public partial class StreetPresenter : Node
 {
@@ -21,6 +21,8 @@ public partial class StreetPresenter : Node
     private readonly ClubStreet _street;
     private readonly LocalMatch _match;
     private readonly Dictionary<string, Avatar> _avatars = new();
+    private readonly Dictionary<string, Color> _colors = new();
+    private UI.NamePlates _plates = null!;
     private CardTexts _texts => _match.Texts;
 
     public StreetPresenter(ClubStreet street, LocalMatch match)
@@ -34,18 +36,14 @@ public partial class StreetPresenter : Node
     public override void _Ready()
     {
         _street.ClearPlaceholders();
-        var colors = new[] { 0.0f, 0.13f, 0.3f, 0.5f, 0.62f, 0.75f, 0.88f, 0.95f };
+        _plates = new UI.NamePlates(_street.Camera) { Name = "NamePlates" };
+        AddChild(_plates);
         foreach (var (p, i) in _match.View.Players.Select((p, i) => (p, i)))
         {
-            var avatar = _street.CreateAvatar("Avatar_" + p.Id, Color.FromHsv(colors[i % colors.Length], 0.6f, 0.9f), 1f);
-            var label = new Label3D
-            {
-                Name = "Label", Position = new Vector3(0, 2.1f, 0), FontSize = 26, Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
-                Shaded = false, AutowrapMode = TextServer.AutowrapMode.WordSmart, Width = 260, OutlineSize = 8,
-            };
-            avatar.AddChild(label);
-            _avatars[p.Id] = avatar;
+            _colors[p.Id] = PlayerColors.Of(i);
+            _avatars[p.Id] = _street.CreateAvatar("Avatar_" + p.Id, _colors[p.Id], 1f);
         }
+        _street.FrameQueue(_match.View.Players.Count);
         _match.ViewChanged += Sync;
         Sync();
     }
@@ -94,7 +92,7 @@ public partial class StreetPresenter : Node
             _wordCounter?.QueueFree();
             _wordCounter = new Label3D
             {
-                Name = "WordCounter", Position = new Vector3(0, 2.35f, 0), FontSize = 40, OutlineSize = 10,
+                Name = "WordCounter", Position = new Vector3(0, 2.35f, 0), Font = UI.Ui.Title, FontSize = 40, OutlineSize = 10,
                 Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, Shaded = false,
             };
             _avatars[r.BouncerId].AddChild(_wordCounter);
@@ -112,7 +110,7 @@ public partial class StreetPresenter : Node
         if (!_avatars.TryGetValue(targetId, out var avatar)) return;
         var label = new Label3D
         {
-            Text = Tr("CLUB_SNITCHED"), Position = new Vector3(0, 2.9f, 0), FontSize = 44, OutlineSize = 10,
+            Text = Tr("CLUB_SNITCHED"), Position = new Vector3(0, 2.9f, 0), Font = UI.Ui.Title, FontSize = 52, OutlineSize = 12,
             Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, Shaded = false, Modulate = new Color(1f, 0.8f, 0.2f),
         };
         avatar.AddChild(label);
@@ -154,19 +152,11 @@ public partial class StreetPresenter : Node
         foreach (var p in v.Players)
         {
             var avatar = _avatars[p.Id];
-            var label = avatar.GetNode<Label3D>("Label");
             bool bouncer = p.Id == r.BouncerId;
             avatar.Scale = Vector3.One * (bouncer ? 2f : 1f);
             avatar.Bouncer = bouncer;
             var guest = r.Guests.FirstOrDefault(g => g.PlayerId == p.Id);
             avatar.SetProps(bouncer || guest is null ? null : _match.Decks.Roles.FirstOrDefault(c => c.Id == guest.RoleId)?.Props);
-            label.Text = bouncer ? p.Name : $"{p.Name}\n{(guest is null ? "" : _texts.Role(guest.RoleId))}";
-            if (!bouncer && guest is not null && _texts.RoleTraits(guest.RoleId) is { Length: > 0 } traits) label.Text += $"\n[{traits}]";
-            if (p.Away) label.Text += "\n" + Tr("AWAY_TOILET");
-            label.Modulate = p.Away ? new Color(1, 1, 1, 0.55f) : Colors.White;
-            label.FontSize = bouncer ? 14 : 26;
-            label.Position = new Vector3(0, bouncer ? 1.95f : 2.15f + (r.Queue.IndexOf(p.Id) % 2) * 0.45f, 0);
-
             Vector3 target;
             bool visible = true;
             if (bouncer) target = _street.BouncerSpot.Position;
@@ -186,8 +176,13 @@ public partial class StreetPresenter : Node
                 else target = _street.QueueSpots[System.Math.Min(slot, _street.QueueSpots.Count - 1)].Position + new Vector3(slot >= _street.QueueSpots.Count ? slot - _street.QueueSpots.Count + 1 : 0, 0, 0);
             }
             avatar.Visible = visible;
+            // Wer schon geredet hat, steht links zusammen; dort würden sich die Schilder nur überdecken.
+            bool done = !bouncer && r.Phase == RoundPhase.Plea && r.Queue.IndexOf(p.Id) < r.Current;
             // In der Urteilsfahrt liegen bei acht Gästen die Namensschilder übereinander (ChatGPT-Prüfung): kurz ausblenden.
-            label.Visible = r.Phase != RoundPhase.Stamp;
+            // Am Ende gehört die Bühne der Ergebniskarte.
+            _plates.Set(p.Id, avatar, new UI.NamePlates.Info(p.Name, _colors[p.Id], bouncer || guest is null ? "" : _texts.Role(guest.RoleId),
+                bouncer || guest is null ? System.Array.Empty<string>() : _texts.Card<Core.Cards.RoleCard>(guest.RoleId).Tags,
+                p.Away ? Tr("AWAY_TOILET") : "", r.Phase is not (RoundPhase.Stamp or RoundPhase.Review) && !v.Finished && !done));
             if (avatar.Position.DistanceTo(target) > 0.01f)
                 avatar.CreateTween().TweenProperty(avatar, "position", target, Walk).SetTrans(Tween.TransitionType.Sine);
         }

@@ -2,7 +2,7 @@ using Godot;
 
 namespace KommstHierNichtRein.World;
 
-/// <summary>Materialien für die Greybox: PS1-Shader mit einer Farbe (später Texturen aus der Art-Bible).</summary>
+/// <summary>Materialien der Straße: PS1-Shader mit einer Farbe (Texturen in <see cref="StreetTextures"/>) und leuchtende Röhren.</summary>
 public static class Greybox
 {
     private static Shader? _ps1;
@@ -15,12 +15,10 @@ public static class Greybox
         return m;
     }
 
-    public static StandardMaterial3D Neon(Color color) => new()
+    public static StandardMaterial3D Neon(Color color, float energy = 3f) => new()
     {
-        AlbedoColor = color,
-        EmissionEnabled = true,
-        Emission = color,
-        EmissionEnergyMultiplier = 3f,
+        // Unbeleuchtet zählt nur die Grundfarbe; über 1 überstrahlt sie und der Glow der Umgebung greift.
+        AlbedoColor = energy <= 1f ? color : new Color(color.R * energy * 0.6f, color.G * energy * 0.6f, color.B * energy * 0.6f),
         ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
     };
 }

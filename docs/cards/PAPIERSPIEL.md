@@ -23,7 +23,7 @@ Punkteblock führt, nimmt auch die Zeit.
 ## Vorbereitung
 
 1. Sortiert die grauen Karten: Türsteher, Peak-Time, Afterhour und Praktikant legt ihr griffbereit. Die zwölf
-   Codewort-Karten mischt ihr zu einem eigenen verdeckten Stapel, die „Kein Codewort“-Karten liegen daneben.
+   Codewort-Karten (gelber Kopf) mischt ihr zu einem eigenen verdeckten Stapel, die „Kein Codewort“-Karten liegen daneben.
 2. Mischt die Tierrollen in die Rollen. Mischt Rollen, Ausreden, Geheimziele, Aufträge und Joker jeweils für sich
    und legt sie verdeckt in die Mitte. Lasst neben jedem Stapel Platz für eine Ablage.
 3. Nehmt zum Einstieg die fünf Start-Clubs (Techno-Bunker, Seniorentanztee, Raumstation-Lounge, Zoo nach
@@ -225,12 +225,18 @@ python3 tools/papierspiel.py --umfang start   # kleiner Satz zum Reinschnuppern 
 
 Das Skript schreibt `karten.html` (Vorderseiten), `rueckseiten.html`, `karten-beidseitig.html` (Vorder- und
 Rückseiten abwechselnd, zum beidseitigen Druck über die lange Kante), `boegen.html` (Punkteblock und
-Spielerblätter) und `regeln.html`. Im Browser mit Strg+P drucken: A4, Skalierung 100 %, Ränder „Keine“,
+Spielerblätter) und `regeln.html`. Mit `--beschnitt` kommen für die Druckerei `karten-druckerei.html` (eine Karte pro
+Seite) und `rueckseiten-druckerei.html` (je Stapel eine vollflächige Rückseite) dazu. Im Browser mit Strg+P drucken: A4, Skalierung 100 %, Ränder „Keine“,
 Hintergrundgrafiken an. Mit `--pdf` entstehen die PDFs direkt, wenn Playwright für Node installiert ist.
 
 Rückseiten sind freiwillig und tintensparend (farbiger Rahmen statt farbiger Fläche). Wer sie will, druckt beidseitig über die lange Kante. Die Rückseiten sind dafür
 gespiegelt angeordnet, haben aber einen weißen Rand, weil kein Heimdrucker auf den Millimeter genau wendet.
 Einfacher ist: einseitig drucken und in undurchsichtige Kartenhüllen stecken.
+
+**Figurenbilder:** Vor dem ersten Druck einmal `bash tools/portraits.sh` starten. Godot fotografiert die Figuren aus dem
+Spiel nach `build/portraits/`, das Skript nimmt sie von selbst. Rollen ohne Kostüm (derzeit 21) und Karten ohne Bilder
+zeigen groß das Symbol ihres ersten Merkmals. Die Gestaltung steht in `tools/papierspiel_design.py`, die Regeln dazu in
+[ART-BIBLE.md](../ART-BIBLE.md), Abschnitt 10.
 
 ### Kartengröße: 63 × 88 mm
 

@@ -75,28 +75,22 @@ public partial class RecordingAids : Node
         foreach (var side in new[] { "left", "right", "top" }) anchor.AddThemeConstantOverride("margin_" + side, _portrait ? 24 : 60);
         _overlay.AddChild(anchor);
         _card = new PanelContainer { SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter, CustomMinimumSize = new Vector2(_portrait ? 480 : 640, 0) };
-        _card.AddThemeStyleboxOverride("panel", new StyleBoxFlat
-        {
-            BgColor = new Color(0.07f, 0.04f, 0.12f, 0.88f), BorderColor = new Color(1f, 0.3f, 0.75f),
-            BorderWidthBottom = 4, BorderWidthTop = 4, BorderWidthLeft = 4, BorderWidthRight = 4,
-            CornerRadiusBottomLeft = 14, CornerRadiusBottomRight = 14, CornerRadiusTopLeft = 14, CornerRadiusTopRight = 14,
-            ContentMarginLeft = 22, ContentMarginRight = 22, ContentMarginTop = 14, ContentMarginBottom = 14,
-        });
+        _card.AddThemeStyleboxOverride("panel", UI.Ui.Box(UI.Ui.Paper, 12, 16, UI.CardView.ExcuseColor, 5));
         anchor.AddChild(_card);
         var box = new VBoxContainer();
         _card.AddChild(box);
-        _role = CardLabel(_portrait ? 34 : 30, new Color(1f, 0.85f, 0.2f));
-        _excuse = CardLabel(_portrait ? 28 : 24, Colors.White);
+        _role = CardLabel(_portrait ? 34 : 30, UI.Ui.Night, UI.Ui.Title);
+        _excuse = CardLabel(_portrait ? 28 : 24, UI.Ui.Ink, UI.Ui.Bold);
         box.AddChild(_role);
         box.AddChild(_excuse);
     }
 
-    private static Label CardLabel(int size, Color color)
+    private static Label CardLabel(int size, Color color, Font font)
     {
         var label = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart, HorizontalAlignment = HorizontalAlignment.Center };
         label.AddThemeFontSizeOverride("font_size", size);
         label.AddThemeColorOverride("font_color", color);
-        label.AddThemeConstantOverride("outline_size", 6);
+        label.AddThemeFontOverride("font", font);
         return label;
     }
 

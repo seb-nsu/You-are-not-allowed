@@ -10,6 +10,7 @@ namespace KommstHierNichtRein.Testing;
 /// <list type="bullet">
 /// <item><c>--smoke-test</c>: Kern, Shader und Texte laden, einige Bilder laufen lassen (CI und Export-Test)</item>
 /// <item><c>--screenshot=pfad.png [--door-open] [--club=club.id]</c>: Bild der Clubstraße speichern (braucht Renderer)</item>
+/// <item><c>--portraits=ordner</c>: Rollenporträts für die gedruckten Karten (<c>tools/portraits.sh</c>)</item>
 /// <item><c>--ui-test [--shots=ordner]</c>: ganze Partie gegen Bots nur über die Knöpfe der Oberfläche</item>
 /// <item><c>--net-test[=N]</c>: Host und N−1 Bot-Clients über ENet spielen eine ganze Partie (Standard 3)</item>
 /// <item><c>--test-lobby[=N]</c>: Chaos-Bot-Test, Host und N−1 Clients über ENet, mindestens 10 Runden mit Revanche (Standard 6)</item>
@@ -24,7 +25,11 @@ public static class TestScripts
         if (args.Contains("--smoke-test")) game.AddChild(new SmokeTest { Name = "SmokeTest" });
         else if (args.FirstOrDefault(a => a.StartsWith("--screenshot=")) is { } shot)
             game.AddChild(new ScreenshotTest(shot["--screenshot=".Length..], args.Contains("--door-open"),
-                args.FirstOrDefault(a => a.StartsWith("--club="))?["--club=".Length..]) { Name = "ScreenshotTest" });
+                args.FirstOrDefault(a => a.StartsWith("--club="))?["--club=".Length..],
+                args.FirstOrDefault(a => a.StartsWith("--view="))?["--view=".Length..]) { Name = "ScreenshotTest" });
+        else if (args.FirstOrDefault(a => a.StartsWith("--portraits=")) is { } portraits)
+            game.AddChild(new PortraitExport(portraits["--portraits=".Length..],
+                args.FirstOrDefault(a => a.StartsWith("--portrait-limit=")) is { } limit && int.TryParse(limit["--portrait-limit=".Length..], out var l) ? l : 0) { Name = "PortraitExport" });
         else if (args.Contains("--ui-test"))
             game.AddChild(new UiTest(args.FirstOrDefault(a => a.StartsWith("--shots="))?["--shots=".Length..]) { Name = "UiTest" });
         else if (args.FirstOrDefault(a => a.StartsWith("--net-test")) is { } net)

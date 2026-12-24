@@ -51,7 +51,7 @@ class PapierspielTest(unittest.TestCase):
         try:
             pfade = ps.erzeugen("start", 1, beschnitt=True, ziel=ziel)
             self.assertEqual({p.name for p in pfade}, {"karten.html", "rueckseiten.html", "karten-beidseitig.html", "boegen.html",
-                                                      "regeln.html", "karten-druckerei.html"})
+                                                      "regeln.html", "karten-druckerei.html", "rueckseiten-druckerei.html"})
         finally:
             shutil.rmtree(ziel)
 

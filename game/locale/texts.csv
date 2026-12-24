@@ -3,7 +3,6 @@ GAME_TITLE,Kommst hier nicht rein,You Are Not Allowed
 VERDICT_IN,DU KOMMST REIN,YOU’RE IN
 VERDICT_OUT,KOMMST HIER NICHT REIN,NOT TONIGHT
 PLAYER_YOU,Du,You
-HUD_TOP,Runde {0}/{1} · {2} · {3}: {4} · {5},Round {0}/{1} · {2} · {3}: {4} · {5}
 HUD_WARMUP_RULE,Noch keine Hausregel,No house rule yet
 ACT_WARMUP,Warm-up 22:00,Warm-up 10 pm
 ACT_PEAKTIME,Peak-Time 01:00 · Megafon · ×2,Peak time 1 am · Megaphone · ×2
@@ -16,11 +15,7 @@ PHASE_STAMP,Urteil,Verdict
 PHASE_GUESS,Auftrag raten,Guess the order
 PHASE_REVIEW,Abrechnung,Scoring
 PHASE_DONE,Siegerehrung,Awards
-HUD_YOUR_CARDS,Deine Karten,Your cards
 HUD_YOU_ARE_BOUNCER,Du bist Türsteher.,You’re the bouncer.
-HUD_BAN,Bann:,Ban:
-HUD_DUTY,Pflicht:,Requirement:
-HUD_ROLE,Rolle:,Role:
 TAG_ANIMAL,Tier,Animal
 TAG_HAT,Hut,Hat
 TAG_GLASSES,Brille,Glasses
@@ -32,10 +27,6 @@ TAG_FANCY,Schick,Dressy
 TAG_SPORTY,Sportlich,Sporty
 TAG_ROYAL,Adel,Royal
 TAG_FOOD,Essen,Food
-HUD_EXCUSE,Ausrede:,Excuse:
-HUD_GOAL,Geheimziel:,Secret goal:
-HUD_JOKER,Joker:,Joker:
-HUD_CHAOS,Chaos-Karte:,Chaos card:
 HUD_PLAY_CARD,Zünden,Play it
 HUD_RAID,Razzia! Eine Regel lautet:,Raid! One rule says:
 HUD_SECOND_CHANCE,Zweite Chance: {0} legt einen Satz nach. Dann gilt das neue Urteil.,Second chance: {0} adds one more sentence. Then the new verdict stands.
@@ -69,7 +60,6 @@ HUD_COMPLAINED,Beschwerde zurückziehen,Withdraw complaint
 HUD_NEXT,Weiter,Next
 HUD_SCORES,Punkte,Points
 HUD_REPORT,Regelbruch petzen (zählt ab {0}),Report rule break (counts at {0})
-HUD_LAST_ROUND,Letzte Runde,Last round
 HUD_TAG_BOUNCER,(Türsteher),(bouncer)
 HUD_TAG_VEST,(Praktikant),(intern)
 HUD_TAG_AWAY,(auf Toilette),(in the bathroom)
@@ -107,7 +97,6 @@ BROWSER_SEARCHING,Suche Lobbys …,Searching lobbies…
 BROWSER_NONE,Keine passende Lobby offen. Mach selbst eine auf.,No matching lobby open. Host one yourself.
 BROWSER_FOUND,{0} Lobbys gefunden,{0} lobbies found
 BROWSER_FOUND_ONE,1 Lobby gefunden,1 lobby found
-BROWSER_ROW,"{0} · {1} · {2} · {3}/{4}","{0} · {1} · {2} · {3}/{4}"
 BROWSER_JOIN,Beitreten,Join
 LANG_DE,Deutsch,German
 LANG_EN,Englisch,English
@@ -189,3 +178,25 @@ EDITOR_UPLOADED,Im Workshop veröffentlicht.,Published to the Workshop.
 EDITOR_UPLOAD_FAILED,Upload fehlgeschlagen: {0},Upload failed: {0}
 WORKSHOP_NEEDS_APPID,Workshop noch nicht verfügbar,Workshop unavailable for now
 WORKSHOP_ACCEPT_LEGAL,Bitte stimme im Steam-Overlay der Workshop-Vereinbarung zu.,Please accept the Workshop agreement in the Steam overlay.
+HUD_ROUND,Runde {0} von {1},Round {0} of {1}
+CARD_ROLE,Rolle,Role
+CARD_EXCUSE,Ausrede,Excuse
+CARD_GOAL,Geheimziel,Secret goal
+CARD_ORDER,Auftrag,Order
+CARD_JOKER,Joker,Joker
+CARD_CHAOS,Chaos-Karte,Chaos card
+CARD_BAN,Bann,Ban
+CARD_DUTY,Pflicht,Requirement
+MENU_CLAIM,Überrede den Türsteher.,Talk your way past the bouncer.
+MENU_PLAY_BOTS,Gegen Bots spielen,Play against bots
+MENU_PLAYERS,{0} Spieler,{0} players
+MENU_HOST,Mit Freunden spielen,Play with friends
+MENU_BROWSE,Öffentliche Lobbys,Public lobbies
+MENU_EDITOR,Deck-Editor,Deck editor
+MENU_LANGUAGE,English,Deutsch
+MENU_FULLSCREEN,Vollbild,Full screen
+MENU_QUIT,Beenden,Quit
+MENU_BACK,Zum Hauptmenü,Main menu
+MENU_RESUME,Weiterspielen,Resume
+MENU_PAUSE,Kurz Luft schnappen,Getting some air
+MENU_PAUSE_NOTE,Die Partie läuft weiter.,The match keeps running.

@@ -47,7 +47,7 @@ Auf dem Spiele-PC mit Steam geprüft (7. Dezember 2026): Steam startet mit App 4
 
 **Figuren (1.6):** Arbeitsannahme, bis Rollenkarten Props tragen: Der Hut hängt am Platz in der Spielerliste (Zylinder, Kappe, Partyhut, ohne). Der Türsteher wechselt jede Runde; die Figur tauscht dann den Körper, der Hut bleibt nur bei Gästen. Modelle blicken nach +Z zur Straße, 16 Blockbench-Einheiten = 1 m.
 
-Noch offen für Woche 1 und 2: der Test mit einem zweiten Steam-Konto (1.8, Client-Weg, Stimme über das Netz, Megafon beim Mitspieler). Ein Bild der Straße erzeugt `--screenshot=pfad.png` (braucht einen Renderer, in der Cloud mit `xvfb-run` und `--rendering-driver opengl3`).
+Noch offen für Woche 1 und 2: der Test mit einem zweiten Steam-Konto (1.8, Client-Weg, Stimme über das Netz, Megafon beim Mitspieler). Ohne Argumente startet das Spiel im Hauptmenü (`--menu` erzwingt es, Esc öffnet in der Partie das Pausenmenü). Lobby und Lobbysuche zeigt ohne Steam `--screenshot=pfad.png --no-match --view=lobby` bzw. `--view=browser`. Ein Bild der Straße erzeugt `--screenshot=pfad.png` (braucht einen Renderer, in der Cloud mit `xvfb-run` und `--rendering-driver opengl3`).
 
 ## Spielen
 
