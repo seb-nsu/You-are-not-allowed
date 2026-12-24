@@ -21,8 +21,8 @@ public static class RolePortrait
     /// <summary>Ohne echten Renderer (headless) gibt es keine Bilder; die Karte zeigt dann ihr Symbol.</summary>
     public static bool Available => DisplayServer.GetName() != "headless";
 
-    /// <summary>Nur Rollen mit Kostüm bekommen ein Porträt. Ein nackter Grundkörper würde nichts über die Rolle sagen.</summary>
-    public static bool Has(RoleCard role) => role.Props is { Count: > 0 };
+    /// <summary>Ein Porträt bekommt, wer Props oder ein eigenes Aussehen hat. Ein Alltagsgast würde nichts über die Rolle sagen.</summary>
+    public static bool Has(RoleCard role) => role.Props is { Count: > 0 } || FigureCatalog.All.ContainsKey(role.Id);
 
     /// <summary>Kleidungsfarbe fest nach ID, damit dieselbe Karte immer gleich aussieht.</summary>
     public static Color ClothesOf(string roleId) =>
@@ -62,13 +62,13 @@ public static class RolePortrait
         });
         stage.AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-35, 35, 0), LightEnergy = 1.1f });
         stage.AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-20, -70, 0), LightEnergy = 0.35f, LightColor = Color.FromHtml("ff5ad2") });
-        var avatar = new Avatar(ClothesOf(role.Id)) { RotationDegrees = new Vector3(0, 18, 0) };
+        var avatar = new Avatar(ClothesOf(role.Id)) { RotationDegrees = new Vector3(0, 18, 0), Animated = false };
         stage.AddChild(avatar);
         var camera = new Camera3D { Projection = Camera3D.ProjectionType.Perspective, Fov = 24, Current = true };
         stage.AddChild(camera);
         root.CallDeferred(Node.MethodName.AddChild, stage);
         await root.ToSignal(stage, Node.SignalName.Ready);
-        avatar.SetProps(role.Props);
+        avatar.SetRole(role);
 
         // Brustbild: von der Oberkante (mit Hut) knapp bis unter die Hände.
         var box = Bounds(avatar);

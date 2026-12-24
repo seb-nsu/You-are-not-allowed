@@ -140,3 +140,20 @@ Die Druckfarben sind gedeckter, weil Neon auf Papier nicht leuchtet.
 **Symbole** liegen als weiße SVG in `game/assets/ui/icons/` (64 × 64, eine Fläche, keine Verläufe): `tag_<merkmal>`, `kind_<kartenart>`, `joker_<id>`. Ein neuer Joker braucht ein Symbol mit seiner ID, sonst zeigt die Karte im Spiel den Stern.
 
 **Vorbilder** (Recherche 24.12.2026): [Jackbox](https://www.builtinchicago.org/articles/jackbox-games-design-party-pack) (eine Aufgabe zur Zeit), [Balatro](https://blakecrosley.com/guides/design/balatro) (Farbe als Ordnung, Karte hebt sich beim Zeigen), [Techno Banter](https://www.thesixthaxis.com/?p=442473) (Clubtür in Low-Res mit modernem Licht), [Not Tonight 2](https://www.pcgamer.com/not-tonight-2-review) (Klemmbrett und Papiere). Grundregeln: [sieben HUD-Fehler](https://bootcamp.uxdesign.cc/7-obvious-beginner-mistakes-with-your-games-hud-from-a-ui-ux-art-director-d852e255184a), [drei Prinzipien für Spielkarten](https://danielsolisblog.blogspot.com/2024/02/three-principles-of-card-design.html).
+
+## 11. Aussehen der Figuren und Clubs
+
+**Figuren.** Jede Rolle ist entweder ein eigener Körper (Tier, Essen, Fabelwesen) oder ein Mensch aus Baukastenteilen: Hautton, Frisur, Haarfarbe, Bart, Kleidung, Hose. Was wer trägt, steht in `game/data/props/figures.json`. Das ist reine Optik; Regeln und Merkmale hängen nur an `props` und `tags` in `roles.json`.
+
+- Die Rolle muss ohne Text erkennbar sein, auch als kleines Kartenbild. Ein großes Zeichen (Uniform, Schürze, Flügel) zählt mehr als drei kleine.
+- Mindestens ein großes Kleidungsstück behält die Spielerfarbe (`kleidung…`), sonst findet man den Mitspieler nicht wieder.
+- Hauttöne sind über alle Berufe und Rollen gemischt. Nur Vampir, Zombie, Teufel und Vogelscheuche haben eigene.
+- Unter einem geschlossenen Hut verschwindet der obere Teil der Frisur (`oben…`), Seiten und Nacken bleiben.
+
+**Bewegung.** `Puppet.cs` dreht Teile um ihr Gelenk und erkennt sie am Namen: `arm`, `hand`, `bein`, `schuh`, `fluegel`, jeweils mit `_r` oder `_l` am Ende. Neue Körper und Kleidung müssen sich daran halten, dann gehen, reden, jubeln und trauern sie von selbst. Kontrolle: `--no-match --screenshot=bild.png --view=motion`.
+
+**Neue Teile** kommen in `tools/blockbench/figuren_bauen.py`: eine Funktion je Modell, danach das Skript laufen lassen und Godot importieren.
+
+**Clubs.** Jeder Club hat eigene Deko in `ClubDecor.cs`. Links vom Türsteher steht ein großes Stück (Rakete, Torte, Boxentürme), über der Schlange hängt etwas an der Wand. Tür, Türsteher, Teppich und Schlange bleiben frei. Texte an der Wand stehen in `texts.csv`.
+
+**Spielsymbol.** Der Türsteher vor der Neontür, Quelle `art/icon/icon.svg`. Es muss bei 16 Pixeln noch als Gesicht mit Sonnenbrille lesbar sein.

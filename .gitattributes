@@ -16,6 +16,7 @@
 *.glb binary
 *.gltf.bin binary
 *.png binary
+*.ico binary
 *.aseprite binary
 *.ase binary
 *.ttf binary

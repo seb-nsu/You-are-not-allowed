@@ -22,9 +22,9 @@ Quellen: [GamingOnLinux, 17.01.2026](https://gamingonlinux.com/2026/01/valve-twe
 | Programmcode, Tests, Werkzeuge | Claude Code schreibt den Großteil | ja, als Programm | nach dem Formular von 2026 nicht gemeint (Entwicklungswerkzeug) |
 | Kartentexte (Rollen, Ausreden, Ziele, Aufträge, Joker, Codewörter) | Entwürfe von Claude | ja | **nur, wenn die finalen Texte KI-Entwürfe bleiben.** Schreibt Sebastian sie neu (Plan 0P.2), entfällt die Angabe |
 | Englische Übersetzung | Rohentwurf von Claude | ja | wie Kartentexte: entfällt nur, wenn ein Mensch sie neu fasst; bloßes Korrekturlesen reicht eher nicht |
-| 3D-Figuren, Hüte, Brillen, Tür | Claude baut sie über den Blockbench-MCP | ja | **offenlegen, wenn die finalen Modelle so entstehen** (E-10 b). Bei E-10 a (von Hand gebaut) entfällt es |
+| 3D-Figuren, Frisuren, Kleidung, Hüte, Brillen, Tür | Claude baut sie über den Blockbench-MCP oder per Skript (`tools/blockbench/`) | ja | **offenlegen, wenn die finalen Modelle so entstehen** (E-10 b). Bei E-10 a (von Hand gebaut) entfällt es |
 | Texturen | geplant von Hand in Aseprite | ja | keine |
-| Symbole der Oberfläche, Texturen der Clubstraße | Claude schreibt sie als SVG und Code (24.12.2026) | ja | wie die 3D-Figuren: offenlegen, Satz in Fassung B um „Symbole und Straßentexturen“ ergänzen |
+| Symbole der Oberfläche, Spielsymbol, Texturen und Deko der Clubstraße | Claude schreibt sie als SVG und Code (24.12.2026) | ja | wie die 3D-Figuren: offenlegen, Satz in Fassung B um „Symbole und Straßentexturen“ ergänzen |
 | Musik, Club-Bass | heute Platzhalter-Synth aus Code | ja | keine, solange keine KI-Musik (ACE-Step) verwendet wird |
 | Stimmen | nur echte Spieler über Steam Voice | – | keine. Duell-Update (E-09 b, 10.12.2026): Platzhalter der Bot-Stimmen mit Fish Audio; bleiben KI-Stimmen im fertigen Spiel, Satz aus `duel/AUFGABEN.md` D.20 ergänzen |
 | Bot-Sprüche im Duell (Texte) | Entwürfe von Claude, `duel/SPRUECHE.md` | ja, ab dem Duell-Update | wie Kartentexte |

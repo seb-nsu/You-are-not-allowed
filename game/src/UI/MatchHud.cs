@@ -209,9 +209,26 @@ public partial class MatchHud : CanvasLayer
     {
         if (!_stagePanel.Visible || key == _stageKey) return;
         _stageKey = key;
+        if (_match.View.Finished) { Ceremony(); return; }
         _stagePanel.Modulate = new Color(1, 1, 1, 0);
         CreateTween().TweenProperty(_stagePanel, "modulate:a", 1f, 0.2f);
     }
+
+    /// <summary>Erst die Siegerehrung auf der Straße, dann die Ergebniskarte. Bis dahin ist die Bühne unsichtbar und nicht klickbar.</summary>
+    private async void Ceremony()
+    {
+        _stagePanel.Modulate = new Color(1, 1, 1, 0);
+        _stagePanel.MouseBehaviorRecursive = Control.MouseBehaviorRecursiveEnum.Disabled;
+        await ToSignal(GetTree().CreateTimer(CeremonySeconds), SceneTreeTimer.SignalName.Timeout);
+        if (!IsInstanceValid(this)) return;
+        _awarded = true;
+        _prompt.Visible = false;
+        _stagePanel.MouseBehaviorRecursive = Control.MouseBehaviorRecursiveEnum.Inherited;
+        CreateTween().TweenProperty(_stagePanel, "modulate:a", 1f, 0.35f);
+    }
+
+    private const double CeremonySeconds = 5;
+    private bool _awarded;
 
     private void ShowError(string text)
     {
@@ -674,6 +691,7 @@ public partial class MatchHud : CanvasLayer
                 _careerLine += "\n" + string.Format(Tr("CAREER_UNLOCKED"), string.Join(", ", unlocked.Select(u => Tr(UnlockKey(u.Id)))));
         }
         var vips = string.Join(", ", v.Vips.Select(id => NameOf(v, id)));
+        if (!_awarded) _promptBox.AddChild(Centered(Ui.Heading(string.Format(Tr("HUD_VIP"), vips), 40, Ui.Gold, wrap: false)));
         _stage.CustomMinimumSize = Vector2.Zero;
         _stage.AddChild(Centered(Ui.Row(12, Ui.Icon("tag_royal", 34, Ui.Gold), Ui.Heading(string.Format(Tr("HUD_VIP"), vips), 32, Ui.Gold, wrap: false))));
         var side = Ui.Column(10);

@@ -140,6 +140,20 @@ public partial class StreetPresenter : Node
             tween.TweenProperty(cam, "h_offset", x, 0.04f);
     }
 
+    /// <summary>Siegerehrung: Alle in normaler Größe auf ihrem Platz, der VIP trägt die Krone, die ersten drei jubeln.</summary>
+    private Vector3 Award(Avatar avatar, PlayerState player, MatchState v)
+    {
+        int place = v.Players.OrderByDescending(p => p.Score).ToList().IndexOf(player);
+        avatar.Scale = Vector3.One;
+        avatar.Bouncer = false;
+        // Wer zuletzt an der Tür stand, hat keine Rolle: Dann zählt die beste der Nacht.
+        string? roleId = v.Round.Guests.FirstOrDefault(g => g.PlayerId == player.Id)?.RoleId ?? player.Best?.RoleId;
+        avatar.SetRole(_match.Decks.Roles.FirstOrDefault(c => c.Id == roleId), v.Players.IndexOf(player));
+        if (v.Vips.Contains(player.Id)) avatar.SetHat("crown");
+        avatar.Mood = place < 3 || v.Vips.Contains(player.Id) ? Mood.Cheer : Mood.None;
+        return ClubStreet.PodiumSpot(place);
+    }
+
     private void Sync()
     {
         var v = _match.View;
@@ -156,10 +170,12 @@ public partial class StreetPresenter : Node
             avatar.Scale = Vector3.One * (bouncer ? 2f : 1f);
             avatar.Bouncer = bouncer;
             var guest = r.Guests.FirstOrDefault(g => g.PlayerId == p.Id);
-            avatar.SetProps(bouncer || guest is null ? null : _match.Decks.Roles.FirstOrDefault(c => c.Id == guest.RoleId)?.Props);
+            avatar.SetRole(bouncer || guest is null ? null : _match.Decks.Roles.FirstOrDefault(c => c.Id == guest.RoleId), v.Players.IndexOf(p));
+            avatar.Mood = bouncer || guest is null || r.Phase < RoundPhase.Stamp ? Mood.None : guest.Admitted ? Mood.Cheer : Mood.Sad;
             Vector3 target;
             bool visible = true;
-            if (bouncer) target = _street.BouncerSpot.Position;
+            if (v.Finished) target = Award(avatar, p, v);
+            else if (bouncer) target = _street.BouncerSpot.Position;
             else
             {
                 int index = r.Queue.IndexOf(p.Id);
@@ -187,10 +203,11 @@ public partial class StreetPresenter : Node
                 avatar.CreateTween().TweenProperty(avatar, "position", target, Walk).SetTrans(Tween.TransitionType.Sine);
         }
 
+        if (v.Finished) _street.Ceremony();
         string key = $"{r.Index}/{r.Phase}";
         if (key == _lastRoundPhase) return;
         _lastRoundPhase = key;
-        _street.Door.SetOpen(r.Phase == RoundPhase.Stamp);
+        _street.Door.SetOpen(r.Phase == RoundPhase.Stamp || v.Finished);
         if (r.Phase == RoundPhase.Stamp)
         {
             Shake();

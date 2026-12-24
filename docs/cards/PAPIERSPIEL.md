@@ -234,7 +234,7 @@ gespiegelt angeordnet, haben aber einen weißen Rand, weil kein Heimdrucker auf 
 Einfacher ist: einseitig drucken und in undurchsichtige Kartenhüllen stecken.
 
 **Figurenbilder:** Vor dem ersten Druck einmal `bash tools/portraits.sh` starten. Godot fotografiert die Figuren aus dem
-Spiel nach `build/portraits/`, das Skript nimmt sie von selbst. Rollen ohne Kostüm (derzeit 21) und Karten ohne Bilder
+Spiel nach `build/portraits/`, das Skript nimmt sie von selbst. Seit 24.12.2026 hat jede Rolle ein Bild. Karten ohne Bilder
 zeigen groß das Symbol ihres ersten Merkmals. Die Gestaltung steht in `tools/papierspiel_design.py`, die Regeln dazu in
 [ART-BIBLE.md](../ART-BIBLE.md), Abschnitt 10.
 

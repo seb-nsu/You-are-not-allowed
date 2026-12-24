@@ -115,7 +115,8 @@ public partial class RecordingAids : Node
             _role.Text = $"{name}: {_texts.Role(guest.RoleId)}";
             _excuse.Text = guest.ExcuseId is null ? "" : $"„{_texts.Excuse(guest.ExcuseId)}“";
         }
-        Frame(r.Phase);
+        // Die Siegerehrung führt die Kamera selbst.
+        if (!_match.View.Finished) Frame(r.Phase);
     }
 
     private void Frame(RoundPhase phase)

@@ -22,6 +22,7 @@ public partial class UiTest : Node
     };
 
     private readonly string? _shots;
+    private double _finishedFor;
     private readonly Dictionary<string, int> _pressed = new();
     private readonly HashSet<string> _shotPhases = new();
     private readonly HashSet<string> _cameraShots = new();
@@ -68,11 +69,15 @@ public partial class UiTest : Node
         if (_shots is not null)
         {
             // Bild erst ein paar Bilder nach dem Phasenwechsel, damit Oberfläche und Straße nachgezogen haben.
-            string key = match.View.Finished ? "done" : match.View.Round.Phase.ToString().ToLowerInvariant();
+            if (match.View.Finished) _finishedFor += delta;
+            // Siegerehrung mit Konfetti, danach die Ergebniskarte: zwei Bilder
+            if (match.View.Finished && _finishedFor < 3) return;
+            string key = match.View.Finished ? _finishedFor < 6 && !_shotPhases.Contains("award") ? "award" : _finishedFor < 6 ? "wait" : "done" : match.View.Round.Phase.ToString().ToLowerInvariant();
             // Als Türsteher und im eigenen Plädoyer sieht die Oberfläche anders aus: eigene Bilder
             if (!match.View.Finished && match.View.Round.BouncerId == match.MyId) key += "-tuer";
             else if (!match.View.Finished && match.View.Round.Phase == RoundPhase.Plea && match.View.Round.Queue[match.View.Round.Current] == match.MyId) key += "-ich";
-            if (key != _shotKey) { _shotKey = key; _shotDelay = 20; }
+            if (key == "wait") return;
+            if (key != _shotKey) { _shotKey = key; _shotDelay = key == "award" ? 1 : 20; }
             if (--_shotDelay == 0 && _shotPhases.Add(key))
             {
                 DirAccess.MakeDirRecursiveAbsolute(_shots);

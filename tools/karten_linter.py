@@ -384,6 +384,33 @@ def pruefe_props(rollen: list[dict], data: Path, b: Bericht) -> None:
         b.hinweise.append(f"HINWEIS  props.json: {len(koerper_fehlen)} Körper noch ohne Modell ({', '.join(sorted(koerper_fehlen))})")
 
 
+def pruefe_figuren(rollen: list[dict], data: Path, b: Bericht) -> None:
+    """figures.json (Haut, Frisur, Kleidung): nur Rollen, die es gibt, und nur Modelle, die im Katalog stehen. Rolle ohne
+    eigenen Körper und ohne Eintrag bekommt im Spiel ein Alltagsaussehen, deshalb hier nur eine Warnung."""
+    pfad = data / "props" / "figures.json"
+    if not pfad.exists():
+        return
+    daten = lade_json(pfad, b) or {}
+    katalog = lade_json(data / "props" / "props.json", b) or {}
+    bekannt = {(p.get("kind"), p.get("id")) for p in katalog.get("props", []) if isinstance(p, dict)}
+    ids = {r.get("id") for r in rollen}
+    figuren = daten.get("figures", {})
+    for rid, figur in figuren.items():
+        wo = f"figures.json {rid}"
+        if rid not in ids:
+            b.f(wo, "gehört zu keiner Rolle in roles.json")
+        if figur.get("skin") not in daten.get("skins", {}):
+            b.f(wo, f"Hautton „{figur.get('skin')}“ steht nicht unter skins")
+        if "hair" in figur and figur.get("hair_color") not in daten.get("hair_colors", {}):
+            b.f(wo, f"Haarfarbe „{figur.get('hair_color')}“ steht nicht unter hair_colors")
+        for art in ("hair", "beard", "outfit"):
+            if art in figur and (art, figur[art]) not in bekannt:
+                b.f(wo, f"„{figur[art]}“ ({art}) fehlt in props/props.json")
+    for r in rollen:
+        if r.get("id") not in figuren and "body" not in (r.get("props") or {}):
+            b.w(f"roles.json {r.get('id')}", "ohne eigenen Körper und ohne Aussehen in props/figures.json")
+
+
 def pruefe_prop_tags(rollen: list[dict], b: Bericht) -> None:
     """Tag folgt Prop: `hat` genau dann, wenn im Hut-Socket ein echter Hut sitzt, `glasses` ebenso für Brillen."""
     for r in rollen:
@@ -440,6 +467,7 @@ def linte(data: Path) -> tuple[Bericht, dict[str, int]]:
     pruefe_texte(texte, b)
     pruefe_tag_abdeckung(karten["roles"], karten["bouncer_orders"], b)
     pruefe_props(karten["roles"], data, b)
+    pruefe_figuren(karten["roles"], data, b)
     pruefe_prop_tags(karten["roles"], b)
     pruefe_umfang(karten, clubs, b)
     anzahl = {name: len(k) for name, k in karten.items()}

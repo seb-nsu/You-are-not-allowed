@@ -45,6 +45,7 @@ public partial class ClubStreet : Node3D
         Bass = new ClubBass { Name = "ClubBass" };
         AddChild(Bass);
         Door.Opened += Bass.SetDoorOpen;
+        Door.Opened += _dance.SetOpen;
 
         Spotlight = Marker("Spotlight", new Vector3(0, 0, 1.6f));
         BouncerSpot = Marker("BouncerSpot", new Vector3(-1.5f, 0, 1.0f));
@@ -96,6 +97,7 @@ public partial class ClubStreet : Node3D
         {
             var guest = CreateAvatar($"Guest{i}", PlayerColors.Of(i), 1f);
             guest.Position = _queue[i].Position;
+            guest.SetRole(null, i);
             if (i < Avatar.Hats.Length) guest.SetHat(Avatar.Hats[i]);
             _placeholders.Add(guest.Name);
         }
@@ -161,6 +163,8 @@ public partial class ClubStreet : Node3D
         foreach (var lamp in _lamps) lamp.LightColor = spot.Lerp(secondary, 0.35f);
         foreach (var glow in _reflections) StreetTextures.Tint(glow, glow.Name.ToString().StartsWith("Lamp") ? spot : primary);
         StreetTextures.Tint(_beam, spot);
+        _decor.Apply(clubId);
+        _dance.SetClub(primary, secondary);
         bool english = TranslationServer.GetLocale().StartsWith("en");
         Sign.Apply(Look, english ? Look.Sign.En : Look.Sign.De);
         Bass.SetClub(clubId);
@@ -176,6 +180,7 @@ public partial class ClubStreet : Node3D
         _verdictTween = CreateTween();
         if (anyAdmitted)
         {
+            foreach (var confetti in _confetti) confetti.Fire();
             _insideGlow.LightColor = Admitted;
             _insideGlow.LightEnergy = 9;
             _verdictTween.TweenProperty(_insideGlow, "light_energy", 4f, 0.8f);
@@ -185,6 +190,49 @@ public partial class ClubStreet : Node3D
         {
             _doorSpot.LightColor = Rejected;
             _verdictTween.TweenProperty(_doorSpot, "light_color", Hex(Look.Spot), 1.4f).SetTrans(Tween.TransitionType.Expo);
+        }
+    }
+
+    /// <summary>Plätze der Siegerehrung vor der Tür: Rang 1 in der Mitte, 2 und 3 daneben, alle anderen dahinter in einer Reihe.</summary>
+    public static Vector3 PodiumSpot(int place) => place switch
+    {
+        0 => new Vector3(0, 0.75f, 2.1f),
+        1 => new Vector3(-1.15f, 0.5f, 2.1f),
+        2 => new Vector3(1.15f, 0.3f, 2.1f),
+        _ => new Vector3((place % 2 == 0 ? 1 : -1) * (2.35f + (place - 3) / 2 * 0.85f), 0, 1.5f),
+    };
+
+    /// <summary>
+    /// Siegerehrung am Partie-Ende: Treppchen auf dem Teppich, Tür auf, Kamera davor und Konfetti in drei Stößen.
+    /// Die Kordel macht Platz.
+    /// </summary>
+    public async void Ceremony()
+    {
+        if (_podium is not null) return;
+        _podium = new Node3D { Name = "Podium" };
+        AddChild(_podium);
+        string[] colors = { "e0b030", "b0b0bc", "a8724e" };
+        for (int i = 0; i < 3; i++)
+        {
+            var spot = PodiumSpot(i);
+            _podium.AddChild(new CsgBox3D { Name = "Step" + i, Size = new Vector3(1.1f, spot.Y, 1f), Position = new Vector3(spot.X, spot.Y / 2, spot.Z), Material = Greybox.Material(Hex(colors[i])) });
+            _podium.AddChild(new CsgBox3D { Name = "Edge" + i, Size = new Vector3(1.14f, 0.05f, 1.04f), Position = new Vector3(spot.X, spot.Y - 0.03f, spot.Z), Material = Greybox.Material(Hex("f6f2ea")) });
+            _podium.AddChild(new Label3D
+            {
+                Name = "Place" + i, Text = (i + 1).ToString(), Font = UI.Ui.Title, FontSize = 64, PixelSize = 0.0045f, OutlineSize = 0, Modulate = Hex("1c1b24"),
+                Position = new Vector3(spot.X, spot.Y / 2 - 0.02f, spot.Z + 0.51f), Shaded = false,
+            });
+        }
+        foreach (var node in GetChildren())
+            if (node is CsgBox3D box && (box.Name.ToString().StartsWith("Post") && !box.Name.ToString().StartsWith("Poster") || box.Name.ToString().StartsWith("Rope"))) box.Visible = false;
+        Door.SetOpen(true);
+        var target = Transform3D.Identity.Translated(new Vector3(0.5f, 2.1f, 7.6f)).LookingAt(new Vector3(0, 1.45f, 1.5f), Vector3.Up);
+        CreateTween().SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut).TweenProperty(Camera, "transform", target, 1.2f);
+        for (int i = 0; i < 3; i++)
+        {
+            await ToSignal(GetTree().CreateTimer(1.3), SceneTreeTimer.SignalName.Timeout);
+            if (!IsInstanceValid(this)) return;
+            foreach (var confetti in _confetti) confetti.Fire();
         }
     }
 
@@ -266,7 +314,7 @@ public partial class ClubStreet : Node3D
         Box("Pipe", new Vector3(0.11f, 4.7f, 0.11f), new Vector3(3.5f, 2.35f, 0.18f), Hex("7a7888"));
         Box("PipeClampA", new Vector3(0.18f, 0.06f, 0.16f), new Vector3(3.5f, 1.2f, 0.17f), steel);
         Box("PipeClampB", new Vector3(0.18f, 0.06f, 0.16f), new Vector3(3.5f, 3.4f, 0.17f), steel);
-        Textured("Vent", new Vector3(0.9f, 0.6f, 0.35f), new Vector3(5.6f, 3.3f, 0.15f), StreetTextures.Shutter, new Vector2(1, 0.5f));
+        Textured("Vent", new Vector3(0.9f, 0.6f, 0.35f), new Vector3(9.4f, 3.3f, 0.15f), StreetTextures.Shutter, new Vector2(1, 0.5f));
         for (int i = 0; i < 3; i++)
         {
             float x = 4.3f + i * 3.4f;
@@ -275,10 +323,10 @@ public partial class ClubStreet : Node3D
             Box($"WindowBar{i}", new Vector3(0.06f, 0.84f, 0.06f), new Vector3(x + 0.6f, 4.05f, 0.05f), Hex("1c1b24"));
         }
 
-        // Müll und Kisten links, damit die Straße bewohnt aussieht
-        Box("Dumpster", new Vector3(1.5f, 1.0f, 0.8f), new Vector3(-3.9f, 0.5f, 0.75f), Hex("1f8a5a"));
-        Box("DumpsterLid", new Vector3(1.6f, 0.1f, 0.9f), new Vector3(-3.9f, 1.05f, 0.75f), Hex("1c1b24"));
-        Box("Crate", new Vector3(0.5f, 0.4f, 0.4f), new Vector3(-2.75f, 0.2f, 0.5f), Hex("9a7a52"));
+        // Was links steht und an der Wand hängt, bringt jeder Club selbst mit.
+        _decor = new ClubDecor { Name = "Decor" };
+        AddChild(_decor);
+        AddChild(new OmniLight3D { Name = "DecorLight", Position = new Vector3(-3.8f, 2.6f, 3f), OmniRange = 4.5f, LightEnergy = 1.5f, LightColor = Hex("f0c8a0") });
 
         // Wandlampen über der Schlange
         for (int i = 0; i < 3; i++)
@@ -296,8 +344,14 @@ public partial class ClubStreet : Node3D
         // Dahinter ein Spalt Licht, wenn die Tür aufgeht
         _insideGlow = new OmniLight3D { Name = "InsideGlow", Position = new Vector3(0, 1.5f, -1.5f), LightEnergy = 4, OmniRange = 4 };
         AddChild(_insideGlow);
-        Box("InsideWall", new Vector3(3.4f, 3.2f, 0.1f), new Vector3(0, 1.4f, -3f), Hex("4a4858"));
-        Box("InsideFloor", new Vector3(3.4f, 0.1f, 2.6f), new Vector3(0, -0.06f, -1.7f), Hex("2e2c3a"));
+        _dance = new DanceFloor { Name = "DanceFloor" };
+        AddChild(_dance);
+        foreach (float x in new[] { -1.15f, 1.15f })
+        {
+            var confetti = new Confetti(70) { Name = "Confetti" + (x < 0 ? "L" : "R"), Position = new Vector3(x, 0.4f, 0.9f), Direction = new Vector3(-x * 0.25f, 1, 0.15f) };
+            AddChild(confetti);
+            _confetti.Add(confetti);
+        }
 
         Sign = new NeonSign { Name = "Sign", Position = new Vector3(0.6f, h + 1.15f, 0.06f) };
         AddChild(Sign);
@@ -340,6 +394,10 @@ public partial class ClubStreet : Node3D
     private readonly List<CsgBox3D> _lampBulbs = new();
     private readonly List<OmniLight3D> _lamps = new();
     private readonly List<MeshInstance3D> _reflections = new();
+    private readonly List<Confetti> _confetti = new();
+    private Node3D? _podium;
+    private ClubDecor _decor = null!;
+    private DanceFloor _dance = null!;
     private DirectionalLight3D _streetLamp = null!;
     private MeshInstance3D _beam = null!;
     private Color _ropeColor;
