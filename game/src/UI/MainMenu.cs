@@ -64,9 +64,23 @@ public partial class MainMenu : CanvasLayer
         var small = Ui.Row(8,
             Ui.Button("menu_language", Tr("MENU_LANGUAGE"), () => { DisplaySettings.SetLanguage(DisplaySettings.German ? "en" : "de"); Callable.From(Build).CallDeferred(); }, Ui.Look.Quiet),
             Ui.Button("menu_fullscreen", Tr("MENU_FULLSCREEN"), () => DisplaySettings.SetFullscreen(!DisplaySettings.Fullscreen), Ui.Look.Quiet),
+            GraphicsButton("menu_graphics", Ui.Look.Quiet),
             Ui.Button("menu_quit", Tr("MENU_QUIT"), () => GetTree().Quit(), Ui.Look.Quiet));
         column.AddChild(small);
         bots.CallDeferred(Control.MethodName.GrabFocus);
+    }
+
+    /// <summary>Schaltet zwischen voller und sparsamer Grafik um und zeigt die gewählte Stufe.</summary>
+    internal static Button GraphicsButton(string action, Ui.Look look = Ui.Look.Normal)
+    {
+        static string Label() => TranslationServer.Translate(DisplaySettings.LowGraphics ? "MENU_GRAPHICS_LOW" : "MENU_GRAPHICS_FULL");
+        Button button = null!;
+        button = Ui.Button(action, Label(), () =>
+        {
+            DisplaySettings.SetLowGraphics(!DisplaySettings.LowGraphics);
+            button.Text = Label();
+        }, look);
+        return button;
     }
 
     /// <summary>Titel als schräger Stempel, wie das Urteil im Spiel. Das letzte Wort steht im Stempelrahmen.</summary>
@@ -110,7 +124,7 @@ public partial class MainMenu : CanvasLayer
     }
 }
 
-/// <summary>Pause mit Esc: Die Partie läuft im Netz weiter, deshalb nur Weiterspielen, Vollbild, Hauptmenü und Beenden.</summary>
+/// <summary>Pause mit Esc: Die Partie läuft im Netz weiter, deshalb nur Weiterspielen, Vollbild, Grafikstufe, Hauptmenü und Beenden.</summary>
 public partial class PauseMenu : CanvasLayer
 {
     private readonly Action _toMenu;
@@ -135,6 +149,7 @@ public partial class PauseMenu : CanvasLayer
         var column = Ui.Column(10, Ui.Heading(Tr("MENU_PAUSE"), 32, wrap: false), Ui.Text(Tr("MENU_PAUSE_NOTE"), 16, Ui.Muted),
             Ui.Button("pause_resume", Tr("MENU_RESUME"), () => Visible = false, Ui.Look.Primary, size: 20),
             Ui.Button("pause_fullscreen", Tr("MENU_FULLSCREEN"), () => DisplaySettings.SetFullscreen(!DisplaySettings.Fullscreen)),
+            MainMenu.GraphicsButton("pause_graphics"),
             Ui.Button("pause_menu", Tr("MENU_BACK"), _toMenu),
             Ui.Button("pause_quit", Tr("MENU_QUIT"), () => GetTree().Quit(), Ui.Look.Quiet));
         column.CustomMinimumSize = new Vector2(320, 0);

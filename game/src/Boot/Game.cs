@@ -16,6 +16,7 @@ public partial class Game : Node
     {
         Diagnostics.NetLog.SaveLast();
         GetTree().Root.SizeChanged -= Fit3D;
+        Settings.DisplaySettings.GraphicsChanged -= Fit3D;
         if (Current == this) Current = null;
     }
 
@@ -44,7 +45,7 @@ public partial class Game : Node
     /// <summary>Hauptmenü nur ohne Schalter (außer <c>--lang</c>), damit Tests, Aufnahmen und Steam-Einladungen direkt starten.</summary>
     private static bool WantsMenu(string[] args) =>
         _menuNext || System.Array.IndexOf(args, "--menu") >= 0
-        || Net.SteamService.LobbyFromCommandLine() is null && System.Array.TrueForAll(args, a => a.StartsWith("--lang="));
+        || Net.SteamService.LobbyFromCommandLine() is null && System.Array.TrueForAll(args, a => a.StartsWith("--lang=") || a.StartsWith("--grafik="));
 
     private void ShowMenu()
     {
@@ -67,12 +68,12 @@ public partial class Game : Node
 
     /// <summary>
     /// Die Oberfläche zeichnet in Fensterauflösung, die 3D-Szene mit höchstens 1080 Zeilen: So bleiben Texte auf
-    /// großen Monitoren scharf und die Straße behält ihren groben Look.
+    /// großen Monitoren scharf und die Straße behält ihren groben Look. Die sparsame Grafik nimmt höchstens 720 Zeilen.
     /// </summary>
     private void Fit3D()
     {
         var root = GetTree().Root;
-        root.Scaling3DScale = Mathf.Clamp(1080f / Mathf.Max(1, root.Size.Y), 0.25f, 1f);
+        root.Scaling3DScale = Mathf.Clamp((Settings.DisplaySettings.LowGraphics ? 720f : 1080f) / Mathf.Max(1, root.Size.Y), 0.25f, 1f);
     }
 
     private static int Arg(string[] args, string name, int fallback)
@@ -191,9 +192,11 @@ public partial class Game : Node
         // Gespeicherte Wahl nur im normalen Start: Tests und Bilder sollen nicht von user://settings.cfg abhängen.
         if (menu || args.Length == 0) Settings.DisplaySettings.Apply();
         if (System.Array.Find(args, a => a.StartsWith("--lang=")) is { } lang) TranslationServer.SetLocale(lang["--lang=".Length..]);
+        if (System.Array.IndexOf(args, "--grafik=sparsam") >= 0) Settings.DisplaySettings.UseLowGraphics(true);
         bool test = System.Array.Exists(args, a => a.StartsWith("--net-test") || a == "--steam-test" || a == "--no-match");
         Fit3D();
         GetTree().Root.SizeChanged += Fit3D;
+        Settings.DisplaySettings.GraphicsChanged += Fit3D;
         if (menu) ShowMenu();
         else if (System.Array.IndexOf(args, "--deck-editor") >= 0) OpenEditor();
         else if (!test && !StartSteam(args)) StartLocalMatch(args);

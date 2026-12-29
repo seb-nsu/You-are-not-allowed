@@ -34,9 +34,19 @@ public partial class ClubStreet : Node3D
     /// <summary>Platz in der Schlange; 0 steht im Spotlight vor der Tür.</summary>
     public IReadOnlyList<Marker3D> QueueSpots => _queue;
 
+    /// <summary>
+    /// Sparsame Grafik: Der Schatten der Straßenlaterne zeichnet jede Figur und die Straße noch einmal und fällt weg.
+    /// Der Türstrahler behält seinen Schatten, das Neon sein Leuchten.
+    /// </summary>
+    private void ApplyGraphics() => _streetLamp.ShadowEnabled = !Settings.DisplaySettings.LowGraphics;
+
+    public override void _ExitTree() => Settings.DisplaySettings.GraphicsChanged -= ApplyGraphics;
+
     public override void _Ready()
     {
         Environment();
+        ApplyGraphics();
+        Settings.DisplaySettings.GraphicsChanged += ApplyGraphics;
         Street();
         Facade();
 

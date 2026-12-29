@@ -107,9 +107,25 @@ Gegen die Startwerte aus V5:
 | Dreiecke | 750 000 | höchstens 50 049 | gut |
 | Lichter mit Schatten | 2 | 2 | gut |
 
-**Vorschläge, nicht umgesetzt:** Glow auf schwachen Rechnern abschaltbar machen. Kleine Teile (Mützenränder, Knöpfe, Deko)
-keinen Schatten werfen lassen. Die Würfel einer Figur zu einem Netz zusammenfassen. Die Auflösung der 3D-Szene getrennt
-von der Oberfläche einstellbar machen.
+### Sparsame Grafik (nachgetragen)
+
+Umschaltbar im Hauptmenü und in der Pause („Grafik: voll“ oder „Grafik: sparsam“), zum Messen mit `--grafik=sparsam`. Standard
+bleibt voll. Sparsam zeichnet die 3D-Szene mit höchstens 720 statt 1080 Zeilen und lässt den Schatten der Straßenlaterne weg.
+Oberfläche, Neonleuchten und der Schatten des Türstrahlers bleiben. Prozessorgrafik bei 1920×1080, acht Spieler, je ein Lauf:
+
+| Szene | voll | sparsam | Zeichenaufrufe voll | sparsam |
+| :--- | ---: | ---: | ---: | ---: |
+| Plädoyer | 18,6 ms | 9,3 ms | 2947 | 750 |
+| Urteil | 19,0 ms | 9,3 ms | 3655 | 898 |
+| Siegerehrung | 19,2 ms | 9,6 ms | 2510 | 732 |
+
+Nur mit der gröberen 3D-Szene waren es 11,0 bis 11,4 ms, also kaum Reserve.
+
+![Oben voll, unten sparsam](bilder/2026-12-29-grafik-voll-sparsam.jpg)
+
+**Vorschläge, nicht umgesetzt:** Kleine Teile (Mützenränder, Knöpfe, Deko)
+keinen Schatten werfen lassen. Die Würfel einer Figur zu einem Netz zusammenfassen. Prozessorgrafik erkennen und die sparsame
+Stufe dort beim ersten Start vorschlagen.
 
 Nachmessen:
 
