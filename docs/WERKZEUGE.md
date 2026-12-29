@@ -1,6 +1,6 @@
 # Werkzeuge: Tests, Spieltests, Karten, gltfpack
 
-**Stand:** 7. Dezember 2026 · ergänzt [SETUP.md](SETUP.md)
+**Stand:** 29. Dezember 2026 · ergänzt [SETUP.md](SETUP.md)
 
 Alles läuft **gleich auf Sebastians Windows-Rechner und in der Cloud**: zu jedem Schritt gibt es ein Skript-Paar, `.ps1` für Windows und `.sh` für Linux (Cloud und CI). Muster und Erfahrungen stammen aus Two behind the wheel (`docs/WERKZEUGE.md` dort).
 
@@ -8,7 +8,7 @@ Alles läuft **gleich auf Sebastians Windows-Rechner und in der Cloud**: zu jede
 | :--- | :--- | :--- | :--- | :--- |
 | **xUnit** (`tests/`) | Kern-Logik ohne Godot | `tools\test.ps1 core` | `bash tools/test.sh core` | Job „Core-Tests“ mit Abdeckung |
 | **gdUnit4Net** (API 5.0.0, Adapter 3.0.0) | Godot-Tests in C# (`game/test/`) | `tools\test.ps1 godot` | `bash tools/test.sh godot` | Schritt „Godot-Tests“ |
-| **Spieltests** (`game/src/Testing/`) | Headless-Läufe mit OK-Zeile, auch gegen den Export: `smoke`, `netz` (Partie über ENet mit Bots) | `tools\spieltests.ps1` | `bash tools/spieltests.sh` | Schritt „Spieltests“ |
+| **Spieltests** (`game/src/Testing/`) | Headless-Läufe mit OK-Zeile, auch gegen den Export: `smoke`, `netz`, `chaos`, `ui`, `leistung`, auf Wunsch `bewegung` und `steam` | `tools\spieltests.ps1` | `bash tools/spieltests.sh` | Schritt „Spieltests“ |
 | **Karten-Linter** (`tools/karten_linter.py`) | Aufbau, IDs, Längen, 3 Stichworte, Tags, Clubs, Sperrliste, Stilmuster | `py -3 tools\karten_linter.py` | `python3 tools/karten_linter.py` | erster Schritt im Job „Core-Tests“, blockiert |
 | **Sprachprüfung** (`tools/karten_sprache.py`) | Klingen die Kartentexte menschlich? humanizer-de 5.28.4, Hunspell de_DE, /humanizer-Regeln | `python tools\karten_sprache.py` | `python3 tools/karten_sprache.py` | Schritt „Sprachprüfung“, nur Bericht |
 | **Papier-Test** (`tools/karten_druck.py`) | Karten zum Ausdrucken, Partie austeilen | `python tools\karten_druck.py --spieler 5` | `python3 tools/karten_druck.py --spieler 5` | nicht nötig |
@@ -26,7 +26,19 @@ Format und Felder: [cards/FORMAT.md](cards/FORMAT.md), Schreibregeln: [cards/SCH
 
 ## Spieltests
 
-Ein Spieltest ist eine Klasse in `game/src/Testing/`, die über `TestScripts` per Kommandozeile startet und mit einer festen Zeile endet (`SMOKE-TEST OK` bzw. `… FEHLER`, Exit-Code 0/1). Bisher: `--smoke-test` (Kern, PS1-Shader, Texte DE/EN, 60 Bilder). Geplant: Lobby-Test mit mehreren ENet-Clients und der Chaos-Bot (`--test-lobby`, Umsetzungsplan 1.18 und 3.7).
+Ein Spieltest ist eine Klasse in `game/src/Testing/`, die über `TestScripts` per Kommandozeile startet und mit einer festen Zeile endet (`SMOKE-TEST OK` bzw. `… FEHLER`, Exit-Code 0/1).
+
+| Test | Was er prüft |
+| :--- | :--- |
+| `smoke` | Kern, PS1-Shader, Texte DE/EN, 60 Bilder |
+| `netz` | ganze Partie über ENet mit 3 und 8 Spielern |
+| `chaos` | Unsinnsbefehle, Müllpakete, Abbrüche und Rückkehr; einmal mit sauberer Leitung, einmal mit 80 ms Verzögerung und 60 ms Schwankung. Dazu doppelte Punkte, Belohnung nach Wiedereintritt und eingefrorene Gäste |
+| `ui` | ganze Partie nur über Knöpfe. Zeilen mit `TEXT` im Log nennen Texte, die abgeschnitten sind oder aus dem Bild ragen (Meldung, kein Fehlschlag) |
+| `leistung` | läuft die Messung? Headless gibt es keine Werte der Grafikkarte |
+| `bewegung` | Liste rutschender, starrer, schwebender und zitternder Figuren (Meldung, kein Fehlschlag) |
+| `steam` | Lobby anlegen und verlassen, braucht den Steam-Client |
+
+**Leistung messen** (mit Fenster, ohne andere Last): `python tools/leistung.py --faelle plaedoyer,urteil,ehrung --schalter "--players=8 --seed=2"`. Mit `--effekte alle` kommt dazu, was einzelne Effekte kosten, mit `--godot-schalter "--gpu-index 1"` misst eine andere Grafikkarte. **Bild einer Szene:** `godot --path game -- --spieltest=bild --fall=plaedoyer --bild=C:/pfad/bild.png --players=8 --seed=3`. Ergebnisse und Urteil je Werkzeug: [review/WERKZEUGE-SPIELE-BASIS.md](review/WERKZEUGE-SPIELE-BASIS.md).
 
 ```bash
 godot --headless --path game -- --smoke-test
