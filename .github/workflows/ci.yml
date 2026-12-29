@@ -17,6 +17,11 @@ on:
         type: boolean
         default: true
 
+# Der Workflow prüft und baut nur, er schreibt nichts ins Repo. Actions stehen auf festen Commits,
+# die Version dahinter liest und hebt Dependabot (.github/dependabot.yml).
+permissions:
+  contents: read
+
 env:
   DOTNET_NOLOGO: "true"
   DOTNET_CLI_TELEMETRY_OPTOUT: "true"
@@ -26,16 +31,27 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  secrets:
+    name: Gitleaks (ganze Historie)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Nach Schlüsseln suchen (meldet nur Datei und Commit)
+        run: bash tools/ci/gitleaks.sh
+
   test:
     name: Core-Tests
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
         with:
           dotnet-version: "8.0.x"
       - name: NuGet-Pakete aus dem Cache
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           # NuGet-Pakete aller Projekte (Kern, Tests, Spiel) zwischen Läufen behalten
           path: ~/.nuget/packages
@@ -63,14 +79,14 @@ jobs:
     runs-on: ubuntu-24.04
     if: github.event_name != 'schedule'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           lfs: true
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
         with:
           dotnet-version: "8.0.x"
       - name: NuGet-Pakete aus dem Cache
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           # NuGet-Pakete aller Projekte (Kern, Tests, Spiel) zwischen Läufen behalten
           path: ~/.nuget/packages
@@ -84,7 +100,7 @@ jobs:
 
       - name: Godot aus dem Cache
         id: cache-godot
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ~/godot
           key: godot-${{ env.GODOT_VERSION }}-mono-linux
@@ -118,7 +134,7 @@ jobs:
       - name: Export-Vorlagen aus dem Cache
         if: github.event_name == 'push' || inputs.export
         id: cache-templates
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ~/.local/share/godot/export_templates/${{ env.GODOT_VERSION }}.stable.mono
           key: godot-templates-${{ env.GODOT_VERSION }}-mono
@@ -148,7 +164,7 @@ jobs:
 
       - name: Windows-Build hochladen
         if: github.event_name == 'push' || inputs.export
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: KommstHierNichtRein-windows-${{ github.sha }}
           path: build/windows
@@ -156,7 +172,7 @@ jobs:
 
       - name: Linux-Build hochladen
         if: github.event_name == 'push' || inputs.export
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: KommstHierNichtRein-linux-${{ github.sha }}
           path: build/linux
@@ -164,7 +180,7 @@ jobs:
 
       - name: Spieltest-Logs bei Fehler hochladen
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: spieltest-logs-${{ github.sha }}
           path: |
@@ -182,12 +198,12 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
         with:
           dotnet-version: "8.0.x"
       - name: NuGet-Pakete aus dem Cache
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           # NuGet-Pakete aller Projekte (Kern, Tests, Spiel) zwischen Läufen behalten
           path: ~/.nuget/packages
@@ -217,7 +233,7 @@ jobs:
           exe=build/windows/KommstHierNichtRein.console.exe
           [ -f "$exe" ] || exe=build/windows/KommstHierNichtRein.exe
           SPIELTEST_LOGS=spieltest-logs bash tools/spieltests.sh --exe "$exe"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: KommstHierNichtRein-windows-wochenlauf-${{ github.sha }}
           path: build/windows

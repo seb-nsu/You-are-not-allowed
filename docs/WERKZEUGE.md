@@ -14,6 +14,7 @@ Alles läuft **gleich auf Sebastians Windows-Rechner und in der Cloud**: zu jede
 | **Papier-Test** (`tools/karten_druck.py`) | Karten zum Ausdrucken, Partie austeilen | `python tools\karten_druck.py --spieler 5` | `python3 tools/karten_druck.py --spieler 5` | nicht nötig |
 | **Papierspiel** (`tools/papierspiel.py`) | Alle Karten im Pokerformat, Rückseiten, Bögen, Regelheft | `python tools\papierspiel.py` | `python3 tools/papierspiel.py --pdf` | für `--pdf` Node mit Playwright |
 | **gltfpack 1.3** | Blockbench-Exporte verkleinern | `tools\install-tools.ps1`, `tools\gltfpack.ps1` | `bash tools/install-tools.sh`, `bash tools/gltfpack.sh` | nicht nötig |
+| **Gitleaks 8.30.1** (`tools/ci/gitleaks.sh`) | Schlüssel und Passwörter in der ganzen Historie finden | – | `bash tools/ci/gitleaks.sh` | Job „Gitleaks“, blockiert |
 
 ## Karten
 
