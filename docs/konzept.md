@@ -453,7 +453,7 @@ Host-Migration, Reconnect-Tests und der eigene Vertical-Clip-Exporter wandern in
 
 ## 17. Offene Entscheidungen
 
-Stand 12.12.2026: Alle Entscheidungen E-01 bis E-18 sind getroffen. Die Tabelle bleibt als Nachweis stehen; neue offene Fragen bekommen die nächste freie Nummer (E-17 …), und bis zur Entscheidung gilt die Empfehlung als Arbeitsannahme.
+Stand 29.12.2026: Alle Entscheidungen E-01 bis E-19 sind getroffen. Die Tabelle bleibt als Nachweis stehen; neue offene Fragen bekommen die nächste freie Nummer (E-20 …), und bis zur Entscheidung gilt die Empfehlung als Arbeitsannahme.
 
 | ID | Frage | Optionen | Entscheidung |
 | :--- | :--- | :--- | :--- |
@@ -475,6 +475,7 @@ Stand 12.12.2026: Alle Entscheidungen E-01 bis E-18 sind getroffen. Die Tabelle 
 | **E-16** | Altersfreigabe | frech (ab 16) / familienfreundlich mit optionalem „ab 18“-Paket | **Entschieden (07.12.2026):** frech, ab 16; Karten mit `stream_safe: false` filtert der Stream-Safe-Schalter heraus |
 | **E-17** | Modus für mehrere Spieler an einem Rechner („Couch-Modus“, Grundlage für Remote Play Together)? | a) nicht bauen, Offline-Spielen übernimmt das Kartenspiel · b) Couch-Modus mit Weiterreichen (ca. 9,5 Tage) · c) wie b) plus Controller je Spieler und Remote-Play-Anbindung (ca. 12 bis 13 Tage) · d) Handys im eigenen WLAN als zweiter Bildschirm (zusätzlich ca. 8 bis 12 Tage) | **Entschieden (12.12.2026):** d) Handys im eigenen WLAN. Braucht die lokalen Sitze aus b), aber keinen Weiterreich-Bildschirm; zusammen ca. 14 bis 18 Tage. Zeitpunkt nach dem Steam-Playtest (Phase 4). Prüfung: `docs/review/AN-EINEM-RECHNER.md` |
 | **E-18** | Wie spielen Freunde ohne eigene Kopie mit? | a) Steam Remote Play Together (alle sehen dasselbe Bild) · b) Remote Play Together plus Handy über das Internet (braucht Vermittlungsserver) · c) Friend Pass: kostenlose Steam-App, die nur beitreten kann | **Entschieden (12.12.2026):** c) Friend Pass. Braucht eine zweite App-ID mit Store-Seite, einen Schalter „nur beitreten“ und einen Test, ob Gratis- und Vollversion dieselben Lobbys finden |
+| **E-19** | Welche Lizenz bekommt das öffentliche Repo? | a) alle Rechte vorbehalten · b) Code unter MIT, Inhalte vorbehalten · c) PolyForm Noncommercial | **Entschieden (29.12.2026):** a) alle Rechte vorbehalten, Text in `LICENSE`, Gründe in `docs/review/LIZENZ.md` |
 
 ---
 

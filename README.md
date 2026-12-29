@@ -34,3 +34,7 @@ Godot 4.7.2 .NET öffnen, `game/project.godot` laden, einmal **Build**, dann **F
 bash tools/test.sh            # Kern-Tests und Godot-Tests (Windows: tools\test.ps1)
 bash tools/spieltests.sh      # Headless-Spieltests, z. B. Smoke-Test (Windows: tools\spieltests.ps1)
 ```
+
+## Lizenz
+
+Alle Rechte vorbehalten, siehe [LICENSE](LICENSE). Fremde Teile behalten ihre eigene Lizenz ([docs/ASSETS.md](docs/ASSETS.md)).

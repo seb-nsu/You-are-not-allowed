@@ -16,7 +16,8 @@
 | `tools/` | Skripte (`setup-cloud.sh`, `test.*`, `spieltests.*`, `install-tools.*`, `gltfpack.*`, `godot-finden.*`), `ci/`, `blockbench/` |
 | `art/blockbench/` | `.bbmodel` und Roh-Exporte (`*_roh.glb`) |
 | `docs/` | Konzept, Umsetzungsplan, diese Datei; `art/`, `cards/`, `playtests/`, `review/` |
-| `.github/workflows/ci.yml` | CI: Tests, Godot-Build, Spieltests, Export Windows/Linux |
+| `.github/workflows/ci.yml` | CI: Gitleaks, Tests, Godot-Build, Spieltests, Export Windows/Linux |
+| `.github/dependabot.yml` | monatliche Update-PRs für Actions und NuGet |
 
 Leere Ordner halten eine `.gitkeep`, bis der erste Inhalt kommt; dann kann sie weg.
 
@@ -47,6 +48,9 @@ Das Projekt liegt unter `E:\Claude\Spiele-Basis\projekte\you-are-not-allowed\`, 
 - **Bei jedem Pull Request:** Kern-Tests mit Abdeckung (mindestens 85 %), Godot-Import, C#-Build mit Warnungen als Fehler, Godot-Tests (gdUnit4Net), Headless-Spieltests.
 - **Bei Push auf `main` und manuell** (Actions → CI → Run workflow): zusätzlich Export für Windows und Linux, Spieltests gegen den Linux-Export, Upload als Artefakt (5 Tage).
 - **Montags und manuell:** Windows-Export mit Spieltests gegen die EXE.
+- **Bei jedem Lauf:** Gitleaks sucht in der ganzen Historie nach Schlüsseln (`tools/ci/gitleaks.sh`) und meldet nur Datei und Commit. Bei einem Fund den Schlüssel sperren und tauschen, die Historie nicht umschreiben.
+
+Alle Actions stehen auf einem festen Commit, die Version steht als Kommentar dahinter. Dependabot (`.github/dependabot.yml`) schlägt einmal im Monat neue Versionen vor, höchstens je einen PR für Actions und NuGet.
 
 ## Steam
 

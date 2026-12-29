@@ -1,0 +1,39 @@
+# Dependabot: einmal im Monat höchstens ein PR je Bereich (Actions, NuGet).
+# Von Hand zu pflegen bleiben: Godot (.godot-version samt Godot.NET.Sdk), die Addons in game/addons/,
+# Gitleaks (tools/ci/gitleaks.sh) sowie gltfpack und humanizer-de (tools/install-tools.*).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    # Eine Woche warten, damit zurückgezogene oder manipulierte Versionen vorher auffallen
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "Actions"
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: nuget
+    # core/ hat keine eigenen Pakete
+    directories:
+      - /game
+      - /tests/KommstHierNichtRein.Core.Tests
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "NuGet"
+    groups:
+      nuget:
+        patterns: ["*"]
+    ignore:
+      # Muss zur Godot-Version in .godot-version passen, wird mit der Engine zusammen gehoben
+      - dependency-name: "Godot.NET.Sdk"
+      - dependency-name: "GodotSharp*"
+      # Gibt es nur für net10.0, das Spiel läuft auf net8.0 (siehe game/KommstHierNichtRein.csproj)
+      - dependency-name: "Steamworks.NET.AnyCPU"
+        versions: ["2026.165.3"]
