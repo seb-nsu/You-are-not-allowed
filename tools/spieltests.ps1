@@ -6,8 +6,8 @@
 #   powershell -ExecutionPolicy Bypass -File tools\spieltests.ps1 smoke menue         # nur einzelne Tests
 #   powershell -ExecutionPolicy Bypass -File tools\spieltests.ps1 -Exe build\windows\KommstHierNichtRein.console.exe
 #
-# Tests: smoke, netz (Host und Bots über ENet, 3 und 8 Spieler), chaos (Chaos-Bots über ENet, 6 Spieler, 10+ Runden, einmal sauber, einmal mit schlechter Leitung), ui (Partie gegen Bots nur über Knöpfe).
-# Nur auf Wunsch (braucht den laufenden Steam-Client): steam (Steam starten, Lobby anlegen und verlassen). Neue Tests unten im switch und in tools/spieltests.sh eintragen.
+# Tests: smoke, netz (Host und Bots über ENet, 3 und 8 Spieler), chaos (Chaos-Bots über ENet, 6 Spieler, 10+ Runden, einmal sauber, einmal mit schlechter Leitung), ui (Partie gegen Bots nur über Knöpfe), leistung (läuft die Messung? Zahlen der Grafikkarte nur mit tools\leistung.py).
+# Nur auf Wunsch: bewegung (Liste: rutschende, starre, schwebende, zitternde Figuren), steam (braucht den Steam-Client: Lobby anlegen und verlassen). Neue Tests unten im switch und in tools/spieltests.sh eintragen.
 # Godot findet tools\godot-finden.ps1: GODOT_BIN (nur .NET-Fassung) oder die Fassung laut .godot-version in der Spiele-Basis.
 # Logs landen in $env:SPIELTEST_LOGS (Standard spieltest-logs\).
 # Voraussetzung mit Editor: einmal "--import" und "dotnet build game\KommstHierNichtRein.sln".
@@ -20,7 +20,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 if (-not $Tests -or $Tests.Count -eq 0) {
-    $Tests = @('smoke', 'netz', 'chaos', 'ui')
+    $Tests = @('smoke', 'netz', 'chaos', 'ui', 'leistung')
 }
 
 if ($Exe) {
@@ -78,6 +78,8 @@ foreach ($t in $Tests) {
     switch ($t) {
         'smoke'        { Einzeln 'smoke' 300 'SMOKE-TEST OK' @('--smoke-test') }
         'ui'           { Einzeln 'ui-3' 300 'UI-TEST OK' @('--ui-test', '--players=3', '--seed=3'); Einzeln 'ui-8' 300 'UI-TEST OK' @('--ui-test', '--players=8', '--seed=3'); Einzeln 'ui-aufnahme' 300 'AUFNAHME OK' @('--ui-test', '--players=4', '--seed=5', '--aufnahme', '--hochformat') }
+        'leistung'     { Einzeln 'leistung' 120 'SPIELTEST leistung OK' @('--spieltest=leistung', '--fall=plaedoyer', '--players=8', '--seed=2', '--sekunden=2') }
+        'bewegung'     { Einzeln 'bewegung' 300 'SPIELTEST bewegung OK' @('--spieltest=bewegung', '--players=8', '--seed=3') }
         'steam'        { Einzeln 'steam' 60 'STEAM-TEST OK' @('--steam-test') }
         'chaos'        { Einzeln 'chaos' 300 'CHAOS-TEST OK' @('--test-lobby=6'); Einzeln 'chaos-leitung' 300 'CHAOS-TEST OK' @('--test-lobby=5', '--delay=80', '--jitter=60') }
         'netz'         { Einzeln 'netz-3' 300 'NETZ-TEST OK' @('--net-test=3'); Einzeln 'netz-8' 300 'NETZ-TEST OK' @('--net-test=8') }

@@ -25,6 +25,9 @@ public partial class UiTest : Node
     private double _finishedFor;
     private readonly Dictionary<string, int> _pressed = new();
     private readonly HashSet<string> _shotPhases = new();
+    private readonly HashSet<string> _textFindings = new();
+    private const int TextFrames = 6;
+    private Dictionary<string, int> _textSeen = new();
     private readonly HashSet<string> _cameraShots = new();
     private bool _overlayShown;
     private readonly HashSet<int> _codewordRounds = new();
@@ -110,10 +113,16 @@ public partial class UiTest : Node
                 GD.Print($"AUFNAHME OK (Kamera {string.Join("/", _cameraShots)}, Overlay gezeigt)");
             }
             if (match.LastError is { } err) GD.Print("Letzte Meldung: " + err);
+            // Nur eine Meldung: Einblendungen dürfen kurz über den Rand ragen, das beurteilt ein Mensch.
+            foreach (string finding in _textFindings.OrderBy(f => f)) GD.Print("TEXT " + finding);
+            GD.Print($"UI-TEST TEXTE {TextFit.Checked} geprüft, {_textFindings.Count} Fundstellen");
             GD.Print($"UI-TEST OK ({match.Players} Spieler, {match.View.Bouncers.Count} Runden, {_pressed.Values.Sum()} Klicks, VIP {string.Join(", ", match.View.Vips)})");
             GetTree().Quit(0);
             return;
         }
+        // Nach einem Neuaufbau steht das Layout erst nach einigen Bildern: Nur was so lange gleich bleibt, zählt.
+        _textSeen = TextFit.Check(game.Hud!, GetViewport().GetVisibleRect()).Distinct().ToDictionary(t => t, t => _textSeen.GetValueOrDefault(t) + 1);
+        _textFindings.UnionWith(_textSeen.Where(t => t.Value >= TextFrames).Select(t => t.Key));
         if (_sincePress < PressEvery) return;
 
         // Alte Knöpfe hängen nach einem Neuaufbau noch bis zum Bildende im Baum (QueueFree); die zählen nicht.

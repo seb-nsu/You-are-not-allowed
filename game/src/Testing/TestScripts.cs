@@ -15,6 +15,9 @@ namespace KommstHierNichtRein.Testing;
 /// <item><c>--net-test[=N]</c>: Host und N−1 Bot-Clients über ENet spielen eine ganze Partie (Standard 3)</item>
 /// <item><c>--test-lobby[=N]</c>: Chaos-Bot-Test, Host und N−1 Clients über ENet, mindestens 10 Runden mit Revanche (Standard 6); <c>--delay=ms --jitter=ms</c> für eine schlechte Leitung</item>
 /// <item><c>--steam-test</c>: Steam starten, Lobby anlegen und verlassen (braucht den Steam-Client)</item>
+/// <item><c>--spieltest=leistung --fall=plaedoyer|urteil|ehrung</c>: Leistungsmessung (<see cref="SceneMeasurement"/>, <c>tools/leistung.py</c>)</item>
+/// <item><c>--spieltest=bild --fall=… --bild=pfad.png</c>: Bild derselben Szenen (<see cref="SceneShot"/>)</item>
+/// <item><c>--spieltest=bewegung</c>: sucht Rutschen, Starre, Schweben und Zittern der Figuren (<see cref="MotionTest"/>)</item>
 /// </list>
 /// Neue Tests: Klasse hier anlegen, unten eintragen und in <c>tools/spieltests.sh</c> und <c>.ps1</c> ergänzen.
 /// </summary>
@@ -22,6 +25,10 @@ public static class TestScripts
 {
     public static void Start(Game game, string[] args)
     {
+        Spieltest.Register("leistung", () => new SceneMeasurement());
+        Spieltest.Register("bild", () => new SceneShot());
+        Spieltest.Register("bewegung", () => new MotionTest());
+        if (Spieltest.Start(game)) return;
         if (args.Contains("--smoke-test")) game.AddChild(new SmokeTest { Name = "SmokeTest" });
         else if (args.FirstOrDefault(a => a.StartsWith("--screenshot=")) is { } shot)
             game.AddChild(new ScreenshotTest(shot["--screenshot=".Length..], args.Contains("--door-open"),

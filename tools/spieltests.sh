@@ -8,8 +8,8 @@
 #   bash tools/spieltests.sh --exe build/linux/KommstHierNichtRein.x86_64  # gegen den exportierten Build
 #   bash tools/spieltests.sh --exe build/linux/KommstHierNichtRein.x86_64 smoke
 #
-# Tests: smoke, netz (Host und Bots über ENet, 3 und 8 Spieler), chaos (Chaos-Bots über ENet, 6 Spieler, 10+ Runden, einmal sauber, einmal mit schlechter Leitung), ui (Partie gegen Bots nur über Knöpfe).
-# Nur auf Wunsch (braucht den laufenden Steam-Client): steam (Steam starten, Lobby anlegen und verlassen). Neue Tests unten in der case-Liste und in tools/spieltests.ps1 eintragen.
+# Tests: smoke, netz (Host und Bots über ENet, 3 und 8 Spieler), chaos (Chaos-Bots über ENet, 6 Spieler, 10+ Runden, einmal sauber, einmal mit schlechter Leitung), ui (Partie gegen Bots nur über Knöpfe), leistung (läuft die Messung? Zahlen der Grafikkarte nur mit tools/leistung.py).
+# Nur auf Wunsch: bewegung (Liste: rutschende, starre, schwebende, zitternde Figuren), steam (braucht den Steam-Client: Lobby anlegen und verlassen). Neue Tests unten in der case-Liste und in tools/spieltests.ps1 eintragen.
 # Godot findet tools/godot-finden.sh (GODOT_BIN, GODOT wie in der CI, sonst "godot" im PATH). Logs landen in $SPIELTEST_LOGS (Standard spieltest-logs/).
 # Voraussetzung mit Editor: einmal "godot --headless --path game --import" und "dotnet build game/KommstHierNichtRein.sln".
 # Ein Build mit Testskripte=false enthält die Skripte nicht; dort schlägt jeder Test fehl.
@@ -26,7 +26,7 @@ while [ $# -gt 0 ]; do
     *) tests+=("$1"); shift ;;
   esac
 done
-[ ${#tests[@]} -eq 0 ] && tests=(smoke netz chaos ui)
+[ ${#tests[@]} -eq 0 ] && tests=(smoke netz chaos ui leistung)
 
 if [ -n "$exe" ]; then
   [ -x "$exe" ] || { echo "Build nicht gefunden oder nicht ausführbar: $exe" >&2; exit 1; }
@@ -71,6 +71,8 @@ for t in "${tests[@]}"; do
                   einzeln netz-8 300 "NETZ-TEST OK" --net-test=8 ;;
     chaos)        einzeln chaos 300 "CHAOS-TEST OK" --test-lobby=6
                   einzeln chaos-leitung 300 "CHAOS-TEST OK" --test-lobby=5 --delay=80 --jitter=60 ;;
+    leistung)     einzeln leistung 120 "SPIELTEST leistung OK" --spieltest=leistung --fall=plaedoyer --players=8 --seed=2 --sekunden=2 ;;
+    bewegung)     einzeln bewegung 300 "SPIELTEST bewegung OK" --spieltest=bewegung --players=8 --seed=3 ;;
     ui)           einzeln ui-3 300 "UI-TEST OK" --ui-test --players=3 --seed=3
                   einzeln ui-8 300 "UI-TEST OK" --ui-test --players=8 --seed=3
                   einzeln ui-aufnahme 300 "AUFNAHME OK" --ui-test --players=4 --seed=5 --aufnahme --hochformat ;;
