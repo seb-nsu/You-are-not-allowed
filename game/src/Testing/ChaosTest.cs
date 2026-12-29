@@ -37,7 +37,8 @@ public partial class ChaosTest : Node
     private readonly List<INetTransport> _transports = new();
     private INetTransport _hostLine = null!;
     private double _lineMs;
-    private bool _finalRejoin;
+    private bool _finalRejoin, _failed, _jokerBack;
+    private int _jokerPlayer = -1;
     private readonly List<ClientSession> _clients = new();
     private EnetTransport _hostTransport = null!;
     private HostSession _host = null!;
@@ -98,15 +99,20 @@ public partial class ChaosTest : Node
         {
             if (_host.Engine is { } done)
             {
+                // Auch hier prüfen: Ein eingefrorener Gast erreicht das Ende der Nacht nie.
+                CheckSync(done.State);
+                if (_failed) return;
                 if (_clients.Any(c => c.State is not { Finished: true } || c.State.Night != done.State.Night)) return;
                 if (!NightOver(done.State)) return;
                 _rounds += done.Rounds;
                 if (_rounds >= MinRounds && _drops == 0) { Fail("Kein Verbindungsabbruch getestet"); return; }
+                if (_rounds >= MinRounds && !_jokerBack) { Fail("Niemand mit verbrauchtem Joker ist rausgeflogen und in derselben Nacht zurückgekommen"); return; }
                 if (_rounds >= MinRounds && _syncChecks == 0) { Fail("Keine Sicht verglichen"); return; }
                 if (_rounds >= MinRounds) { Succeed(); return; }
             }
             if (_host.Lobby.Count < _players) return;
             _finalRejoin = false;
+            if (!_jokerBack) _jokerPlayer = -1;
             _host.Start(new MatchSettings { Seed = 18 + _host.Nights, ShortNight = false });
             return;
         }
@@ -144,12 +150,17 @@ public partial class ChaosTest : Node
             _clients[i] = new ClientSession(t, "host", $"Chaos {i + 1}");
             _rejoins++;
         }
-        if (_host.Engine is { State.Finished: false } && _away.Count < 2 && _rng.Next(60) == 0)
+        if (_host.Engine is not { State.Finished: false } || _away.Count >= 2) return;
+        // Einmal fliegt gezielt jemand raus, der seinen Joker schon gezündet hat: Nur dann zeigt sich, ob er ihn zurückbekommt.
+        int spent = _jokerPlayer >= 0 ? -1 : _host.Engine.State.Players.Where(p => p.JokerUsed)
+            .Select(p => _clients.FindIndex(c => c.Id == p.Id)).Where(n => n >= 0 && !_away.ContainsKey(n)).DefaultIfEmpty(-1).First();
+        if (spent >= 0 || _rng.Next(60) == 0)
         {
-            int i = _rng.Next(_clients.Count);
+            int i = spent >= 0 ? spent : _rng.Next(_clients.Count);
+            if (spent >= 0) _jokerPlayer = spent;
             if (_away.ContainsKey(i)) return;
             _transports[i].Dispose();
-            _away[i] = _elapsed + 1 + _rng.NextDouble() * 2;
+            _away[i] = _elapsed + (spent >= 0 ? 0.2 : 1 + _rng.NextDouble() * 2);
             _drops++;
         }
     }
@@ -158,6 +169,7 @@ public partial class ChaosTest : Node
     private void CheckSync(MatchState state)
     {
         if (_audit.Observe(state) is { } wrong) { Fail($"{wrong} (Nacht {state.Night}, Version {state.Version})"); return; }
+        if (_jokerPlayer >= 0 && !_away.ContainsKey(_jokerPlayer) && !state.Finished && _clients[_jokerPlayer].State?.Night == state.Night) _jokerBack = true;
         foreach (var (c, i) in _clients.Select((c, i) => (c, i)))
         {
             if (!_away.ContainsKey(i) && _freeze.Check(c.Id, c.State, state, _elapsed) is { } frozen) { Fail(frozen); return; }
@@ -217,6 +229,7 @@ public partial class ChaosTest : Node
 
     private void Fail(string reason)
     {
+        _failed = true;
         GD.PrintErr(reason);
         GD.Print("CHAOS-TEST FEHLER");
         Cleanup();

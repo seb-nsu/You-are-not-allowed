@@ -46,6 +46,8 @@ public class BadLineTests
         public int Repeat { get; init; } = 1;
         /// <summary>So lange redet, wer dran ist.</summary>
         public double PleaMs { get; init; } = 3000;
+        /// <summary>Gesetzt: Gäste schicken zwischendurch auch Unsinn und zünden Karten (<see cref="ChaosBot"/>).</summary>
+        public Random? Chaos { get; init; }
 
         public Line(int players, double delay, double jitter, int seed = 1)
         {
@@ -120,8 +122,11 @@ public class BadLineTests
         public void Act()
         {
             foreach (var c in Clients.Values.Where(c => c.State is not null && !Frozen.Contains(c.Id)).ToList())
+            {
+                if (Chaos?.Next(30) == 0) c.Send(ChaosBot.Next(Chaos, c.Id, c.State!));
                 foreach (var cmd in Choose(c.Id, c.State!))
                     for (int i = 0; i < Repeat; i++) c.Send(cmd);
+            }
             if (_hostView is null || _hostView.Night != State.Night || _hostView.Version != State.Version) _hostView = Host.View!;
             foreach (var cmd in Choose(State.Successors[0], _hostView)) Host.Apply(cmd);
         }
@@ -217,7 +222,7 @@ public class BadLineTests
     public void Gaeste_UndHost_FliegenBeiSchlechterLeitungRausUndKommenZurueck(int seed)
     {
         var rng = new Random(seed);
-        var line = new Line(6, 150, 120, seed);
+        var line = new Line(6, 150, 120, seed) { Chaos = new Random(seed) };
         line.Start(seed);
         var away = new Dictionary<string, double>();
         int drops = 0, hostDrops = 0;
@@ -247,6 +252,7 @@ public class BadLineTests
         Assert.True(line.State.Finished);
         Assert.True(drops > 2, $"nur {drops} Abbrüche");
         Assert.Equal(hostDrops, line.State.Migrations);
+        Assert.Contains(line.State.Players, p => p.JokerUsed);
         line.Until(() => line.Clients.Values.All(c => c.State is { Finished: true }));
         foreach (var c in line.Clients.Values) line.AssertSame(c);
     }
@@ -307,6 +313,59 @@ public class BadLineTests
         line.Pump(200);
         Assert.Equal(1, line.State.Round.Current);
     }
+
+    /// <summary>Verbrauchtes bleibt nach einem Abbruch verbraucht (Gegenprobe zu <see cref="MatchAudit"/> ohne Netz).</summary>
+    [Fact]
+    public void Rueckkehr_GibtNichtsVerbrauchtesZurueck()
+    {
+        var engine = Engine(5);
+        string guest = engine.Round.Queue[0];
+        var me = engine.State.Players.Single(p => p.Id == guest);
+        me.JokerUsed = me.GoalSwapUsed = me.ComplaintUsed = true;
+        var audit = new MatchAudit();
+        Assert.Null(audit.Observe(engine.State));
+        engine.SetAway(guest, true);
+        Assert.Null(audit.Observe(engine.State));
+        engine.SetAway(guest, false);
+        Assert.Null(audit.Observe(engine.State));
+        Assert.False(me.Away);
+    }
+
+    /// <summary>Wer rausgeworfen wurde, kommt auch über den Weg des Wiedereintritts nicht zurück (3.8).</summary>
+    [Fact]
+    public void Gebannter_BleibtNachWiedereintrittWeg()
+    {
+        var engine = Engine(5);
+        string guest = engine.Round.Queue[0];
+        engine.Ban(guest);
+        engine.SetAway(guest, false);
+        Assert.True(engine.State.Players.Single(p => p.Id == guest).Away);
+    }
+
+    /// <summary>
+    /// Fällt jeder Türsteher in jeder Runde aus, wird jede Runde genau einmal nachgeholt (E-14 a). Alle haben 0 Punkte,
+    /// also sind bei Gleichstand alle VIP.
+    /// </summary>
+    [Fact]
+    public void AlleTuersteherFallenAus_JedeRundeEinmalNachgeholt_AlleVip()
+    {
+        var engine = Engine(4);
+        int rounds = engine.Rounds;
+        var audit = new MatchAudit();
+        for (int i = 0; i < 100 && !engine.State.Finished; i++)
+        {
+            string bouncer = engine.Round.BouncerId;
+            engine.SetAway(bouncer, true);
+            engine.SetAway(bouncer, false);
+            Assert.Null(audit.Observe(engine.State));
+        }
+        Assert.True(engine.State.Finished);
+        Assert.Equal(rounds + 4, engine.State.Results.Count);
+        Assert.Equal(engine.State.Players.Select(p => p.Id).OrderBy(p => p), engine.State.Vips.OrderBy(p => p));
+    }
+
+    private static MatchEngine Engine(int players) => new(Decks,
+        Enumerable.Range(0, players).Select(i => ($"p{i}", $"P{i}")).ToList(), new MatchSettings { Seed = 7 });
 
     private static int FirstSeedWithClientBouncerAndSpeaker(int players) => Enumerable.Range(1, 200).First(seed =>
     {
