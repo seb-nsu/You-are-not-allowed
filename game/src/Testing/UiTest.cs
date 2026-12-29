@@ -28,6 +28,8 @@ public partial class UiTest : Node
     private readonly HashSet<string> _textFindings = new();
     private const int TextFrames = 6;
     private Dictionary<string, int> _textSeen = new();
+    private Dictionary<string, int> _lostFor = new();
+    private readonly HashSet<string> _lostButtons = new();
     private readonly HashSet<string> _cameraShots = new();
     private bool _overlayShown;
     private readonly HashSet<int> _codewordRounds = new();
@@ -113,6 +115,8 @@ public partial class UiTest : Node
                 GD.Print($"AUFNAHME OK (Kamera {string.Join("/", _cameraShots)}, Overlay gezeigt)");
             }
             if (match.LastError is { } err) GD.Print("Letzte Meldung: " + err);
+            // Ein Knopf außerhalb des Bilds ist nicht erreichbar, der Test drückt ihn trotzdem: deshalb ein Fehler.
+            if (_lostButtons.Count > 0) { Finish("Knöpfe außerhalb des Bilds: " + string.Join(", ", _lostButtons)); return; }
             // Nur eine Meldung: Einblendungen dürfen kurz über den Rand ragen, das beurteilt ein Mensch.
             foreach (string finding in _textFindings.OrderBy(f => f)) GD.Print("TEXT " + finding);
             GD.Print($"UI-TEST TEXTE {TextFit.Checked} geprüft, {_textFindings.Count} Fundstellen");
@@ -123,6 +127,11 @@ public partial class UiTest : Node
         // Nach einem Neuaufbau steht das Layout erst nach einigen Bildern: Nur was so lange gleich bleibt, zählt.
         _textSeen = TextFit.Check(game.Hud!, GetViewport().GetVisibleRect()).Distinct().ToDictionary(t => t, t => _textSeen.GetValueOrDefault(t) + 1);
         _textFindings.UnionWith(_textSeen.Where(t => t.Value >= TextFrames).Select(t => t.Key));
+        var screen = GetViewport().GetVisibleRect().Grow(1);
+        // Nur die Bühne: Handkarten fliegen beim Austeilen absichtlich von unten ein.
+        _lostFor = Buttons(game.Hud!.FindChild("Stage", owned: false)).Where(b => b.IsVisibleInTree() && !Doomed(b) && !screen.Encloses(b.GetGlobalRect()))
+            .Select(b => (string)b.GetMeta("action")).Distinct().ToDictionary(x => x, x => _lostFor.GetValueOrDefault(x) + 1);
+        _lostButtons.UnionWith(_lostFor.Where(x => x.Value >= TextFrames).Select(x => $"{x.Key} ({match.View.Round.Phase})"));
         if (_sincePress < PressEvery) return;
 
         // Alte Knöpfe hängen nach einem Neuaufbau noch bis zum Bildende im Baum (QueueFree); die zählen nicht.
