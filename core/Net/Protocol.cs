@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using KommstHierNichtRein.Core.Match;
+using KommstHierNichtRein.Core.Round;
 
 namespace KommstHierNichtRein.Core.Net;
 
@@ -26,7 +27,22 @@ public sealed record LobbyMessage(IReadOnlyList<LobbyPlayer> Players) : NetMessa
 
 public sealed record LobbyPlayer(string Id, string Name, string? Stamp = null);
 
-public sealed record CommandMessage(GameCommand Command) : NetMessage;
+/// <param name="Plea">Wer beim Abschicken vorsprach; nur bei Befehlen, die ohne Ziel für den aktuellen Gast gelten
+/// (<see cref="PleaRef.Needed"/>). Fehlt bei älteren Clients, dann prüft der Host nicht.</param>
+public sealed record CommandMessage(GameCommand Command, PleaRef? Plea = null) : NetMessage;
+
+/// <summary>
+/// Auf welches Plädoyer sich ein Befehl bezieht. Kommt er verspätet an, ist vielleicht schon der nächste Gast dran: Ohne
+/// diese Angabe würde ein zweites „Plädoyer beenden“ den Nächsten überspringen und ein Tipp beim Falschen landen.
+/// </summary>
+/// <param name="GuestId">Gast, der gerade vorspricht; null außerhalb der Plädoyers.</param>
+public sealed record PleaRef(int Night, int Round, string? GuestId)
+{
+    public static bool Needed(GameCommand command) => command is EndPlea or PlaceBet or ConfirmCodeword;
+
+    public static PleaRef Of(MatchState state) => new(state.Night, state.RoundIndex,
+        state.Round.Phase == RoundPhase.Plea ? state.Round.Queue[state.Round.Current] : null);
+}
 
 /// <summary>Für den Empfänger geschwärzter Zustand.</summary>
 public sealed record StateMessage(MatchState State) : NetMessage;

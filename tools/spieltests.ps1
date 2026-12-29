@@ -6,7 +6,7 @@
 #   powershell -ExecutionPolicy Bypass -File tools\spieltests.ps1 smoke menue         # nur einzelne Tests
 #   powershell -ExecutionPolicy Bypass -File tools\spieltests.ps1 -Exe build\windows\KommstHierNichtRein.console.exe
 #
-# Tests: smoke, netz (Host und Bots über ENet, 3 und 8 Spieler), chaos (Chaos-Bots über ENet, 6 Spieler, 10+ Runden), ui (Partie gegen Bots nur über Knöpfe).
+# Tests: smoke, netz (Host und Bots über ENet, 3 und 8 Spieler), chaos (Chaos-Bots über ENet, 6 Spieler, 10+ Runden, einmal sauber, einmal mit schlechter Leitung), ui (Partie gegen Bots nur über Knöpfe).
 # Nur auf Wunsch (braucht den laufenden Steam-Client): steam (Steam starten, Lobby anlegen und verlassen). Neue Tests unten im switch und in tools/spieltests.sh eintragen.
 # Godot findet tools\godot-finden.ps1: GODOT_BIN (nur .NET-Fassung) oder die Fassung laut .godot-version in der Spiele-Basis.
 # Logs landen in $env:SPIELTEST_LOGS (Standard spieltest-logs\).
@@ -79,7 +79,7 @@ foreach ($t in $Tests) {
         'smoke'        { Einzeln 'smoke' 300 'SMOKE-TEST OK' @('--smoke-test') }
         'ui'           { Einzeln 'ui-3' 300 'UI-TEST OK' @('--ui-test', '--players=3', '--seed=3'); Einzeln 'ui-8' 300 'UI-TEST OK' @('--ui-test', '--players=8', '--seed=3'); Einzeln 'ui-aufnahme' 300 'AUFNAHME OK' @('--ui-test', '--players=4', '--seed=5', '--aufnahme', '--hochformat') }
         'steam'        { Einzeln 'steam' 60 'STEAM-TEST OK' @('--steam-test') }
-        'chaos'        { Einzeln 'chaos' 300 'CHAOS-TEST OK' @('--test-lobby=6') }
+        'chaos'        { Einzeln 'chaos' 300 'CHAOS-TEST OK' @('--test-lobby=6'); Einzeln 'chaos-leitung' 300 'CHAOS-TEST OK' @('--test-lobby=5', '--delay=80', '--jitter=60') }
         'netz'         { Einzeln 'netz-3' 300 'NETZ-TEST OK' @('--net-test=3'); Einzeln 'netz-8' 300 'NETZ-TEST OK' @('--net-test=8') }
         default        { Write-Host "Unbekannter Test: $t"; $fehler.Add($t) }
     }

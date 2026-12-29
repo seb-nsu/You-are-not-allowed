@@ -13,7 +13,7 @@ namespace KommstHierNichtRein.Testing;
 /// <item><c>--portraits=ordner</c>: Rollenporträts für die gedruckten Karten (<c>tools/portraits.sh</c>)</item>
 /// <item><c>--ui-test [--shots=ordner]</c>: ganze Partie gegen Bots nur über die Knöpfe der Oberfläche</item>
 /// <item><c>--net-test[=N]</c>: Host und N−1 Bot-Clients über ENet spielen eine ganze Partie (Standard 3)</item>
-/// <item><c>--test-lobby[=N]</c>: Chaos-Bot-Test, Host und N−1 Clients über ENet, mindestens 10 Runden mit Revanche (Standard 6)</item>
+/// <item><c>--test-lobby[=N]</c>: Chaos-Bot-Test, Host und N−1 Clients über ENet, mindestens 10 Runden mit Revanche (Standard 6); <c>--delay=ms --jitter=ms</c> für eine schlechte Leitung</item>
 /// <item><c>--steam-test</c>: Steam starten, Lobby anlegen und verlassen (braucht den Steam-Client)</item>
 /// </list>
 /// Neue Tests: Klasse hier anlegen, unten eintragen und in <c>tools/spieltests.sh</c> und <c>.ps1</c> ergänzen.
@@ -35,7 +35,11 @@ public static class TestScripts
         else if (args.FirstOrDefault(a => a.StartsWith("--net-test")) is { } net)
             game.AddChild(new NetTest(net.Contains('=') && int.TryParse(net[(net.IndexOf('=') + 1)..], out var n) ? n : 3) { Name = "NetTest" });
         else if (args.FirstOrDefault(a => a.StartsWith("--test-lobby")) is { } chaos)
-            game.AddChild(new ChaosTest(chaos.Contains('=') && int.TryParse(chaos[(chaos.IndexOf('=') + 1)..], out var c) ? c : 6) { Name = "ChaosTest" });
+            game.AddChild(new ChaosTest(chaos.Contains('=') && int.TryParse(chaos[(chaos.IndexOf('=') + 1)..], out var c) ? c : 6,
+                Number(args, "--delay="), Number(args, "--jitter=")) { Name = "ChaosTest" });
         else if (args.Contains("--steam-test")) game.AddChild(new SteamTest { Name = "SteamTest" });
     }
+
+    private static double Number(string[] args, string name) =>
+        double.TryParse(args.FirstOrDefault(a => a.StartsWith(name))?[name.Length..], System.Globalization.CultureInfo.InvariantCulture, out var v) ? v : 0;
 }

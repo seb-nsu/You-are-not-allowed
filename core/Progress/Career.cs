@@ -121,14 +121,21 @@ public sealed class CareerProfile
     public string Stamp { get; set; } = Career.DefaultStamp;
     public string Rope { get; set; } = Career.DefaultRope;
 
+    /// <summary>Zuletzt verbuchte Partie (<see cref="MatchState.MatchId"/>).</summary>
+    public string? LastMatch { get; set; }
+
     public int Level => Career.Level(Xp);
 
-    /// <summary>Partie verbuchen; gibt die Stufe vorher und nachher zurück.</summary>
+    /// <summary>
+    /// Partie verbuchen; gibt die Stufe vorher und nachher zurück. Dieselbe Partie zählt nur einmal: Wer nach dem Ende neu
+    /// beitritt, bekommt das Ergebnis vom Host noch einmal geschickt.
+    /// </summary>
     public (int Before, int After) AddMatch(MatchState state, string playerId)
     {
         int before = Level;
         int xp = Career.MatchXp(state, playerId);
-        if (xp == 0) return (before, before);
+        if (xp == 0 || (state.MatchId is not null && state.MatchId == LastMatch)) return (before, before);
+        LastMatch = state.MatchId;
         Xp += xp;
         Matches++;
         if (state.Vips.Contains(playerId)) Vips++;

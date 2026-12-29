@@ -16,6 +16,10 @@ public sealed class MatchState
     public int Version { get; set; }
     /// <summary>Nummer der Nacht in dieser Lobby (Revanche zählt hoch); Clients nehmen eine neue Nacht immer an.</summary>
     public int Night { get; set; }
+    /// <summary>Kennung dieser Partie, vom Host beim Start vergeben. Damit verbucht jeder die Erfahrung nur einmal,
+    /// auch wenn er nach dem Ende neu beitritt. Fehlt bei älteren Hosts.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? MatchId { get; set; }
     public List<PlayerState> Players { get; set; } = new();
     /// <summary>Nachfolge-Liste für den Host: aktueller Host zuerst, dann in Beitrittsreihenfolge.</summary>
     public List<string> Successors { get; set; } = new();
