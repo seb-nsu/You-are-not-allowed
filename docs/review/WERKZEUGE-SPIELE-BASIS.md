@@ -150,13 +150,13 @@ Die Figuren legen beim Aufrücken jede Strecke in derselben kurzen Zeit zurück,
 Am stärksten ist es am Ende der Runde, wenn alle zugleich den Platz wechseln. **Vorschlag, nicht umgesetzt:** Dauer nach
 Strecke wählen. Die Prüfung läuft im sechsfachen Zeitraffer; ob das Rutschen im Spiel stört, muss man ansehen.
 
-## 5. Gefunden, nicht geändert
+## 5. Gefunden und danach behoben
 
-**Abrechnung rutscht aus dem Bild.** Stimmt man in der Abrechnung schnell nacheinander ab, baut sich die Tafel neu auf und
-steht danach samt Knopf „Weiter“ unterhalb des Bildes. In einem Versuch mit vier Runden blieb sie in drei davon 3 Sekunden lang
-weg, bis der Test weiterklickte. Sie kommt erst beim nächsten Neuaufbau zurück. Vermutung: Umbrechende Texte haben im ersten
-Bild noch keine Breite, die Bühne (`_stageArea` in `MatchHud.cs`) wächst dadurch und schrumpft nicht zurück.
-Nachstellen: `bash tools/spieltests.sh ui`, Zeilen mit `TEXT` im Log.
+**Abrechnung rutschte aus dem Bild.** Stimmte man in der Abrechnung schnell nacheinander ab, baute sich die Tafel neu auf und
+stand danach samt Knopf „Weiter“ unterhalb des Bildes. Ursache: Umbrechende Texte haben direkt nach dem Neuaufbau noch keine
+Breite und verlangen kurz 2500 bis 5800 px Höhe. Die Bühne (`_stageArea` in `MatchHud.cs`) wuchs mit und schrumpfte nicht
+zurück, obwohl der Inhalt danach nur rund 400 bis 500 px brauchte. Jetzt setzt `FitStage` sie zurück. Der UI-Test schlägt fehl,
+wenn ein Knopf der Bühne außerhalb des Bildes stehen bleibt; ohne die Behebung tat er das in allen drei Probeläufen.
 
 ## 6. Taugen die Tests?
 

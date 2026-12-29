@@ -94,6 +94,7 @@ public partial class MatchHud : CanvasLayer
         _stagePanel.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
         _stageArea.AddChild(_stagePanel);
         _stagePanel.AddToGroup(NamePlates.CoverGroup);
+        _stageArea.SortChildren += FitStage;
 
         TopBar(root);
 
@@ -202,6 +203,20 @@ public partial class MatchHud : CanvasLayer
         _stageArea.AddThemeConstantOverride("margin_bottom", wide ? Edge : HandHeight + 2 * Edge);
         StageIn($"{r.Index}/{r.Phase}/{v.Finished}");
         Effects(v);
+    }
+
+    /// <summary>
+    /// Umbrechende Texte haben direkt nach einem Neuaufbau noch keine Breite und verlangen einen Moment lang mehrere
+    /// tausend Pixel Höhe. Die Bühne wächst mit, schrumpft aber nicht von selbst zurück, und die mittig gesetzte Tafel
+    /// läge unter dem Bildrand. Deshalb hier wieder auf den Bildschirm setzen, sobald der Inhalt passt.
+    /// </summary>
+    private void FitStage()
+    {
+        float screen = _stageArea.GetParentAreaSize().Y;
+        if (_stageArea.Size.Y <= screen + 1 || _stageArea.GetCombinedMinimumSize().Y > screen) return;
+        _stageArea.Size = new Vector2(_stageArea.Size.X, screen);
+        // Während des Sortierens verwirft Godot eine neue Anforderung, deshalb erst danach.
+        _stageArea.CallDeferred(Container.MethodName.QueueSort);
     }
 
     /// <summary>Neue Entscheidung auf der Bühne kurz einblenden; bei bloßen Änderungen nicht noch einmal.</summary>
