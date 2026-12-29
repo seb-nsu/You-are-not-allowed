@@ -195,6 +195,8 @@ MENU_BROWSE,Öffentliche Lobbys,Public lobbies
 MENU_EDITOR,Deck-Editor,Deck editor
 MENU_LANGUAGE,English,Deutsch
 MENU_FULLSCREEN,Vollbild,Full screen
+MENU_GRAPHICS_FULL,Grafik: voll,Graphics: full
+MENU_GRAPHICS_LOW,Grafik: sparsam,Graphics: light
 MENU_QUIT,Beenden,Quit
 MENU_BACK,Zum Hauptmenü,Main menu
 MENU_RESUME,Weiterspielen,Resume

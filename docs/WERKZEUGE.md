@@ -38,7 +38,7 @@ Ein Spieltest ist eine Klasse in `game/src/Testing/`, die über `TestScripts` pe
 | `bewegung` | Liste rutschender, starrer, schwebender und zitternder Figuren (Meldung, kein Fehlschlag) |
 | `steam` | Lobby anlegen und verlassen, braucht den Steam-Client |
 
-**Leistung messen** (mit Fenster, ohne andere Last): `python tools/leistung.py --faelle plaedoyer,urteil,ehrung --schalter "--players=8 --seed=2"`. Mit `--effekte alle` kommt dazu, was einzelne Effekte kosten, mit `--godot-schalter "--gpu-index 1"` misst eine andere Grafikkarte. **Bild einer Szene:** `godot --path game -- --spieltest=bild --fall=plaedoyer --bild=C:/pfad/bild.png --players=8 --seed=3`. Ergebnisse und Urteil je Werkzeug: [review/WERKZEUGE-SPIELE-BASIS.md](review/WERKZEUGE-SPIELE-BASIS.md).
+**Leistung messen** (mit Fenster, ohne andere Last): `python tools/leistung.py --faelle plaedoyer,urteil,ehrung --schalter "--players=8 --seed=2"`. Mit `--effekte alle` kommt dazu, was einzelne Effekte kosten, mit `--godot-schalter "--gpu-index 1"` misst eine andere Grafikkarte. `--grafik=sparsam` in `--schalter` misst die sparsame Stufe. **Bild einer Szene:** `godot --path game -- --spieltest=bild --fall=plaedoyer --bild=C:/pfad/bild.png --players=8 --seed=3`. Ergebnisse und Urteil je Werkzeug: [review/WERKZEUGE-SPIELE-BASIS.md](review/WERKZEUGE-SPIELE-BASIS.md).
 
 ```bash
 godot --headless --path game -- --smoke-test
