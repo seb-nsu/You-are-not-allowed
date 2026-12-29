@@ -101,6 +101,7 @@ public sealed class HostSession
         if (Engine is { State.Finished: false }) throw new InvalidOperationException("Die Partie läuft schon.");
         Engine = new MatchEngine(_decks, _lobby.Select(p => (p.Id, p.Name)).ToList(), settings);
         Engine.State.Night = ++Nights;
+        Engine.State.MatchId = Guid.NewGuid().ToString("N")[..12];
         foreach (var p in Engine.State.Players) p.Stamp = _lobby.First(l => l.Id == p.Id).Stamp;
         Engine.State.Banned.AddRange(_banned);
         Engine.Changed += _ => Broadcast();
@@ -163,6 +164,11 @@ public sealed class HostSession
                 break;
             case CommandMessage cmd:
                 if (Engine is null) { Send(peer, new ErrorMessage("Die Partie läuft noch nicht.")); break; }
+                if (cmd.Plea is { } plea && PleaRef.Needed(cmd.Command) && plea != PleaRef.Of(Engine.State))
+                {
+                    Send(peer, new ErrorMessage("Zu spät, es ist schon weitergegangen."));
+                    break;
+                }
                 var result = Engine.Apply(cmd.Command with { PlayerId = peer });
                 if (!result.Ok) Send(peer, new ErrorMessage(result.Error!));
                 break;

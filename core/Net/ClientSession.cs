@@ -101,7 +101,8 @@ public sealed class ClientSession
     public IReadOnlyList<string> Packs { get; private set; } = Array.Empty<string>();
     public bool Kicked { get; private set; }
 
-    public void Send(GameCommand command) => Send(new CommandMessage(command));
+    public void Send(GameCommand command) =>
+        Send(new CommandMessage(command, State is not null && PleaRef.Needed(command) ? PleaRef.Of(State) : null));
 
     private void Send(NetMessage message) => _transport.Send(_hostId, Protocol.Encode(message));
 

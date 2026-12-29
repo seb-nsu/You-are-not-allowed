@@ -161,6 +161,7 @@ public partial class ClubStreet : Node3D
         foreach (var window in _windows) window.Material = Greybox.Neon(secondary.Darkened(0.72f), 1f);
         foreach (var bulb in _lampBulbs) bulb.Material = Greybox.Neon(spot);
         foreach (var lamp in _lamps) lamp.LightColor = spot.Lerp(secondary, 0.35f);
+        foreach (var ring in _rainRings) ((ShaderMaterial)ring.MaterialOverride).SetShaderParameter("farbe", primary);
         foreach (var glow in _reflections) StreetTextures.Tint(glow, glow.Name.ToString().StartsWith("Lamp") ? spot : primary);
         StreetTextures.Tint(_beam, spot);
         _decor.Apply(clubId);
@@ -276,7 +277,32 @@ public partial class ClubStreet : Node3D
         Box("CarpetEdgeR", new Vector3(0.08f, 0.026f, 3.3f), new Vector3(0.81f, 0.014f, 1.75f), Hex("e0b030"));
         _reflections.Add(Glow("PuddleSign", new Vector2(5.2f, 3.2f), new Vector3(1.2f, 0.03f, 3f), 0.16f, flat: true));
         _reflections.Add(Glow("PuddleRoad", new Vector2(8f, 2.4f), new Vector3(2.4f, -0.13f, 5.4f), 0.12f, flat: true));
+        if (System.Array.IndexOf(OS.GetCmdlineUserArgs(), "--regenringe") >= 0) RainRings();
     }
+
+    /// <summary>
+    /// Versuch: Regenringe über den zwei gemalten Pfützen, nur mit <c>--regenringe</c>. Eigene additive Flächen knapp über
+    /// den Leuchtflächen; die bleiben, wie sie sind.
+    /// </summary>
+    private void RainRings()
+    {
+        var shader = GD.Load<Shader>("res://shaders/regenringe.gdshader");
+        foreach (var puddle in _reflections.ToArray())
+        {
+            var size = ((QuadMesh)puddle.Mesh).Size;
+            var ring = new MeshInstance3D
+            {
+                Name = puddle.Name + "Rings", Position = puddle.Position + new Vector3(0, 0.004f, 0), RotationDegrees = puddle.RotationDegrees,
+                Mesh = new QuadMesh { Size = size }, MaterialOverride = new ShaderMaterial { Shader = shader },
+                CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+            };
+            AddChild(ring);
+            _rainRings.Add(ring);
+        }
+    }
+
+    /// <summary>Flächen mit Regenringen; leer, solange der Schalter fehlt (Leistungsmessung schaltet sie einzeln ab).</summary>
+    public IReadOnlyList<MeshInstance3D> RainRingSurfaces => _rainRings;
 
     private void Facade()
     {
@@ -394,6 +420,7 @@ public partial class ClubStreet : Node3D
     private readonly List<CsgBox3D> _lampBulbs = new();
     private readonly List<OmniLight3D> _lamps = new();
     private readonly List<MeshInstance3D> _reflections = new();
+    private readonly List<MeshInstance3D> _rainRings = new();
     private readonly List<Confetti> _confetti = new();
     private Node3D? _podium;
     private ClubDecor _decor = null!;
