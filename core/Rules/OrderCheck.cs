@@ -60,6 +60,17 @@ public static class OrderCheck
         ban.Check == RuleCheck.Group || notChosen.All(r => Banned(ban, r));
 
     /// <summary>
+    /// Greift der Auftrag an diesem Tisch (E-20, entschieden 30.12.2026)? Nennt er Merkmale, muss mindestens eines davon
+    /// auf einer Rolle in der Schlange liegen. Aufträge, die nur Gesagtes regeln, greifen immer. In kleinen Runden
+    /// trifft sonst jeder zweite Auftrag mit zwei Merkmal-Regeln niemanden (docs/review/PAPIERSPIEL-2026-12-30.md).
+    /// </summary>
+    public static bool Applies(BouncerOrderCard order, IReadOnlyCollection<RoleCard> queue)
+    {
+        var tags = new[] { order.Ban, order.Duty }.Where(r => r.Check == RuleCheck.Tag).Select(r => r.Tag!).ToList();
+        return tags.Count == 0 || tags.Any(tag => queue.Any(role => role.HasTag(tag)));
+    }
+
+    /// <summary>
     /// Gesamtergebnis: gebrochen, sobald eine automatisch prüfbare Regel gebrochen ist; sonst Gruppe, wenn eine Regel
     /// offen ist; sonst eingehalten.
     /// </summary>

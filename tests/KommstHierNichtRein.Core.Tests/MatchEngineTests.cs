@@ -105,6 +105,39 @@ public class MatchEngineTests
         Assert.Equal(3, e.State.Clubs.Take(3).Distinct().Count());
     }
 
+    [Theory]
+    [InlineData(3)]
+    [InlineData(4)]
+    [InlineData(6)]
+    [InlineData(8)]
+    public void Auftrag_GreiftAmTisch_UndDieAttrappenAuch(int players)
+    {
+        // E-20 (30.12.2026): Zu dritt traf vorher jeder zweite Auftrag mit zwei Merkmal-Regeln keinen Gast.
+        var roleById = Decks.Roles.ToDictionary(r => r.Id);
+        var orderById = Decks.BouncerOrders.ToDictionary(o => o.Id);
+        for (int seed = 0; seed < 40; seed++)
+        {
+            var e = Engine(players, new MatchSettings { Seed = seed });
+            var queue = e.Round.Guests.Select(g => roleById[g.RoleId]).ToList();
+            Assert.True(OrderCheck.Applies(e.Order, queue), $"Seed {seed}: {e.Order.Id}");
+            Assert.All(e.Round.GuessOptions, id => Assert.True(OrderCheck.Applies(orderById[id], queue), $"Seed {seed}: {id}"));
+            Assert.Equal(3, e.Round.GuessOptions.Distinct().Count());
+        }
+    }
+
+    [Fact]
+    public void Auftrag_OhneGreifendeAuswahl_NimmtIrgendeinen()
+    {
+        // Eigene Decks (Workshop) können nur Merkmal-Aufträge enthalten, deren Merkmal niemand trägt.
+        var text = new LocalizedText("x", "x");
+        var roles = Decks.Roles.Where(r => !r.HasTag("royal")).ToList();
+        var orders = Enumerable.Range(1, 3).Select(i => new BouncerOrderCard($"order.nur_adel_{i}",
+            new OrderRule(text, RuleCheck.Tag, "royal"), new OrderRule(text, RuleCheck.Tag, "royal"), Array.Empty<string>(), true)).ToList();
+        var decks = new DeckSet(roles, Decks.Excuses, Decks.SecretGoals, orders, Decks.Jokers, Decks.Clubs, Decks.Tags);
+        var e = new MatchEngine(decks, Players(4), new MatchSettings { Seed = 1 });
+        Assert.Contains(e.Order, orders);
+    }
+
     [Fact]
     public void Clubs_AuftragPasstZumClub()
     {

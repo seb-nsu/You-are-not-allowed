@@ -54,7 +54,7 @@ START_CLUBS = ["club.techno_bunker", "club.senior_tea_dance", "club.space_lounge
 
 # Kurzname der Merkmale unten auf der Rollenkarte (tags.json → role_tags).
 MERKMALE = {
-    "animal": "Tier", "hat": "Hut", "glasses": "Brille", "mask": "Maske", "uniform": "Uniform",
+    "animal": "Tier", "hat": "Hut", "glasses": "Brille", "mask": "Maskiert", "uniform": "Uniform",
     "supernatural": "Übernatürlich", "senior": "Senior", "fancy": "Schick", "sporty": "Sportlich",
     "royal": "Adel", "food": "Essen",
 }
@@ -70,6 +70,8 @@ ZEICHEN = {
 START_UMFANG = {"roles": 45, "animal_roles": 18, "excuses": 72, "secret_goals": 36, "bouncer_orders": 18}
 # Jedes Merkmal, das ein Start-Auftrag prüft, kommt in den Start-Rollen mindestens so oft vor.
 START_MERKMAL_MIN = 4
+# So viele Start-Aufträge je Club regeln nur Gesagtes und passen deshalb an jeden Tisch (eigener + zwei zum Raten).
+START_IMMER_PASSEND = 3
 
 # Texte, die am Tisch anders lauten als im Steam-Spiel (Mikro, Rollenkarte im Spiel usw.).
 PAPIER_TEXTE = {
@@ -152,7 +154,9 @@ def joker(c: dict) -> Karte:
 
 
 def club(c: dict) -> Karte:
-    aus = [ZEICHEN.get(x, x) for x in c.get("excludes_order_tags") or []]
+    # Nur Zeichen nennen, die auf einem gedruckten Auftrag stehen (bans_english trägt bisher keiner).
+    benutzt = {x for o in load("bouncer_orders") for x in o.get("tags") or []}
+    aus = [ZEICHEN.get(x, x) for x in c.get("excludes_order_tags") or [] if x in benutzt]
     hinweis = []
     if aus:
         hinweis.append("Neuer Auftrag bei: " + ", ".join(aus))
@@ -186,8 +190,9 @@ def material() -> list[Karte]:
         karten.append(Karte(m, symbol="mic_off", klasse="geheim", titel="Kein Codewort · geheim", text="Du hast keins. Hör gut zu: Wer das Codewort in "
                             "seinem Plädoyer sagt, ist drin, egal von wem er es hat. Ob es fiel, zeigt das Urteil."))
     for _ in range(8):
-        karten.append(Karte(m, symbol="flag", titel="Beschwerde", text="Einmal pro Partie. Stimmst du bei einer "
-                            "Beschwerde mit Ja, gibst du diese Karte ab, auch wenn sie scheitert."))
+        karten.append(Karte(m, symbol="flag", titel="Beschwerde", text="Einmal pro Partie, wenn du draußen bist: Leg "
+                            "die Karte in die Mitte und nenn die Stelle, an der der Türsteher seinen Auftrag "
+                            "gebrochen hat.", hinweis="Die anderen Gäste stimmen ab. Die Karte ist danach weg."))
     for _ in range(2):
         karten.append(Karte(m, klasse="liste", titel="Ablauf einer Runde", zeilen=ABLAUF))
         karten.append(Karte(m, klasse="liste", titel="Punkte", zeilen=PUNKTE))
@@ -195,9 +200,9 @@ def material() -> list[Karte]:
 
 
 # Spielhilfe: steht auf den Karten und auf jedem Spielerblatt.
-ABLAUF = ["1. Club aufdecken (nicht in Runde 1), Karten ziehen", "2. Schlange ab links vom Türsteher",
-          "3. Plädoyers, dabei Kommt-rein-Tipps notieren", "4. Urteil: bis zu 1 Gast (3 bis 4), sonst 2; Bann geht vor",
-          "5. Türsteher notiert seine Nummer, Gäste raten, Auftrag prüfen, Beschwerde, Tipps, Geheimziele, "
+ABLAUF = ["1. Club aufdecken (nicht in Runde 1), Karten ziehen, Auftrag zuletzt", "2. Schlange ab links vom Türsteher",
+          "3. Plädoyers, dabei Kommt-rein-Tipps notieren", "4. Urteil: 1 Gast rein (zu 3 oder 4), sonst 2; nur der Bann lässt Plätze leer",
+          "5. Türsteher notiert seine Nummer, Gäste raten, Auftrag prüfen (Beschwerde), Tipps, Geheimziele, "
           "Liebling, Punkte"]
 PUNKTE = ["Rein +3 · Geheimziel +2", "Auftrag erraten +1 · Tipp +1 je Treffer", "Publikumsliebling +1",
           "Türsteher hält Auftrag +2, höchstens die Hälfte errät ihn +1", "Bestechung +1 · Gefeuert 0",
@@ -230,12 +235,23 @@ def stapel_karten(umfang: str, seed: int) -> dict[str, list[Karte]]:
     }
 
 
+def immer_passend(o: dict) -> bool:
+    """Aufträge nur über Gesagtes passen an jeden Tisch (Regelheft, Karten ziehen: kein Merkmal nötig)."""
+    return all(r.get("check") != "tag" for r in (o["ban"], o["duty"]))
+
+
 def start_auftraege(auftraege: list[dict], rng: random.Random) -> list[dict]:
-    """Zufällige Aufträge, aber jeder Start-Club behält mindestens sechs passende (eigener + zwei zum Raten, Reserve)."""
+    """Zufällige Aufträge, aber jeder Start-Club behält mindestens sechs passende (eigener + zwei zum Raten, Reserve).
+    Drei davon regeln nur Gesagtes: Die passen immer, auch wenn kein Merkmal am Tisch liegt (E-20, 30.12.2026)."""
     clubs = [c for c in load("clubs") if c["id"] in START_CLUBS]
-    for _ in range(200):
+
+    def erlaubt(o: dict, c: dict) -> bool:
+        return not set(o.get("tags") or []) & set(c.get("excludes_order_tags") or [])
+
+    for _ in range(2000):
         wahl = rng.sample(auftraege, START_UMFANG["bouncer_orders"])
-        if all(sum(1 for o in wahl if not set(o.get("tags") or []) & set(c.get("excludes_order_tags") or [])) >= 6
+        if all(sum(1 for o in wahl if erlaubt(o, c)) >= 6
+               and sum(1 for o in wahl if erlaubt(o, c) and immer_passend(o)) >= START_IMMER_PASSEND
                for c in clubs):
             return wahl
     raise SystemExit("Keine passende Auswahl an Aufträgen gefunden.")
@@ -549,12 +565,19 @@ def pdf(dateien: list[Path]) -> None:
               "const p=await b.newPage();for(const f of process.argv.slice(1)){"
               "await p.goto('file://'+f,{waitUntil:'load'});"
               "await p.waitForSelector('body[data-fertig]',{state:'attached'});"
+              # Das Einpass-Skript markiert Texte, die auch in der kleinsten Schrift nicht auf die Karte passen.
+              "const z=await p.evaluate(()=>[...document.querySelectorAll('[data-zuviel]')].map(e=>{"
+              "const k=e.closest('.karte'),s=k&&k.querySelector('.fuss span');return s?s.textContent:'ohne Nummer'}));"
+              "if(z.length)console.log('ZUVIEL '+f.split('/').pop()+': '+z.join(', '));"
               "await p.pdf({path:f.replace(/\\.html$/,'.pdf'),preferCSSPageSize:true,printBackground:true});}"
               "await b.close();})().catch(e=>{console.error(e.message);process.exit(1)});")
     ergebnis = subprocess.run([node, "-e", skript, *[str(d.resolve()) for d in dateien]], capture_output=True, text=True)
     if ergebnis.returncode:
         print("!! PDF ging nicht (Playwright für Node installiert?):", ergebnis.stderr.strip()[:300])
         return
+    for zeile in ergebnis.stdout.splitlines():
+        if zeile.startswith("ZUVIEL "):
+            print("!! Text passt nicht auf die Karte, bitte kürzen:", zeile[7:])
     for d in dateien:
         print(f">> {d.with_suffix('.pdf').relative_to(ROOT)}")
 

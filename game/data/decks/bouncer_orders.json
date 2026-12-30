@@ -192,7 +192,7 @@
       "tags": ["needs_humans"], "stream_safe": true },
     { "id": "order.no_animal_sounds",
       "ban": { "text": { "de": "Tiergeräusche an der Tür heißen: draußen bleiben.", "en": "Animal noises at the door mean you stay outside." }, "check": "group" },
-      "duty": { "text": { "de": "Mindestens ein Gast über 70 muss rein.", "en": "At least one guest over 70 has to get in." }, "check": "tag", "tag": "senior" },
+      "duty": { "text": { "de": "Senioren zuerst: Einer von ihnen muss rein.", "en": "Seniors first: one of them has to get in." }, "check": "tag", "tag": "senior" },
       "tags": [], "stream_safe": true },
     { "id": "order.no_secrets",
       "ban": { "text": { "de": "Wer „unter uns“ sagt, fliegt.", "en": "Anyone who says \"between us\" is out." }, "check": "group" },
