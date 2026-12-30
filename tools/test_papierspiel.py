@@ -141,6 +141,8 @@ class PapierspielTest(unittest.TestCase):
             for c in clubs:
                 passend = [o for o in auftraege if not set(o.get("tags") or []) & set(c.get("excludes_order_tags") or [])]
                 self.assertGreaterEqual(len(passend), 6, f"{c['id']} mit Seed {seed}")
+                # E-20: Liegt kein Merkmal am Tisch, braucht der Türsteher drei Aufträge nur über Gesagtes.
+                self.assertGreaterEqual(sum(1 for o in passend if ps.immer_passend(o)), 3, f"{c['id']} mit Seed {seed}")
             for tag in ps.gepruefte_merkmale(auftraege) - {"animal"}:
                 anzahl = sum(1 for r in rollen if tag in (r.get("tags") or []))
                 self.assertGreaterEqual(anzahl, 4, f"{tag} mit Seed {seed}")
@@ -154,6 +156,14 @@ class PapierspielTest(unittest.TestCase):
             wahl = ps.start_auftraege(knapp, random.Random(seed))
             passend = [o for o in wahl if not set(o["tags"]) & set(zoo["excludes_order_tags"])]
             self.assertGreaterEqual(len(passend), 6, f"Seed {seed}")
+        # Und hier regeln nur vier Aufträge allein Gesagtes: Drei davon müssen trotzdem im Satz liegen (E-20).
+        mit_merkmal = [o for o in echte if not ps.immer_passend(o)]
+        selten = mit_merkmal + [o for o in echte if ps.immer_passend(o)][:4]
+        for seed in range(1, 21):
+            wahl = ps.start_auftraege(selten, random.Random(seed))
+            for c in (c for c in ps.load("clubs") if c["id"] in ps.START_CLUBS):
+                frei = [o for o in wahl if ps.immer_passend(o) and not set(o.get("tags") or []) & set(c.get("excludes_order_tags") or [])]
+                self.assertGreaterEqual(len(frei), 3, f"{c['id']} mit Seed {seed}")
 
     # ---------- Regelheft und Spielhilfe gegen den Kern ----------
 

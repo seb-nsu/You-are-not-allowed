@@ -420,7 +420,11 @@ public sealed class MatchEngine
         var excuses = _excuses.DrawDistinct(2 * guestIds.Count);
         var goals = _goals.DrawDistinct(guestIds.Count);
 
-        var allowed = warmUp ? _decks.BouncerOrders : _decks.OrdersFor(club);
+        // E-20 (30.12.2026): Der Auftrag wird nach den Rollen gewählt und muss an diesem Tisch greifen. Die beiden
+        // Aufträge zum Raten kommen aus demselben Vorrat, sonst verriete ein Merkmal, das niemand trägt, die Attrappe.
+        IReadOnlyList<BouncerOrderCard> allowed = warmUp ? _decks.BouncerOrders : _decks.OrdersFor(club);
+        var applying = allowed.Where(o => OrderCheck.Applies(o, roles)).ToList();
+        if (applying.Count >= 3) allowed = applying;
         var fresh = allowed.Where(o => !_usedOrders.Contains(o.Id)).ToList();
         var order = Pick(fresh.Count > 0 ? fresh : allowed);
         _usedOrders.Add(order.Id);

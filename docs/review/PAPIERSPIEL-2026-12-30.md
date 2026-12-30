@@ -64,19 +64,24 @@ wert“ ist damit klein. Wer zuhört, errät den Auftrag in 56 bis 71 % der Fäl
 | 8, Kurze Nacht | rund 12,5 Minuten | rund 63 Minuten |
 | 8, Volle Nacht | rund 12,5 Minuten | rund 100 Minuten |
 
-## 4. Offen: Entscheidungen
+## 4. Entscheidungen vom 30.12.2026
 
-Nichts davon ist umgesetzt. Die Empfehlung steht jeweils dabei.
+Sebastian hat am 30.12.2026 für alle sieben Fragen die Empfehlung gewählt. Im Konzept stehen sie als E-20 bis E-22.
 
-| | Frage | Empfehlung |
-| :--- | :--- | :--- |
-| A | „Auftrag prüfen“ und „Beschwerde“ überschneiden sich. Die Beschwerde braucht keinen Grund, und es zählen nur Abgewiesene mit Karte: Hat nur einer noch eine, entscheidet er allein. | Ein Verfahren daraus machen: Wer sich beschwert, nennt die Stelle. |
-| B | Zu dritt: Publikumsliebling ist immer ein Gleichstand, der zweite Gast kann jedes Geheimziel allein ablehnen, der Abgewiesene feuert den Türsteher allein. | „Ab 4, am besten 5 bis 6“ in die Regel schreiben. Oder zu dritt ohne Beschwerde, und der Türsteher kürt den Liebling. |
-| C | Spieldauer „20 bis 30 Minuten“ stimmt nur für 3 bis 4. | Beim ersten Tisch-Test messen, dann Text ändern. Vorläufig „30 bis 60 Minuten“. |
-| D | Acht Schritte Abrechnung und ein Blatt je Person. Tipps und Beschwerde kosten am meisten Schreibarbeit und dienen dem Rätseln, nicht dem Auftritt. | Im ersten Test beide Fassungen spielen: mit Tipps und ohne. Tipps dann gegebenenfalls als Profi-Regel. |
-| E | In kleinen Runden greift der Auftrag oft nicht (Tabelle oben). | Türsteher zieht den Auftrag nach den Rollen und zieht neu, wenn kein Merkmal des Auftrags auf dem Tisch liegt. Gilt auch für Steam. |
-| F | „Ich kenne den Chef“ (3 Karten) erzwingt eine Frage. Am Tisch fragt der Türsteher fast immer von selbst. | Wirkung verstärken, zum Beispiel: „Die Frage beantwortest du mit einer Gegenfrage.“ Text schreibt Sebastian. |
-| G | Kleinigkeiten: `goal.use_his_name` spricht vom „Ablesen“ (Namensschild im Steam-Spiel). Wer die Zeit nimmt, redet auch selbst. Es gibt keine englische Druckfassung. Schlangen-Sabotage hat noch keine Karten. | Mit dem Tisch-Test sammeln. |
+| | Frage | Entschieden | Umgesetzt |
+| :--- | :--- | :--- | :--- |
+| A | „Auftrag prüfen“ und „Beschwerde“ überschnitten sich. Die Beschwerde brauchte keinen Grund, und hatte nur noch ein Abgewiesener eine Karte, entschied er allein. | Ein Verfahren: Ein Abgewiesener legt seine Karte und nennt die Stelle, die anderen Gäste stimmen ab (E-21). | Regelheft, Beschwerde-Karte, Spielhilfe. Nur am Tisch, das Steam-Spiel bleibt bei E-04. |
+| B | Zu dritt: Publikumsliebling immer Gleichstand, der Abgewiesene feuert den Türsteher allein. | „4 bis 8, am besten 5 bis 6“. Zu dritt ohne Beschwerde, der Türsteher kürt den Liebling (E-22). | Regelheft, Abschnitt „Zu dritt“. |
+| C | Spieldauer „20 bis 30 Minuten“ stimmte nur für 3 bis 4. | Vorläufig „30 bis 60 Minuten“, beim ersten Test messen (E-22). | Regelheft; Messbogen in `docs/cards/TISCHTEST.md`. |
+| D | Tipps und Beschwerde kosten die meiste Schreibarbeit. | Im ersten Test eine Partie mit Tipps und eine ohne spielen, danach entscheiden. | `TISCHTEST.md`. Die Regel ist unverändert. |
+| E | In kleinen Runden griff der Auftrag oft nicht (Tabelle oben). | Auftrag nach den Rollen wählen, und nur einen, der am Tisch greift (E-20). | Kern (`OrderCheck.Applies`, `MatchEngine.StartRound`, auch für die zwei Aufträge zum Raten) und Regelheft. Der Startsatz behält je Club drei Aufträge nur über Gesagtes. |
+| F | „Ich kenne den Chef“ (3 Karten) erzwingt eine Frage, die der Türsteher meist ohnehin stellt. | Wirkung verstärken, den Text schreibt Sebastian. | Drei Entwürfe in `TISCHTEST.md`. Die Karten sind unverändert. |
+| G | Kleinigkeiten: `goal.use_his_name` spricht vom „Ablesen“. Wer die Zeit nimmt, redet auch selbst. Es gibt keine englische Druckfassung. Schlangen-Sabotage hat noch keine Karten. | Mit dem Tisch-Test sammeln. | Fragen in `TISCHTEST.md`. |
+
+Nebenbei behoben: Das Konzept (6.2) sagte zur eigenen Pflicht des Türstehers noch das Gegenteil von `PROTOTYP.md`
+Annahme 13. Und das Regelheft verwies auf „Ziele über Tipps“, die es seit dem 19.12. nicht mehr gibt.
+
+Zu dritt bleibt offen: Der zweite Gast kann ein Geheimziel weiter allein ablehnen.
 
 ## 5. Werkzeuge der Spiele-Basis
 

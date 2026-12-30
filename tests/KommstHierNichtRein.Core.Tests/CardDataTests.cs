@@ -259,6 +259,25 @@ public class OrderCheckTests
     private static readonly RoleCard Robot = Role("role.robot");
 
     [Fact]
+    public void Greift_WennEinGenanntesMerkmalAmTischLiegt()
+    {
+        var queue = new[] { Penguin, Robot };
+        Assert.True(OrderCheck.Applies(Order("animal", "hat"), queue));     // Bann trifft den Pinguin
+        Assert.True(OrderCheck.Applies(Order("hat", "animal"), queue));     // Pflicht hat einen Kandidaten
+        Assert.True(OrderCheck.Applies(Order(null, "animal"), queue));
+        Assert.True(OrderCheck.Applies(Order(null, null), queue));          // nur Gesagtes greift immer
+    }
+
+    [Fact]
+    public void GreiftNicht_WennKeinGenanntesMerkmalAmTischLiegt()
+    {
+        var queue = new[] { Penguin, Robot };
+        Assert.False(OrderCheck.Applies(Order("hat", "royal"), queue));
+        Assert.False(OrderCheck.Applies(Order(null, "hat"), queue));        // die Merkmal-Hälfte wäre tot
+        Assert.False(OrderCheck.Applies(Order("royal", null), queue));
+    }
+
+    [Fact]
     public void Bann_GebrochenWennTierDrin() =>
         Assert.Equal(RuleOutcome.Broken, OrderCheck.Evaluate(Order("animal", "hat"), new[] { Penguin, King, Robot }, new[] { Penguin, King }));
 
