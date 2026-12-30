@@ -25,7 +25,7 @@ sagen kann und was sofort ein Bild erzeugt.
    `tools/karten_sperrliste.txt`; die Liste ergänzen, wenn etwas durchrutscht.
 7. **Englisch anpassen, nicht übersetzen.** „Kilometer 41“ wird „mile 25“, „Frau Schmidt“ wird „Mrs. Henderson“,
    „Discofox“ wird „cha-cha“. Das Duzen hat im Englischen keine Entsprechung: „talks to you like an old buddy“.
-8. **Abwechslung.** Bei Pflichten, die das Spiel über Tags prüft, nicht jede gleich beginnen: „Einer über 70 muss
+8. **Abwechslung.** Bei Pflichten, die das Spiel über Tags prüft, nicht jede gleich beginnen: „Ein Senior muss
    rein.“, „Mindestens eine Brille muss rein.“ Nur Gruppenpflichten haben die feste Form aus Regel 4.
 9. **Nicht alles als Relativsatz.** „Nomen, der …“ höchstens bei etwa jeder dritten Rolle (Ziel: unter 35 %), im
    Englischen genauso („Dad singing along too loudly“ statt „Dad who sings …“; kein „looking for“ als Schablone).

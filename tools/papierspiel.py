@@ -54,7 +54,7 @@ START_CLUBS = ["club.techno_bunker", "club.senior_tea_dance", "club.space_lounge
 
 # Kurzname der Merkmale unten auf der Rollenkarte (tags.json → role_tags).
 MERKMALE = {
-    "animal": "Tier", "hat": "Hut", "glasses": "Brille", "mask": "Maske", "uniform": "Uniform",
+    "animal": "Tier", "hat": "Hut", "glasses": "Brille", "mask": "Maskiert", "uniform": "Uniform",
     "supernatural": "Übernatürlich", "senior": "Senior", "fancy": "Schick", "sporty": "Sportlich",
     "royal": "Adel", "food": "Essen",
 }
@@ -152,7 +152,9 @@ def joker(c: dict) -> Karte:
 
 
 def club(c: dict) -> Karte:
-    aus = [ZEICHEN.get(x, x) for x in c.get("excludes_order_tags") or []]
+    # Nur Zeichen nennen, die auf einem gedruckten Auftrag stehen (bans_english trägt bisher keiner).
+    benutzt = {x for o in load("bouncer_orders") for x in o.get("tags") or []}
+    aus = [ZEICHEN.get(x, x) for x in c.get("excludes_order_tags") or [] if x in benutzt]
     hinweis = []
     if aus:
         hinweis.append("Neuer Auftrag bei: " + ", ".join(aus))
@@ -196,7 +198,7 @@ def material() -> list[Karte]:
 
 # Spielhilfe: steht auf den Karten und auf jedem Spielerblatt.
 ABLAUF = ["1. Club aufdecken (nicht in Runde 1), Karten ziehen", "2. Schlange ab links vom Türsteher",
-          "3. Plädoyers, dabei Kommt-rein-Tipps notieren", "4. Urteil: bis zu 1 Gast (3 bis 4), sonst 2; Bann geht vor",
+          "3. Plädoyers, dabei Kommt-rein-Tipps notieren", "4. Urteil: 1 Gast rein (zu 3 oder 4), sonst 2; nur der Bann lässt Plätze leer",
           "5. Türsteher notiert seine Nummer, Gäste raten, Auftrag prüfen, Beschwerde, Tipps, Geheimziele, "
           "Liebling, Punkte"]
 PUNKTE = ["Rein +3 · Geheimziel +2", "Auftrag erraten +1 · Tipp +1 je Treffer", "Publikumsliebling +1",
@@ -549,12 +551,19 @@ def pdf(dateien: list[Path]) -> None:
               "const p=await b.newPage();for(const f of process.argv.slice(1)){"
               "await p.goto('file://'+f,{waitUntil:'load'});"
               "await p.waitForSelector('body[data-fertig]',{state:'attached'});"
+              # Das Einpass-Skript markiert Texte, die auch in der kleinsten Schrift nicht auf die Karte passen.
+              "const z=await p.evaluate(()=>[...document.querySelectorAll('[data-zuviel]')].map(e=>{"
+              "const k=e.closest('.karte'),s=k&&k.querySelector('.fuss span');return s?s.textContent:'ohne Nummer'}));"
+              "if(z.length)console.log('ZUVIEL '+f.split('/').pop()+': '+z.join(', '));"
               "await p.pdf({path:f.replace(/\\.html$/,'.pdf'),preferCSSPageSize:true,printBackground:true});}"
               "await b.close();})().catch(e=>{console.error(e.message);process.exit(1)});")
     ergebnis = subprocess.run([node, "-e", skript, *[str(d.resolve()) for d in dateien]], capture_output=True, text=True)
     if ergebnis.returncode:
         print("!! PDF ging nicht (Playwright für Node installiert?):", ergebnis.stderr.strip()[:300])
         return
+    for zeile in ergebnis.stdout.splitlines():
+        if zeile.startswith("ZUVIEL "):
+            print("!! Text passt nicht auf die Karte, bitte kürzen:", zeile[7:])
     for d in dateien:
         print(f">> {d.with_suffix('.pdf').relative_to(ROOT)}")
 

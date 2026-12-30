@@ -63,7 +63,7 @@ Die Nacht hat drei Akte. Die letzte Runde ist immer die Afterhour, davor liegt d
 
 Wie lange jeder reden darf und wie viele reinkommen, hängt von der Zahl der Leute ab:
 
-| Personen | Redezeit pro Gast | Der Türsteher lässt höchstens rein |
+| Personen | Redezeit pro Gast | Der Türsteher lässt rein |
 | :--- | :--- | :--- |
 | 3 bis 4 | 60 Sekunden | 1 Gast |
 | 5 bis 6 | 45 Sekunden | 2 Gäste |
@@ -81,7 +81,9 @@ Wie lange jeder reden darf und wie viele reinkommen, hängt von der Zahl der Leu
   oberste Karte mit der Rückseite „Rolle · Tier“ (ohne gedruckte Rückseiten: zieh weiter, bis ein Tier kommt, und
   schieb die übrigen unter den Stapel).
 - Jeder Gast zieht zwei Ausreden, legt eine offen zu seiner Rolle und die andere verdeckt beiseite.
-- Jeder Gast zieht ein Geheimziel und behält es verdeckt.
+- Jeder Gast zieht ein Geheimziel und behält es verdeckt. Einmal in der Partie darfst du dein Geheimziel gleich nach
+  dem Ziehen unter den Stapel schieben und ein neues ziehen, zum Beispiel wenn es zum Club nicht passt. Vermerk den
+  Tausch in der Notiz-Spalte deines Spielerblatts.
 - **Geheimbund-Keller:** Der Türsteher schaut sich die oberste Codewort-Karte an und merkt sich das Wort. Dann mischt
   er sie mit so vielen „Kein Codewort“-Karten, dass jeder Gast genau eine bekommt, und teilt verdeckt aus. Schaut nur
   eure eigene Karte an; sie ist geheim.
@@ -99,25 +101,27 @@ vor dir; wer vorne steht, hat keinen.
 - Der vorderste Gast redet, bis die Zeit um ist; du darfst auch früher aufhören. Die Uhr läuft bei Rückfragen
   weiter. Der Türsteher darf jederzeit unterbrechen und Fragen stellen.
 - Wer hängt, liest die Notfall-Stichworte seiner Ausrede vor. Das ist ausdrücklich erlaubt.
-- **Kommt-rein-Tipps:** Jeder wartende Gast hat pro Runde so viele Tipps, wie der Türsteher Plätze hat (1 oder 2).
-  Du schreibst dafür den Namen eines Gastes auf dein Spielerblatt, den du drin siehst, aber nur, solange dessen
-  Plädoyer läuft. Sobald es endet, steht der Tipp. Auf dich selbst tippst du nicht, der Türsteher tippt nicht.
+- **Kommt-rein-Tipps:** Jeder Gast hat pro Runde so viele Tipps, wie der Türsteher Plätze hat (1 oder 2), auch wer
+  schon geredet hat. Du schreibst dafür den Namen eines Gastes auf dein Spielerblatt, den du drin siehst, aber nur,
+  solange dessen Plädoyer läuft. Sobald es endet, steht der Tipp. Auf dich selbst tippst du nicht, der Türsteher
+  tippt nicht.
 - **Codewort:** Sagt ein Gast im Geheimbund-Keller in seinem Plädoyer das Codewort, sagt der Türsteher nichts und
   merkt es sich. Das Plädoyer läuft normal weiter. Erst beim Urteil sagt er, wer per Codewort drin ist. Es zählt, wer
   das Wort sagt, auch wenn er es nur aufgeschnappt hat.
 - **Petzen:** Bricht jemand die Clubregel, darf jeder „Petz!“ rufen. Alle außer dem Beschuldigten stimmen ab. Ist
-  mehr als die Hälfte einverstanden, trägt der Erwischte sich −1 in die Spalte „Abzüge“ ein. In Runde 1 gibt es keine
-  Clubregel und kein Petzen.
+  mehr als die Hälfte einverstanden, trägt der Erwischte sich −1 in die Spalte „Abzüge“ ein. Mehr als einen Abzug pro
+  Runde bekommt niemand. In Runde 1 gibt es keine Clubregel und kein Petzen.
 - Joker und Chaos-Karten zündest du, indem du sie aufdeckst und vorliest. Was auf der Karte steht, gilt sofort.
 
 ### 4. Das Urteil
 
-- Der Türsteher zeigt auf die Gäste, die er reinlässt (höchstens so viele wie in der Tabelle). Danach sagt er, wer
+- Der Türsteher zeigt auf die Gäste, die er reinlässt: genau so viele wie in der Tabelle. Danach sagt er, wer
   per Codewort drin ist. Diese Gäste kommen dazu und belegen keinen Platz. Alle anderen bleiben draußen.
-- **Der Bann geht vor.** Kannst du die Plätze nicht füllen, ohne den Bann zu brechen, bleiben Plätze leer. Die
+- **Der Bann geht vor.** Plätze bleiben nur leer, wenn du sie nicht füllen kannst, ohne den Bann zu brechen. Die
   Pflicht zählt nur für Gäste, die nicht unter den Bann fallen. Gab es keinen solchen Gast, gilt sie als erfüllt.
-- **Pflichten für dich selbst.** Verlangt die Pflicht etwas von dir („Stell einem Gast eine Frage“, „Erzähl einen
-  Witz“), musst du es tun. Tust du es nicht, hast du die Pflicht gebrochen, auch wenn sonst niemand passt.
+- **Pflichten für dich selbst.** Verlangt die Pflicht etwas von dir („Stell einem Gast eine Frage und lass ihn
+  danach rein“), musst du es tun, sonst hast du die Pflicht gebrochen. Nur wenn der Bann jeden Gast trifft und du
+  deshalb niemanden reinlassen darfst, gilt sie als erfüllt.
 - Wer per Codewort drin ist, bricht keinen Bann, zählt aber für die Pflicht.
 - Jetzt ist Zeit für eine **zweite Chance** (Joker). Erst danach steht das Urteil fest.
 
@@ -173,14 +177,15 @@ Club für Runde 2 aus. Bei Gleichstand teilen sich die Besten den Sieg.
   Afterhour; was du nicht zündest, legst du danach ab.
 - **Bestechung** (Kreditkarte, Kuchen und Co.): Deck die Karte vor dem Urteil auf. Lässt der Türsteher dich rein,
   bekommt er 1 Punkt. Wird er gefeuert, verfällt der Punkt.
-- **Vordrängeln:** Du tauschst den Platz mit einem Gast, der noch nicht geredet hat. Eure Tipps hängen an Namen, sie
-  bleiben gültig.
+- **Vordrängeln:** Du tauschst den Platz mit einem anderen Gast, solange ihr beide noch wartet, also noch nicht
+  geredet habt. Tipps hängen an Namen, sie bleiben gültig.
 - **Identitätsdiebstahl:** Nur während dein Vordermann redet, also nicht, wenn du vorne stehst. Ihr tauscht Rolle und
   Ausrede, das Urteil gilt für die neue Rolle. Geheimziel, Codewort-Karte und Tipps bleiben bei ihrer Person.
 - **Chef kennen:** Der Türsteher muss dir in deinem Plädoyer eine Frage stellen, bevor er urteilt.
 - **Razzia:** Der Türsteher liest eine Regel seines Auftrags laut vor. Ob Bann oder Pflicht, bestimmt der Gast, der
   die Karte gespielt hat.
-- **Stummfilm:** Bei deinem Plädoyer darf der Türsteher nur „Mhm“ oder „Mh-mh“ sagen.
+- **Stummfilm:** Bei deinem Plädoyer darf der Türsteher nur „Mhm“ oder „Mh-mh“ sagen. Fragen, die sein Auftrag oder
+  ein Joker von ihm verlangt, darf er trotzdem stellen.
 - **Zeitlupe:** Dein Plädoyer dauert 15 Sekunden länger. Spiel die Karte, bevor deine Zeit abläuft.
 - **Zweite Chance:** Nach dem Urteil, wenn du draußen bist. Du sagst noch einen Satz, dann urteilt der Türsteher
   über alle neu, mit gleich vielen Plätzen. Wer per Codewort drin ist, bleibt drin. Pro Runde gibt es nur eine
@@ -190,9 +195,11 @@ Club für Runde 2 aus. Bei Gleichstand teilen sich die Besten den Sieg.
 
 Was die Sonderregeln am Tisch heißen. Sie gelten während der Plädoyers für alle, auch für den Türsteher.
 
-- **Techno-Bunker:** Der Türsteher sagt pro Gast höchstens drei Wörter. Die Gäste zählen mit.
+- **Techno-Bunker:** Der Türsteher sagt pro Gast höchstens drei Wörter. Die Gäste zählen mit. Was er vorlesen muss
+  (Razzia), zählt nicht.
 - **Seniorentanztee:** Alle siezen. Wer duzt, wird verpetzt.
-- **Raumstation-Lounge:** Jeder Redebeitrag endet mit „Over“, nicht jeder Satz.
+- **Raumstation-Lounge:** Jeder Redebeitrag endet mit „Over“, nicht jeder Satz. Für Geheimziele zählt dieses „Over“
+  nicht.
 - **Zoo nach Feierabend:** Alle Gäste sind Tiere (siehe Karten ziehen). Tiergeräusche sind erwünscht.
 - **Geheimbund-Keller:** Ein Gast hat das Codewort, der Türsteher kennt es auch (siehe Karten ziehen und Urteil).
 - **Hochzeitsfeier** (Erweiterung): Jeder Gast behauptet in seinem Plädoyer, mit dem Brautpaar verwandt zu sein.
@@ -212,8 +219,10 @@ Was die Sonderregeln am Tisch heißen. Sie gelten während der Plädoyers für a
 ## Hinweise zur Fassung (nicht im Regelheft)
 
 Diese Datei ist die Spielregel der Papierfassung. `tools/papierspiel.py` druckt den Teil über diesem Abschnitt als
-Regelheft. Die Regeln folgen `docs/konzept.md` (Abschnitte 3 bis 7) und dem Code in `core/` (Stand 11.12.2026, nach der
-externen Prüfung, Auswertung in `docs/review/PRUEFUNG-2026-12-11.md`). Im Fuß jeder Karte steht eine Nummer statt der
+Regelheft. Die Regeln folgen `docs/konzept.md` (Abschnitte 3 bis 7) und dem Code in `core/` (Stand 30.12.2026: externe
+Prüfung vom 11.12. in `docs/review/PRUEFUNG-2026-12-11.md`, Regelentscheidungen vom 19.12., Abgleich mit dem Kern in
+`docs/review/PAPIERSPIEL-2026-12-30.md`). Ändert sich eine Regel im Kern, gehört die Änderung im selben Pull Request
+auch hierher; `tools/test_papierspiel.py` vergleicht dafür die Punktwerte mit `core/Scoring/ScoreTable.cs`. Im Fuß jeder Karte steht eine Nummer statt der
 ID, damit IDs wie „role.napoleon“ nichts verraten. Der Discord-Test mit Spielleitung steht weiter in `PAPIERTEST.md`.
 
 ### Ausdrucken
